@@ -1,12 +1,17 @@
 /* War layer for Zone Heat: "Fronts" + "Battles" (Voynich, 29 Nov 2026).
    Add-on like muster_layer.js: include after the page's own scripts:
-     <script src="war_layer.js?v=1"></script>
+     <script src="war_layer.js?v=2"></script>
    Needs ral_fronts.json next to index.html. Reads what the page/logger already serve:
      - squads_live.json  (bb_squads.py: every Black Box squad, 5 s)    -> people at each front, "fighting" squads, member drops
      - live.json         (Zone Wanderers live fights, LAN only)         -> fights with sides / fielded / lost
      - data.json         (S.data: conflicts = DLFR chronicle, Zone Messages, Zone Wanderers)
    Nothing here writes anything. No logger change needed for this file.
-   Phone first: one round "War" button, bottom sheet with two tabs, 44 px rows, Go buttons, Tour + Follow. */
+   Phone first: one round "War" button, bottom sheet with two tabs, 44 px rows, Go buttons.
+   v2 (29 Nov): "War tour" slowly pans each front's war area (camp A -> line -> camp B) with a persistent detail card.
+   A notable live fight cuts in, ranked, dwelt on and stepped with the rules of Orange's FightCam (fightcam_detect.lua /
+   fightcam_cycle.lua, ported map-side only: score, ActiveS 90 s, dwell 30 s clamped 25..40, 3 s glide, 70 s orbit,
+   45 s re-entry cooldown), then the tour returns to the fronts. PageDown / PageUp step fights (fronts when no fight),
+   End / Esc stops. A tap or drag on the map stops the tour. */
 (function () {
   "use strict";
   const FRONTS_URL = "ral_fronts.json", SQ_URL = "squads_live.json", LIVE_URL = "live.json";
@@ -19,7 +24,7 @@
     Spark: "#C77DFF", Monolith: "#FFFFFF", Military: "#A4B53A", Noontide: "#FF5FAE", Corps: "#D4A84B", Scientists: "#7FE0C8", Mutants: "#9A9A9A" };
   const STATE = { battle: ["BATTLE", "#ff3b30"], hot: ["HOT", "#ff9500"], massing: ["MASSING", "#ffd60a"], quiet: ["QUIET", "#8e8e93"], dormant: ["DORMANT", "#636366"] };
   const W = window.WarLayer = { fronts: [], battles: [], prev: new Map(), losses: [], sq: null, live: null, tab: "fronts",
-    follow: false, tour: false, tourIdx: 0, lastUser: 0, lastFollowId: null, status: {} };
+    tour: false, lastUser: 0, status: {}, fails: {} };
 
   const M = () => (typeof map !== "undefined" ? map : window.map);
   const LLf = (u, v) => (typeof ll === "function" ? ll(u, v) : L.latLng(-v, u));
@@ -58,6 +63,16 @@
 .war-go{flex:none;min-width:56px;min-height:44px;border-radius:10px;border:1px solid #ff3b30;background:#2a0f0d;color:#fff;font:800 14px system-ui}
 .war-bar{display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:4px;background:#333}
 .war-foot{padding:6px 10px 10px;font:11.5px/1.35 system-ui;color:#8c8873}
+.war-card{position:fixed;left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));bottom:calc(158px + env(safe-area-inset-bottom));
+ z-index:1240;display:none;background:rgba(12,13,10,.95);color:#e8e3d1;border:2px solid #ff3b30;border-radius:14px;padding:8px 10px 6px;
+ font:13.5px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.6);max-height:38vh;overflow:hidden}
+@media(min-width:900px){.war-card{left:auto;right:84px;bottom:24px;width:400px}}
+.wc-top{display:flex;align-items:center;gap:8px}.wc-t{flex:1;min-width:0;font:800 16px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wc-nav{display:flex;gap:4px}.wc-nav button{width:40px;height:40px;border-radius:10px;border:1px solid #3a3a36;background:#1c1d19;color:#fff;font:700 15px system-ui}
+.wc-sides{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font:700 15px system-ui}.wc-vs{color:#8c8873;font-weight:600}
+.wc-s{margin-top:4px;color:#d6d0bb}.wc-dim{color:#8c8873;font-size:12px}.wc-f{margin-top:4px;font-size:12.5px;color:#e8e3d1}
+.wc-prog{height:3px;background:#2a2a24;border-radius:2px;margin-top:6px;overflow:hidden}.wc-prog i{display:block;height:100%;background:#ff3b30}
+.war-flash{animation:warfl .5s ease 3}@keyframes warfl{50%{box-shadow:0 0 0 6px rgba(255,59,48,.6)}}
 .war-badge{background:none!important;border:0!important}
 .war-badge div{width:30px;height:30px;border-radius:50%;background:rgba(10,11,8,.92);border:3px solid var(--c);color:#fff;
  font:800 13px/24px system-ui;text-align:center;box-shadow:0 0 0 1px #000,0 0 10px var(--c)}
@@ -74,19 +89,30 @@
     b.innerHTML = `<span>WAR</span><span class="n" id="war-btn-n">–</span>`; document.body.appendChild(b);
     const s = document.createElement("div"); s.className = "war-sheet"; s.id = "war-sheet";
     s.innerHTML = `<div class="war-hd"><button class="war-tab on" data-t="fronts">Fronts</button><button class="war-tab" data-t="battles">Battles</button><button class="war-x" aria-label="Close">×</button></div>
-<div class="war-tools"><button class="war-tool" id="war-tour">▶ Tour fronts</button><button class="war-tool" id="war-follow">◎ Follow top battle</button><button class="war-tool on" id="war-lines" style="flex:.6">Lines</button></div>
+<div class="war-tools"><button class="war-tool" id="war-tour">▶ War tour (fronts + fights)</button><button class="war-tool on" id="war-lines" style="flex:.6">Lines</button></div>
 <div class="war-list" id="war-list"></div><div class="war-foot" id="war-foot"></div>`;
     document.body.appendChild(s);
     b.onclick = () => { s.classList.toggle("open"); render(); };
     s.querySelector(".war-x").onclick = () => s.classList.remove("open");
     s.querySelectorAll(".war-tab").forEach((t) => t.onclick = () => { W.tab = t.dataset.t; s.querySelectorAll(".war-tab").forEach((x) => x.classList.toggle("on", x === t)); render(); });
-    document.getElementById("war-tour").onclick = () => { W.tour = !W.tour; if (W.tour) { W.follow = false; W.tourIdx = 0; tourStep(); } tools(); };
-    document.getElementById("war-follow").onclick = () => { W.follow = !W.follow; if (W.follow) { W.tour = false; W.lastFollowId = null; followStep(true); } tools(); };
+    document.getElementById("war-tour").onclick = () => { if (TOUR.on) tourStop("off"); else tourStart(); };
     document.getElementById("war-lines").onclick = (e) => { const m = M(), on = m.hasLayer(LG); if (on) { m.removeLayer(LG); m.removeLayer(BG); } else { LG.addTo(m); BG.addTo(m); } e.target.classList.toggle("on", !on); };
     s.addEventListener("click", (e) => { const g = e.target.closest("[data-go]"); if (!g) return; const [k, i] = g.dataset.go.split(":"); go(k, i); });
-    const m = M(); if (m) { m.on("dragstart", () => { W.lastUser = now(); if (W.tour || W.follow) { W.tour = W.follow = false; tools(); } }); }
+    const m = M();
+    if (m) {
+      // any touch / click / wheel on the map itself stops the tour (the card and sheet are outside the map container)
+      const stop = () => { W.lastUser = now(); if (TOUR.on && now() - TOUR.startedAt > 0.6) tourStop("you moved the map"); };
+      const el = m.getContainer();
+      ["pointerdown", "touchstart", "wheel"].forEach((ev) => el.addEventListener(ev, stop, { passive: true }));
+      m.on("dragstart", stop);
+    }
+    document.addEventListener("keydown", (e) => {
+      if (/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || "")) return;
+      if (e.key === "PageDown" || e.key === "PageUp") { e.preventDefault(); tourStepKey(e.key === "PageDown" ? 1 : -1); }
+      else if ((e.key === "End" || e.key === "Escape") && TOUR.on) { e.preventDefault(); tourStop("off"); }
+    });
   }
-  function tools() { document.getElementById("war-tour").classList.toggle("on", W.tour); document.getElementById("war-follow").classList.toggle("on", W.follow); }
+  function tools() { const b = document.getElementById("war-tour"); b.classList.toggle("on", TOUR.on); b.textContent = TOUR.on ? "■ Stop war tour" : "▶ War tour (fronts + fights)"; }
 
   /* ---------------- map drawing ---------------- */
   let LG = null, BG = null;
@@ -181,7 +207,8 @@
     for (const s of sig) {
       // region-level chronicle entries only group with each other (same region name), never with placed fights
       let c = cl.find((c) => s.approx ? (c.approx && c.region === s.region) : (!c.approx && dpx([c.u, c.v], [s.u, s.v]) <= R));
-      if (!c) { c = { u: s.u, v: s.v, n: 0, lost: 0, fs: new Map(), src: new Set(), last: 0, first: 1e18, approx: !!s.approx, region: s.region, near: s.near, live: false }; cl.push(c); }
+      if (!c) { c = { u: s.u, v: s.v, n: 0, lost: 0, fs: new Map(), src: new Set(), last: 0, first: 1e18, approx: !!s.approx, region: s.region, near: s.near, live: false, dt: [], pts: [] }; cl.push(c); }
+      if (s.lost > 0) c.dt.push([s.t, s.lost]); c.pts.push([s.u, s.v]);
       c.n++; c.lost += s.lost; c.last = Math.max(c.last, s.t); c.first = Math.min(c.first, s.t); c.src.add(s.src);
       if (!s.approx) { c.u = (c.u * (c.n - 1) + s.u) / c.n; c.v = (c.v * (c.n - 1) + s.v) / c.n; }
       if (s.near && !c.near) c.near = s.near; if (s.active) c.live = true; if (!c.region && s.region) c.region = s.region;
@@ -194,7 +221,9 @@
       const score = size * Math.pow(0.5, Math.max(0, T - c.last) / HALF_LIFE_S) * (c.approx ? 0.35 : 1);   // unplaced reports rank lower
       const fr = nearestFront(c.u, c.v);
       const where = c.approx ? ((c.region || "") + (fr && fr.d < 2000 * PPM ? " ~" + fr.f.name : "") + " (rough)") : ((c.near && (c.near.name || c.near)) || (fr && fr.d < 1200 * PPM ? fr.f.name + " front" : "") || c.region || "");
-      return { u: c.u, v: c.v, sides, lost: c.lost, size, score, last: c.last, src: [...c.src], approx: c.approx,
+      const spread = c.pts.reduce((m, p) => Math.max(m, dpx(p, [c.u, c.v])), 0);
+      return { u: c.u, v: c.v, sides, lost: c.lost, size, score, last: c.last, first: c.first, src: [...c.src], approx: c.approx,
+        men, reports: c.n, deathTimes: c.dt, spreadPx: spread, region: c.region, near: c.near, live: c.live, front: fr && fr.d < 1200 * PPM ? fr.f : null,
         title: (sides.length >= 2 ? sides.slice(0, 2).map((s) => s.f).join(" vs ") : (sides[0] ? sides[0].f + " fighting" : "Fight")) + (where ? " · " + where : ""),
         id: Math.round(c.u / 20) + ":" + Math.round(c.v / 20) };
     }).filter((b) => b.sides.length >= 2 || b.lost >= 2 || b.src.includes("Zone Wanderers") || b.src.includes("Black Box fighting"))
@@ -249,42 +278,232 @@
     const m = M(), z = Math.max(m.getZoom(), ((typeof S !== "undefined" && S.fitZoom) || m.getMinZoom()) + 2.5);
     m.flyTo(LLf(u, v), Math.min(z, m.getMaxZoom()), { duration: 0.8 });
     if (mk) m.once("moveend", () => mk.openPopup());
-    if (window.innerWidth < 900) { const s = document.getElementById("war-sheet"); if (s && !W.tour && !W.follow) s.classList.remove("open"); }
+    if (window.innerWidth < 900) { const s = document.getElementById("war-sheet"); if (s) s.classList.remove("open"); }
   }
   function go(k, i) {
     if (k === "f") { const f = W.fronts.find((x) => x.n === +i); if (f) flyTo(f.center[0], f.center[1], f._mk); }
     else { const b = W.battles[+i]; if (b) flyTo(b.u, b.v, b._mk); }
   }
-  function tourStep() {
-    if (!W.tour) return;
-    const list = W.fronts.filter((f) => f.status === "active").sort((a, b) => ({ battle: 0, hot: 1, massing: 2, quiet: 3 }[a.live ? a.live.state : "quiet"] - ({ battle: 0, hot: 1, massing: 2, quiet: 3 }[b.live ? b.live.state : "quiet"])));
-    const f = list[W.tourIdx % list.length]; W.tourIdx++;
-    if (f) flyTo(f.center[0], f.center[1], f._mk);
-    setTimeout(tourStep, 12000);
-  }
-  function followStep(force) {
-    if (!W.follow || !W.battles.length) return;
-    const b = W.battles[0];
-    if (force || b.id !== W.lastFollowId) { W.lastFollowId = b.id; flyTo(b.u, b.v, b._mk); }
-  }
+  /* ---------------- War tour: slow front pans + FightCam-ranked fight cut-ins ---------------- */
+  // Fight rules ported from Orange's FightCam (fightcam_detect.lua M.qualifies / M.score / M:ranked and
+  // fightcam_cycle.lua dwell / step / orbit). In-game-only guards (distance to your pawn, danger radius, your own
+  // fights, loaded-actor count, HP guard, input lock) have no meaning on the map and are left out.
+  const FC = { ActiveS: 90, DwellS: 30, MinDwellS: 25, MaxDwellS: 40, FlyS: 3.0, OrbitPeriodS: 70, EntryCooldownS: 45,
+    AllowOneSided: true, NotableScore: 4, SingleFightMaxS: 60 };
+  FC.DwellS = Math.min(FC.MaxDwellS, Math.max(FC.MinDwellS, FC.DwellS));
+  const FRONT_PAN_S = 24, FRONT_FLY_S = 3;
+  const TOUR = { on: false, mode: null, startedAt: 0, order: [], fi: -1, list: [], xi: 0, cur: null, since: 0, seen: new Set(),
+    cooldownUntil: 0, timers: [], tick: null, phase: "", phaseT0: 0, phaseLen: 1, angle0: 0, manual: false };
+  W.tourState = TOUR;
 
+  function fcSides(b) { return b.sides.filter((s) => s.f && s.f !== "Unknown" && s.f !== "?").length; }
+  function fcQualifies(b, T) {
+    if (b.approx) return [false, "region-level report"];
+    if (T - b.last > FC.ActiveS) return [false, "stale"];
+    const k = fcSides(b);
+    if (k >= 2) return [true, "sides"];
+    if (k === 1 && FC.AllowOneSided && b.lost >= 1) return [true, "one side known, losses"];
+    return [false, "one side only"];
+  }
+  function fcScore(b, T) {   // recent*3 + deaths + joined*0.5 + reports + (sides-1)*2 - age/30, -3 if one-sided
+    let recent = 0; for (const [t, n] of b.deathTimes || []) if (T - t <= 60) recent += n;
+    const k = fcSides(b);
+    let s = recent * 3 + (b.lost || 0) + (b.men || 0) * 0.5 + (b.reports || 0) + (k - 1) * 2 - (T - b.last) / 30;
+    if (k < 2) s -= 3;
+    return s;
+  }
+  function fcRanked() {
+    const T = now(), out = [];
+    for (const b of W.battles) { const [ok, why] = fcQualifies(b, T); b.fcWhy = why; if (ok) { b.fc = fcScore(b, T); if (b.fc >= FC.NotableScore) out.push(b); } }
+    return out.sort((a, b) => b.fc - a.fc || (b.men || 0) - (a.men || 0) || (a.id < b.id ? -1 : 1));
+  }
+  const sameFight = (a, b) => a && b && (a.id === b.id || dpx([a.u, a.v], [b.u, b.v]) <= BATTLE_R_M * PPM);
+
+  function frontOrder() {
+    const pr = { battle: 0, hot: 1, massing: 2, quiet: 3, dormant: 4 };
+    const act = W.fronts.filter((f) => f.status === "active"), rest = W.fronts.filter((f) => f.status !== "active");
+    const st = (f) => pr[(f.live && f.live.state) || "quiet"];
+    return act.sort((a, b) => st(a) - st(b) || a.n - b.n).concat(rest.sort((a, b) => a.n - b.n));
+  }
+  function clearTimers() { TOUR.timers.forEach(clearTimeout); TOUR.timers = []; const m = M(); if (m) m.stop(); }
+  function later(fn, s) { TOUR.timers.push(setTimeout(() => { if (TOUR.on) fn(); }, s * 1000)); }
+  // keep the target in the clear part of the screen (between the page's top chips and the detail card)
+  function viewCenter(u, v, z, ox, oy) {
+    const m = M(), card = document.getElementById("war-card");
+    const H = m.getSize().y, top = window.innerWidth < 700 ? 230 : 70;
+    const kr = card && card.style.display !== "none" ? card.getBoundingClientRect() : null;   // position:fixed has no offsetParent
+    // before the card has content, assume its usual height (about 160 px above the page's bottom drawer)
+    const cardTop = kr && kr.height > 40 ? kr.top - m.getContainer().getBoundingClientRect().top : (window.innerWidth < 900 ? H - 330 : H);
+    const dy = H / 2 - (top + Math.max(top + 60, cardTop)) / 2;
+    const p = m.project(LLf(u, v), z).add([ox || 0, dy + (oy || 0)]);
+    return m.unproject(p, z);
+  }
+  const baseZ = () => ((typeof S !== "undefined" && S.fitZoom) || M().getMinZoom());
+  function phase(name, len) { TOUR.phase = name; TOUR.phaseT0 = now(); TOUR.phaseLen = len; }
+
+  function frontPath(f) {
+    const a = f.camps.find((c) => c.side === "A"), b = f.camps.find((c) => c.side === "B");
+    const p0 = a ? a.uv : (f.axis ? f.axis[0] : f.center), p1 = b ? b.uv : (f.axis ? f.axis[1] : f.center);
+    return [p0, f.center, p1];
+  }
+  function goFront(i) {
+    clearTimers();
+    TOUR.order = frontOrder(); if (!TOUR.order.length) return;
+    TOUR.fi = ((i % TOUR.order.length) + TOUR.order.length) % TOUR.order.length;
+    const f = TOUR.order[TOUR.fi], m = M(), path = frontPath(f);
+    TOUR.mode = "front"; TOUR.cur = f; TOUR.since = now();
+    const bnds = L.latLngBounds(path.map((p) => LLf(...p)));
+    let z = m.getBoundsZoom(bnds, false, L.point(40, 40)) + 1;
+    z = Math.max(baseZ() + 1.5, Math.min(baseZ() + 3.5, z, m.getMaxZoom()));
+    TOUR.z = z;
+    phase("fly", FRONT_FLY_S);
+    m.flyTo(viewCenter(path[0][0], path[0][1], z), z, { duration: FRONT_FLY_S });
+    later(() => {   // slow pan: side A camp -> front line -> side B camp
+      phase("pan", FRONT_PAN_S);
+      m.panTo(viewCenter(path[1][0], path[1][1], z), { animate: true, duration: FRONT_PAN_S / 2, easeLinearity: 1 });
+      later(() => m.panTo(viewCenter(path[2][0], path[2][1], z), { animate: true, duration: FRONT_PAN_S / 2, easeLinearity: 1 }), FRONT_PAN_S / 2 + 0.05);
+      later(() => goFront(TOUR.fi + 1), FRONT_PAN_S + 0.4);
+    }, FRONT_FLY_S + 0.1);
+    renderCard();
+  }
+  function goFight(i, manual) {
+    clearTimers();
+    const n = TOUR.list.length; if (!n) return backToFronts();
+    TOUR.xi = ((i % n) + n) % n;
+    const b = TOUR.list[TOUR.xi], m = M();
+    TOUR.mode = "fight"; TOUR.cur = b; TOUR.since = now(); TOUR.manual = !!manual; TOUR.seen.add(b.id);
+    TOUR.angle0 = ((parseInt(String(b.id).replace(/\D/g, ""), 10) || 1) * 2.399963) % (2 * Math.PI);   // FightCam golden-angle start
+    const z = Math.min(m.getMaxZoom(), baseZ() + 3.25); TOUR.z = z;
+    phase("fly", FC.FlyS);
+    m.flyTo(viewCenter(b.u, b.v, z), z, { duration: FC.FlyS });
+    later(orbit, FC.FlyS + 0.1);
+    renderCard();
+  }
+  function orbit() {   // slow circle around the fight (FightCam OrbitPeriodS), 2 s legs so the map stays light
+    const b = TOUR.cur, m = M(); if (!b || TOUR.mode !== "fight") return;
+    if (TOUR.phase !== "orbit") phase("orbit", FC.DwellS);
+    const r = Math.max(28, Math.min(60, (b.spreadPx || 0) * 2 + 28));   // screen px, so the fight stays in the clear area
+    const a = TOUR.angle0 + (now() - TOUR.since) * (2 * Math.PI / FC.OrbitPeriodS);
+    m.panTo(viewCenter(b.u, b.v, TOUR.z, Math.cos(a) * r, Math.sin(a) * r * 0.5), { animate: true, duration: 2, easeLinearity: 1 });
+    later(orbit, 2);
+  }
+  function backToFronts() {
+    TOUR.cooldownUntil = now() + FC.EntryCooldownS; TOUR.seen = new Set();
+    goFront(TOUR.fi < 0 ? 0 : TOUR.fi + (TOUR.mode === "front" ? 0 : 1));
+  }
+  // called after every data refresh and once a second
+  function tourOnData() {
+    if (!TOUR.on) return;
+    const T = now(), ranked = fcRanked();
+    if (TOUR.mode === "front") {
+      if (ranked.length && T >= TOUR.cooldownUntil) { TOUR.list = ranked; TOUR.seen = new Set(); goFight(0); }
+      return renderCard();
+    }
+    if (TOUR.mode === "fight") {
+      const cur = TOUR.cur, keep = ranked.find((b) => sameFight(b, cur));
+      TOUR.list = ranked;
+      if (keep) { TOUR.xi = ranked.indexOf(keep); TOUR.cur = Object.assign(keep, {}); }
+      const dwell = TOUR.manual ? FC.MaxDwellS : FC.DwellS;
+      if (!keep) {   // the fight ended (FightCam ActiveS) - next live one, else back to the fronts
+        const nx = ranked.findIndex((b) => !TOUR.seen.has(b.id));
+        return nx >= 0 ? goFight(nx) : backToFronts();
+      }
+      if (T - TOUR.since >= dwell) {
+        const nx = ranked.findIndex((b) => !TOUR.seen.has(b.id));
+        if (nx >= 0) return goFight(nx);
+        if (ranked.length === 1 && T - TOUR.since < FC.SingleFightMaxS) return renderCard();   // one fight: keep circling a while
+        return backToFronts();
+      }
+      renderCard();
+    }
+  }
+  function tourStart() {
+    if (!W.fronts.length) return;
+    TOUR.on = true; TOUR.startedAt = now(); TOUR.cooldownUntil = 0; TOUR.seen = new Set();
+    const s = document.getElementById("war-sheet"); if (s) s.classList.remove("open");
+    document.getElementById("war-card").style.display = "block";
+    tools();
+    const ranked = fcRanked();
+    if (ranked.length) { TOUR.list = ranked; goFight(0); } else goFront(0);
+    clearInterval(TOUR.tick); TOUR.tick = setInterval(tourOnData, 1000);
+  }
+  function tourStop(why) {
+    TOUR.on = false; clearTimers(); clearInterval(TOUR.tick); TOUR.mode = null;
+    const c = document.getElementById("war-card"); if (c) c.style.display = "none";
+    tools();
+    const b = document.getElementById("war-btn"); if (b && why && why !== "off") { b.classList.add("war-flash"); setTimeout(() => b.classList.remove("war-flash"), 1500); }
+  }
+  function tourStepKey(dir) {   // PageDown / PageUp (and the card's arrows)
+    const ranked = fcRanked();
+    if (!TOUR.on) { tourStart(); if (!ranked.length) return; }
+    if (ranked.length) {
+      TOUR.list = ranked;
+      const i = TOUR.mode === "fight" ? TOUR.xi + dir : (dir > 0 ? 0 : ranked.length - 1);
+      return goFight(i, true);
+    }
+    goFront(TOUR.mode === "front" ? TOUR.fi + dir : 0);
+  }
+  W.tour = { start: tourStart, stop: tourStop, step: tourStepKey, ranked: fcRanked, score: fcScore };
+
+  function cardUI() {
+    const c = document.createElement("div"); c.id = "war-card"; c.className = "war-card"; document.body.appendChild(c);
+    c.addEventListener("click", (e) => {
+      const k = e.target.closest("[data-k]"); if (!k) return;
+      if (k.dataset.k === "x") tourStop("off"); else tourStepKey(+k.dataset.k);
+    });
+  }
+  function sideLine(f, lv) {
+    const tot = (lv.a || 0) + (lv.b || 0), pa = tot ? Math.round(100 * lv.a / tot) : 50;
+    return `<div class="wc-sides"><span style="color:${color(f.A)}">${esc(f.A)} <b>${lv.a ?? "?"}</b></span><span class="wc-vs">vs</span><span style="color:${color(f.B)}">${esc(f.B)} <b>${lv.b ?? "?"}</b></span></div>` +
+      `<div class="war-bar"><i style="width:${pa}%;background:${color(f.A)}"></i><i style="width:${100 - pa}%;background:${color(f.B)}"></i></div>`;
+  }
+  function renderCard() {
+    const c = document.getElementById("war-card"); if (!c || !TOUR.on) return;
+    const T = now(), prog = Math.max(0, Math.min(1, (T - TOUR.phaseT0) / (TOUR.phaseLen || 1)));
+    const nav = `<div class="wc-nav"><button data-k="-1" aria-label="Previous">◀</button><button data-k="1" aria-label="Next">▶</button><button data-k="x" aria-label="Stop">✕</button></div>`;
+    let h = "";
+    if (TOUR.mode === "fight" && TOUR.cur) {
+      const b = TOUR.cur, fr = b.front, where = (b.near && (b.near.name || b.near)) || (fr ? fr.name : "") || b.region || "";
+      h = `<div class="wc-top"><span class="war-pill" style="--c:#ff3b30">FIGHT ${TOUR.xi + 1}/${TOUR.list.length}</span><span class="wc-t">${esc(b.sides.slice(0, 2).map((s) => s.f).join(" vs "))}</span>${nav}</div>` +
+        `<div class="wc-s">${b.sides.slice(0, 4).map((s) => `<span style="color:${color(s.f)}">${esc(s.f)}${s.n ? " " + s.n : ""}${s.lost ? " −" + s.lost : ""}</span>`).join(" · ")}</div>` +
+        `<div class="wc-s">${b.men ? b.men + " involved · " : ""}${b.lost} down · last ${ago(T - b.last)} ago${where ? " · " + esc(where) : ""}</div>` +
+        (fr && fr.live ? `<div class="wc-s wc-dim">${esc(fr.name)} front: ${esc(fr.A)} ${fr.live.a ?? "?"} vs ${esc(fr.B)} ${fr.live.b ?? "?"} · ${STATE[fr.live.state][0]}</div>` : "") +
+        `<div class="wc-s wc-dim">${esc(b.src.join(", "))} · FightCam score ${b.fc != null ? b.fc.toFixed(1) : "?"}${TOUR.manual ? " · stepped" : ""}</div>`;
+    } else if (TOUR.mode === "front" && TOUR.cur) {
+      const f = TOUR.cur, lv = f.live || {}, st = STATE[lv.state || (f.status !== "active" ? "dormant" : "quiet")];
+      const near = W.battles.filter((b) => !b.approx && T - b.last < 1800 && b.front === f).slice(0, 3);
+      h = `<div class="wc-top"><span class="war-pill" style="--c:${st[1]}">${st[0]}</span><span class="wc-t">${f.n}. ${esc(f.name)}</span>${nav}</div>` +
+        sideLine(f, lv) +
+        `<div class="wc-s">Region ${esc(f.name)}${f.extra && f.extra.length ? " · also " + esc(f.extra.join(", ")) : ""}${lv.deaths ? " · " + lv.deaths + " dead in 30 min" : ""}` +
+        `${f.status === "dormant" ? " · RAL dormant (" + f.relation + ", wakes at −800)" : f.status === "sandbox" ? " · no camps linked" : ""}</div>` +
+        `<div class="wc-s wc-dim">Camps: ${esc(f.camps.map((c) => c.name).join(" · ") || "none linked")}</div>` +
+        `<div class="wc-f">${near.length ? near.map((b) => `<div>⚔ ${esc(b.sides.slice(0, 2).map((s) => s.f).join(" vs "))} · ${b.lost} lost · ${ago(T - b.last)} ago</div>`).join("") : `<div class="wc-dim">No placed fights near this front in the last 30 min</div>`}</div>` +
+        `<div class="wc-s wc-dim">Front ${TOUR.fi + 1}/${TOUR.order.length}${T < TOUR.cooldownUntil ? " · fight cut-ins resume in " + Math.ceil(TOUR.cooldownUntil - T) + "s" : ""}</div>`;
+    }
+    c.innerHTML = h + `<div class="wc-prog"><i style="width:${Math.round(prog * 100)}%"></i></div>`;
+  }
   /* ---------------- polling ---------------- */
+  // home-only feeds (squads_live.json, live.json) 404 on GitHub Pages: after 3 misses ask only once a minute
+  function bump(k) { W.fails[k] = (W.fails[k] || 0) + 1; W.fails[k + "At"] = Date.now(); }
+  function skip(k) { return (W.fails[k] || 0) >= 3 && Date.now() - (W.fails[k + "At"] || 0) < 60000; }
   async function poll() {
     try {
       const bbp = window.BBP && BBP.d && (Date.now() - (BBP.fetchedAt || 0) < 15000) ? BBP.d : null;   // reuse the page's own Black Box fetch
+      if (!bbp && skip("sq")) throw 0;
       const d = bbp || await getJSON(SQ_URL);
       if (!W.sq || d.rev !== W.sq.rev) { W.sq = d; ingestTick(); }
-      W.status.sq = { ok: true };
-    } catch (e) { W.status.sq = { ok: false }; }
-    try { W.live = await getJSON(LIVE_URL); W.status.live = { ok: true }; } catch (e) { W.status.live = { ok: false }; }
+      W.status.sq = { ok: true }; W.fails.sq = 0;
+    } catch (e) { W.status.sq = { ok: false }; if (e !== 0) bump("sq"); }
+    try { if (skip("live")) throw 0; W.live = await getJSON(LIVE_URL); W.status.live = { ok: true }; W.fails.live = 0; }
+    catch (e) { W.status.live = { ok: false }; if (e !== 0) bump("live"); }
     if (typeof S === "undefined" || !S.data) { try { W.data = await getJSON((typeof DATA_URL !== "undefined" && DATA_URL) || "data.json"); W.status.data = { ok: true }; } catch (e) { W.status.data = { ok: false }; } }
     else W.status.data = { ok: true };
-    buildBattles(); frontState(); drawFronts(); drawBattles(); render(); followStep(false);
+    buildBattles(); frontState(); drawFronts(); drawBattles(); render(); tourOnData();
     setTimeout(poll, document.hidden ? 20000 : POLL_MS);
   }
   async function init() {
     const m = M(); if (!m || typeof L === "undefined") return setTimeout(init, 500);
-    css(); pane(); LG = L.layerGroup().addTo(m); BG = L.layerGroup().addTo(m); ui();
+    css(); pane(); LG = L.layerGroup().addTo(m); BG = L.layerGroup().addTo(m); ui(); cardUI();
     try { W.fronts = (await getJSON(FRONTS_URL)).fronts || []; } catch (e) { console.warn("war layer: no " + FRONTS_URL, e); }
     poll();
   }
