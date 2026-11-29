@@ -1,0 +1,606 @@
+{
+ "schema": "zoneheat-ralfronts/1",
+ "generated_et": "29 Nov 2026",
+ "source": "Real A-Life DynamicFrontline 4.2.4 front table (Voynich front_table.json; centre = mean of DF lair points, gray df_fronts.tsv). Static: RAL keeps live front phase in save-game quest globals, which no log exposes.",
+ "pixels_per_meter": 0.18772,
+ "fronts": [
+  {
+   "n": 1,
+   "id": "burntforest",
+   "name": "Burnt Forest",
+   "status": "active",
+   "A": "Bandits",
+   "B": "Loners",
+   "extra": [],
+   "relation": -1200.0,
+   "center_m": [
+    2953.0,
+    6087.0
+   ],
+   "center": [
+    527.67,
+    972.23
+   ],
+   "axis": [
+    [
+     548.03,
+     963.21
+    ],
+    [
+     499.89,
+     989.03
+    ]
+   ],
+   "camps": [
+    {
+     "sid8": "1C1DC949",
+     "name": "Central Checkpoint",
+     "faction": "Bandits",
+     "side": "A",
+     "uv": [
+      715.76,
+      989.93
+     ],
+     "via": "FC muster"
+    },
+    {
+     "sid8": "84A3CA02",
+     "name": "Repair Station",
+     "faction": "Loners",
+     "side": "B",
+     "uv": [
+      598.35,
+      844.86
+     ],
+     "via": "FC muster"
+    }
+   ],
+   "admit_m": 1600,
+   "level_quest": "BurntForest_L"
+  },
+  {
+   "n": 2,
+   "id": "cementfactory",
+   "name": "Cement Factory",
+   "status": "dormant",
+   "A": "Duty",
+   "B": "Freedom",
+   "extra": [],
+   "relation": -599.0,
+   "center_m": [
+    4940.0,
+    3898.0
+   ],
+   "center": [
+    900.52,
+    561.17
+   ],
+   "axis": [
+    [
+     920.96,
+     551.98
+    ],
+    [
+     872.83,
+     577.8
+    ]
+   ],
+   "camps": [
+    {
+     "sid8": "7BB95D01",
+     "name": "Hell",
+     "faction": "Duty",
+     "side": "A",
+     "uv": [
+      909.67,
+      530.41
+     ],
+     "via": "FC muster"
+    }
+   ],
+   "admit_m": 1600,
+   "level_quest": "CementFactory_L"
+  },
+  {
+   "n": 3,
+   "id": "cordon",
+   "name": "Cordon",
+   "status": "active",
+   "A": "Bandits",
+   "B": "Loners",
+   "extra": [],
+   "relation": -1200.0,
+   "center_m": [
+    4774.0,
+    6429.0
+   ],
+   "center": [
+    869.37,
+    1036.46
+   ],
+   "axis": [
+    [
+     889.8,
+     1027.35
+    ],
+    [
+     841.67,
+     1053.17
+    ]
+   ],
+   "camps": [
+    {
+     "sid8": "158A8A24",
+     "name": "Lokomotyv Vehicle Station",
+     "faction": "Bandits",
+     "side": "A",
+     "uv": [
+      873.54,
+      969.6
+     ],
+     "via": "FC muster"
+    },
+    {
+     "sid8": "1C1DC949",
+     "name": "Central Checkpoint",
+     "faction": "Bandits",
+     "side": "A",
+     "uv": [
+      715.76,
+      989.93
+     ],
+     "via": "FC muster"
+    },
+    {
+     "sid8": "C9E78A6D",
+     "name": "Rookie Village",
+     "faction": "Loners",
+     "side": "B",
+     "uv": [
+      818.05,
+      1064.04
+     ],
+     "via": "FC muster"
+    }
+   ],
+   "admit_m": 1600,
+   "level_quest": "Cordon_L"
+  },
+  {
+   "n": 4,
+   "id": "zaton",
+   "name": "Zaton",
+   "status": "active",
+   "A": "Bandits",
+   "B": "Loners",
+   "extra": [
+    "Duty",
+    "Ward"
+   ],
+   "relation": -1200.0,
+   "center_m": [
+    6420.0,
+    5895.0
+   ],
+   "center": [
+    1178.23,
+    936.18
+   ],
+   "axis": [
+    [
+     1237.87,
+     857.67
+    ],
+    [
+     1166.02,
+     984.94
+    ]
+   ],
+   "camps": [
+    {
+     "sid8": "A5EB03D4",
+     "name": "Sultansk",
+     "faction": "Bandits",
+     "side": "A",
+     "uv": [
+      1228.07,
+      987.45
+     ],
+     "via": "FC muster"
+    },
+    {
+     "sid8": "FB6F5339",
+     "name": "Shevchenko",
+     "faction": "Loners",
+     "side": "B",
+     "uv": [
+      1183.25,
+      1042.05
+     ],
+     "via": "FC muster"
+    }
+   ],
+   "admit_m": 1600,
+   "level_quest": "CrookedPeninsula_L"
+  },
+  {
+   "n": 5,
+   "id": "garbage",
+   "name": "Garbage",
+   "status": "active",
+   "A": "Bandits",
+   "B": "Loners",
+   "extra": [
+    "Ward"
+   ],
+   "relation": -1200.0,
+   "center_m": [
+    4212.0,
+    4116.0
+   ],
+   "center": [
+    763.92,
+    602.1
+   ],
+   "axis": [
+    [
+     784.28,
+     593.03
+    ],
+    [
+     736.14,
+     618.85
+    ]
+   ],
+   "camps": [
+    {
+     "sid8": "A982D328",
+     "name": "SWYD-South Checkpoint",
+     "faction": "Bandits",
+     "side": "A",
+     "uv": [
+      753.09,
+      534.01
+     ],
+     "via": "FC muster"
+    }
+   ],
+   "admit_m": 1600,
+   "level_quest": "Garbage_L"
+  },
+  {
+   "n": 6,
+   "id": "chemicalplant",
+   "name": "Chemical Plant",
+   "status": "active",
+   "A": "Bandits",
+   "B": "Ward",
+   "extra": [],
+   "relation": -1200.0,
+   "center_m": [
+    3177.0,
+    5499.0
+   ],
+   "center": [
+    569.7,
+    861.81
+   ],
+   "axis": [
+    [
+     590.15,
+     852.63
+    ],
+    [
+     542.02,
+     878.45
+    ]
+   ],
+   "camps": [
+    {
+     "sid8": "1C1DC949",
+     "name": "Central Checkpoint",
+     "faction": "Bandits",
+     "side": "A",
+     "uv": [
+      715.76,
+      989.93
+     ],
+     "via": "FC muster"
+    },
+    {
+     "sid8": "B5D4C3B7",
+     "name": "Factory",
+     "faction": "Ward",
+     "side": "B",
+     "uv": [
+      768.81,
+      720.49
+     ],
+     "via": "FC muster"
+    },
+    {
+     "sid8": "D99C2083",
+     "name": "Central Elevator",
+     "faction": "Ward",
+     "side": "B",
+     "uv": [
+      530.72,
+      799.45
+     ],
+     "via": "FC muster"
+    }
+   ],
+   "admit_m": 1600,
+   "level_quest": "Promzona_L"
+  },
+  {
+   "n": 7,
+   "id": "rostok",
+   "name": "Rostok",
+   "status": "dormant",
+   "A": "Duty",
+   "B": "Freedom",
+   "extra": [],
+   "relation": -599.0,
+   "center_m": [
+    2807.0,
+    4257.0
+   ],
+   "center": [
+    500.27,
+    628.58
+   ],
+   "axis": [
+    [
+     520.55,
+     619.48
+    ],
+    [
+     472.42,
+     645.3
+    ]
+   ],
+   "camps": [
+    {
+     "sid8": "34682CFA",
+     "name": "Rostok",
+     "faction": "Freedom",
+     "side": "B",
+     "uv": [
+      580.54,
+      592.42
+     ],
+     "via": "FC muster"
+    },
+    {
+     "sid8": "3909CC07",
+     "name": "Rozsokha Station",
+     "faction": "Freedom",
+     "side": "B",
+     "uv": [
+      397.65,
+      673.27
+     ],
+     "via": "FC muster"
+    }
+   ],
+   "admit_m": 1600,
+   "level_quest": "Rostok_L"
+  },
+  {
+   "n": 8,
+   "id": "lesserzone",
+   "name": "Lesser Zone",
+   "status": "active",
+   "A": "Bandits",
+   "B": "Loners",
+   "extra": [],
+   "relation": -1200.0,
+   "center_m": [
+    4361.0,
+    5463.0
+   ],
+   "center": [
+    791.87,
+    855.05
+   ],
+   "axis": [
+    [
+     812.31,
+     845.93
+    ],
+    [
+     764.18,
+     871.75
+    ]
+   ],
+   "camps": [
+    {
+     "sid8": "158A8A24",
+     "name": "Lokomotyv Vehicle Station",
+     "faction": "Bandits",
+     "side": "A",
+     "uv": [
+      873.54,
+      969.6
+     ],
+     "via": "FC muster"
+    },
+    {
+     "sid8": "1C1DC949",
+     "name": "Central Checkpoint",
+     "faction": "Bandits",
+     "side": "A",
+     "uv": [
+      715.76,
+      989.93
+     ],
+     "via": "FC muster"
+    },
+    {
+     "sid8": "84A3CA02",
+     "name": "Repair Station",
+     "faction": "Loners",
+     "side": "B",
+     "uv": [
+      598.35,
+      844.86
+     ],
+     "via": "FC muster"
+    },
+    {
+     "sid8": "C9E78A6D",
+     "name": "Rookie Village",
+     "faction": "Loners",
+     "side": "B",
+     "uv": [
+      818.05,
+      1064.04
+     ],
+     "via": "FC muster"
+    }
+   ],
+   "admit_m": 1600,
+   "level_quest": "SmallZone_L"
+  },
+  {
+   "n": 9,
+   "id": "swamp",
+   "name": "Swamps",
+   "status": "sandbox",
+   "A": "Bandits",
+   "B": "Loners",
+   "extra": [],
+   "relation": -1200.0,
+   "center_m": [
+    7901.0,
+    7697.0
+   ],
+   "center": [
+    1456.14,
+    1274.57
+   ],
+   "axis": [
+    [
+     1476.42,
+     1265.51
+    ],
+    [
+     1428.28,
+     1291.33
+    ]
+   ],
+   "camps": [],
+   "admit_m": 1600,
+   "level_quest": "Swamp_L"
+  },
+  {
+   "n": 10,
+   "id": "wildisland",
+   "name": "Wild Island",
+   "status": "active",
+   "A": "Bandits",
+   "B": "Loners",
+   "extra": [],
+   "relation": -1200.0,
+   "center_m": [
+    4884.0,
+    5175.0
+   ],
+   "center": [
+    890.01,
+    800.97
+   ],
+   "axis": [
+    [
+     910.32,
+     791.86
+    ],
+    [
+     862.18,
+     817.68
+    ]
+   ],
+   "camps": [
+    {
+     "sid8": "158A8A24",
+     "name": "Lokomotyv Vehicle Station",
+     "faction": "Bandits",
+     "side": "A",
+     "uv": [
+      873.54,
+      969.6
+     ],
+     "via": "FC muster"
+    },
+    {
+     "sid8": "1C1DC949",
+     "name": "Central Checkpoint",
+     "faction": "Bandits",
+     "side": "A",
+     "uv": [
+      715.76,
+      989.93
+     ],
+     "via": "FC muster"
+    },
+    {
+     "sid8": "C9E78A6D",
+     "name": "Rookie Village",
+     "faction": "Loners",
+     "side": "B",
+     "uv": [
+      818.05,
+      1064.04
+     ],
+     "via": "FC muster"
+    }
+   ],
+   "admit_m": 1600,
+   "level_quest": "WildIsland_L"
+  },
+  {
+   "n": 11,
+   "id": "yantar",
+   "name": "Yantar",
+   "status": "active",
+   "A": "Bandits",
+   "B": "Mercenaries",
+   "extra": [],
+   "relation": -1200.0,
+   "center_m": [
+    2107.0,
+    3813.0
+   ],
+   "center": [
+    368.92,
+    545.2
+   ],
+   "axis": [
+    [
+     389.35,
+     536.0
+    ],
+    [
+     341.21,
+     561.82
+    ]
+   ],
+   "camps": [
+    {
+     "sid8": "7F398FD1",
+     "name": "Tunnel under Lake",
+     "faction": "Mercenaries",
+     "side": "B",
+     "uv": [
+      322.83,
+      652.03
+     ],
+     "via": "FC muster"
+    }
+   ],
+   "admit_m": 1600,
+   "level_quest": "Yantar_L"
+  }
+ ]
+}
