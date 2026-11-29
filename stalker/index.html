@@ -1251,6 +1251,7 @@ html.short #lv-alert .al-m { font-size: 11px; }
     <label class="row" id="row-grid"><span>Km grid</span><input type="checkbox" data-layer="grid" id="layer-grid"></label>
     <label class="row" id="row-contours"><span>Contours (10 m)</span><input type="checkbox" data-layer="contours" id="layer-contours"></label>
     <label class="row" id="row-zpulse"><span>Zone Pulse: population, moves, rumours + chronicle</span><input type="checkbox" data-layer="zpulse" id="layer-zpulse" checked></label>
+    <label class="row" id="row-musters"><span>Muster camps</span><input type="checkbox" data-layer="musters" id="layer-musters" checked></label>
   </div>
 
   <div class="tab" id="tab-factions" hidden>
@@ -1746,7 +1747,7 @@ function facColor(f) {
 function facHidden(f) {
   return S.hidden.has(factionKey(f));
 }
-const THEATERS = [{"id":"prypiat","name":"Pripyat","u":490.0,"v":186.5,"ring":[[414.9,173.6],[441.2,208.4],[403.3,231.3],[482.4,284.2],[601.4,209.0],[569.8,167.6],[569.1,138.7],[553.6,125.8],[431.2,122.7],[418.6,132.3],[437.3,161.2],[414.9,173.6]]},{"id":"generators","name":"Generators","u":700.7,"v":237.5,"ring":[[572.0,315.2],[655.8,282.8],[827.2,284.9],[828.7,226.2],[813.7,199.6],[790.5,189.9],[715.9,190.5],[688.0,198.6],[628.3,191.4],[534.6,254.4],[572.0,315.2]]},{"id":"jupiter","name":"Jupiter","u":440.3,"v":297.5,"ring":[[487.4,341.4],[521.2,321.2],[572.0,315.2],[534.6,254.4],[482.4,284.2],[403.3,231.3],[369.4,244.2],[349.7,263.8],[298.7,340.8],[303.1,354.6],[487.4,341.4]]},{"id":"cnpp","name":"Chornobyl NPP","u":757.3,"v":364.0,"ring":[[572.0,315.2],[620.5,386.0],[619.2,417.2],[842.0,419.7],[857.7,417.8],[865.7,410.9],[871.3,285.5],[655.8,282.8],[572.0,315.2]]},{"id":"yanov","name":"Yaniv","u":430.7,"v":381.5,"ring":[[311.4,437.8],[342.5,419.3],[370.8,413.8],[441.3,425.2],[492.3,413.8],[525.0,398.4],[571.4,395.9],[620.5,386.0],[572.0,315.2],[521.2,321.2],[487.4,341.4],[303.1,354.6],[300.6,381.5],[283.7,394.4],[275.4,424.4],[274.7,446.6],[311.4,437.8]]},{"id":"red_forest","name":"Red Forest","u":451.0,"v":450.0,"ring":[[274.2,468.2],[278.2,504.2],[295.9,533.8],[373.5,498.8],[599.0,501.5],[634.5,495.9],[624.1,464.2],[618.9,422.2],[620.5,386.0],[571.4,395.9],[525.0,398.4],[492.3,413.8],[441.3,425.2],[370.8,413.8],[342.5,419.3],[311.4,437.8],[274.7,446.6],[274.2,468.2]]},{"id":"cooling_towers","name":"Cooling Towers","u":956.7,"v":476.6,"ring":[[839.0,489.3],[1030.2,572.3],[1049.5,575.6],[1060.1,546.0],[1079.3,534.6],[1084.3,521.5],[1059.5,484.4],[1051.5,464.4],[1030.2,450.6],[954.3,430.9],[938.9,411.9],[865.7,410.9],[857.7,417.8],[842.0,419.7],[839.0,489.3]]},{"id":"iron_forest","name":"Iron Forest","u":697.1,"v":471.4,"ring":[[618.9,422.2],[624.1,464.2],[634.5,495.9],[660.1,502.4],[838.3,504.3],[842.0,419.7],[619.2,417.2],[618.9,422.2]]},{"id":"cement_factory","name":"Cement Factory","u":967.7,"v":600.6,"ring":[[838.3,504.3],[830.3,677.6],[980.0,679.7],[1065.4,674.0],[1040.3,625.3],[1035.9,607.2],[1049.5,575.6],[1030.2,572.3],[839.0,489.3],[838.3,504.3]]},{"id":"rostok","name":"Rostok","u":578.8,"v":574.2,"ring":[[618.4,674.0],[641.0,664.8],[653.5,645.3],[660.1,502.4],[634.5,495.9],[599.0,501.5],[516.5,500.6],[478.2,584.6],[470.2,672.2],[618.4,674.0]]},{"id":"yantar","name":"Yantar","u":371.2,"v":590.5,"ring":[[313.3,556.5],[350.1,566.3],[348.0,612.9],[330.3,627.4],[352.1,670.7],[470.2,672.2],[478.2,584.6],[516.5,500.6],[373.5,498.8],[295.9,533.8],[313.3,556.5]]},{"id":"garbage","name":"Garbage","u":709.3,"v":719.5,"ring":[[653.5,645.3],[641.0,664.8],[618.4,674.0],[616.5,715.0],[629.6,739.7],[641.5,736.7],[650.1,750.7],[657.2,753.7],[680.6,752.0],[692.4,760.3],[715.3,759.6],[764.6,767.9],[789.3,768.7],[827.1,749.2],[838.3,504.3],[660.1,502.4],[653.5,645.3]]},{"id":"malachite","name":"Malachite","u":202.4,"v":698.9,"ring":[[94.4,634.7],[99.8,648.5],[80.6,716.4],[82.5,739.4],[88.3,755.3],[107.1,755.8],[126.5,765.1],[135.3,793.5],[147.1,804.7],[162.0,810.6],[216.1,804.6],[300.6,805.4],[302.3,775.3],[315.1,753.2],[319.8,702.2],[352.1,670.7],[330.3,627.4],[284.3,623.8],[234.5,609.5],[129.6,608.4],[123.7,622.3],[95.1,622.1],[94.4,634.7]]},{"id":"sircaa","name":"SIRCAA","u":1203.3,"v":700.8,"ring":[[1167.5,655.8],[1150.7,672.7],[1145.9,697.4],[1147.6,738.1],[1167.6,745.7],[1206.3,750.4],[1247.9,745.0],[1269.5,736.1],[1277.0,699.6],[1269.8,677.8],[1208.2,651.4],[1187.8,649.5],[1167.5,655.8]]},{"id":"wild_island","name":"Wild Island","u":895.5,"v":812.3,"ring":[[980.0,679.7],[830.3,677.6],[827.1,749.2],[789.3,768.7],[797.6,777.2],[804.5,796.4],[827.8,809.2],[835.3,821.9],[825.3,863.1],[842.2,870.0],[858.1,870.5],[863.6,861.5],[890.5,852.9],[941.8,853.6],[957.7,860.8],[978.5,895.8],[1088.4,767.5],[1128.1,730.4],[1065.4,674.0],[980.0,679.7]]},{"id":"chemical_plant","name":"Chemical Plant","u":533.1,"v":789.1,"ring":[[623.9,847.6],[632.1,832.5],[632.6,820.7],[608.9,801.8],[599.0,768.7],[604.6,759.8],[625.7,756.4],[629.6,739.7],[616.5,715.0],[618.4,674.0],[352.1,670.7],[319.8,702.2],[315.1,753.2],[302.3,775.3],[300.6,805.4],[372.5,846.5],[527.1,848.3],[552.1,859.3],[581.5,863.1],[608.4,855.4],[622.6,857.0],[623.9,847.6]]},{"id":"zaton","name":"Zaton","u":1208.0,"v":928.3,"ring":[[1240.8,1103.8],[1256.4,1077.9],[1288.0,1049.3],[1324.1,1045.0],[1359.8,1063.2],[1420.9,1071.0],[1428.0,1045.0],[1425.3,1010.2],[1400.9,941.5],[1384.5,912.8],[1374.6,853.1],[1379.2,788.4],[1364.0,768.6],[1269.5,736.1],[1247.9,745.0],[1206.3,750.4],[1167.6,745.7],[1128.1,730.4],[1088.4,767.5],[978.5,895.8],[988.8,910.3],[979.7,946.9],[998.4,964.7],[1025.8,980.7],[1064.4,994.3],[1085.2,1019.0],[1144.9,1069.1],[1159.5,1096.6],[1191.9,1114.4],[1209.2,1131.6],[1240.8,1103.8]]},{"id":"lesser_zone","name":"Lesser Zone","u":714.1,"v":862.1,"ring":[[604.6,759.8],[599.0,768.7],[605.5,795.9],[632.6,820.7],[622.6,857.0],[641.2,867.8],[642.0,908.3],[666.2,935.1],[668.3,949.2],[662.5,956.3],[617.4,970.6],[616.6,989.9],[630.3,1008.2],[643.7,1014.4],[747.5,1015.1],[752.4,1009.4],[753.3,994.4],[782.2,947.5],[818.6,920.1],[818.4,885.8],[835.3,821.9],[827.8,809.2],[804.5,796.4],[797.6,777.2],[789.3,768.7],[692.4,760.3],[680.6,752.0],[657.2,753.7],[637.1,736.3],[629.6,739.7],[625.7,756.4],[604.6,759.8]]},{"id":"duga","name":"Duga","u":277.9,"v":935.8,"ring":[[168.8,835.0],[163.9,850.0],[151.4,859.7],[154.4,886.0],[173.9,901.4],[190.2,925.2],[208.0,914.8],[324.6,1057.0],[338.6,1049.0],[349.2,1060.9],[358.9,1055.4],[371.4,1036.3],[396.0,1025.2],[392.3,989.1],[367.4,956.7],[372.5,846.5],[300.6,805.4],[216.1,804.6],[162.0,810.6],[168.8,835.0]]},{"id":"orbita","name":"Orbita","u":555.2,"v":942.5,"ring":[[367.4,956.7],[392.3,989.1],[396.0,1025.2],[432.0,1019.7],[457.3,1007.0],[495.0,1001.5],[540.9,1005.4],[561.6,977.9],[603.6,978.0],[610.7,971.4],[662.5,956.3],[668.3,949.2],[666.2,935.1],[642.0,908.3],[641.2,867.8],[622.6,857.0],[608.4,855.4],[581.5,863.1],[552.1,859.3],[527.1,848.3],[372.5,846.5],[367.4,956.7]]},{"id":"cordon","name":"Cordon","u":825.9,"v":971.6,"ring":[[821.2,871.7],[818.6,920.1],[782.2,947.5],[753.3,994.4],[745.1,1026.0],[747.5,1035.4],[776.8,1050.1],[796.9,1070.0],[843.8,1070.5],[851.0,1021.2],[911.5,996.7],[907.6,971.2],[920.2,943.6],[917.8,935.5],[878.9,914.7],[875.0,888.6],[859.6,882.1],[858.1,870.5],[842.2,870.0],[825.3,863.1],[821.2,871.7]]},{"id":"swamp","name":"Swamps","u":1345.1,"v":1156.4,"ring":[[1359.8,1063.2],[1324.1,1045.0],[1288.0,1049.3],[1256.4,1077.9],[1240.8,1103.8],[1209.2,1131.6],[1213.2,1160.6],[1227.5,1174.3],[1249.5,1183.6],[1305.5,1220.9],[1377.1,1221.9],[1418.2,1237.0],[1428.1,1229.6],[1419.9,1198.5],[1433.3,1165.2],[1431.3,1149.6],[1412.9,1108.7],[1412.2,1089.1],[1420.9,1071.0],[1359.8,1063.2]]}];
+const THEATERS = [{"id":"prypiat","name":"Pripyat","u":466.0,"v":157.1,"ring":[[449.8,252.7],[467.8,246.7],[488.7,231.7],[502.1,228.7],[523.1,207.8],[548.5,192.8],[561.2,180.1],[567.2,171.1],[568.7,166.6],[540.3,136.7],[537.3,129.2],[532.8,99.3],[517.1,83.6],[505.1,80.6],[400.5,80.6],[388.5,85.1],[383.3,91.8],[381.8,96.3],[383.3,120.2],[378.8,133.7],[378.8,139.7],[389.2,159.1],[390.7,172.6],[384.8,184.6],[368.3,201.0],[378.0,210.8],[391.5,218.2],[409.4,233.2],[422.9,239.2],[440.8,251.2],[449.8,252.7]]},{"id":"generators","name":"Generators","u":610.1,"v":207.4,"ring":[[545.5,294.6],[551.5,288.6],[573.9,276.6],[597.8,270.6],[609.8,264.6],[626.3,260.1],[790.7,260.1],[798.2,258.6],[807.2,254.2],[813.9,247.4],[810.9,232.5],[810.9,207.0],[806.4,190.6],[794.5,168.1],[780.3,155.4],[768.3,152.4],[602.3,152.4],[590.4,155.4],[569.4,165.9],[561.2,180.1],[548.5,192.8],[523.1,207.8],[502.9,228.0],[507.4,236.9],[520.8,253.4],[532.8,277.3],[535.8,290.8],[545.5,294.6]]},{"id":"jupiter","name":"Jupiter","u":359.7,"v":271.1,"ring":[[265.9,342.4],[282.3,339.4],[289.8,335.0],[303.3,332.0],[397.5,332.0],[404.9,330.5],[427.4,321.5],[446.8,320.0],[461.8,315.5],[499.2,297.5],[532.0,293.1],[535.8,290.8],[535.8,286.3],[520.8,253.4],[502.1,228.7],[488.7,231.7],[464.8,248.2],[446.8,252.7],[434.9,248.2],[422.9,239.2],[409.4,233.2],[391.5,218.2],[378.0,210.8],[367.6,200.3],[355.6,201.8],[324.2,216.7],[313.0,228.0],[305.5,242.9],[286.1,268.4],[262.1,319.2],[263.6,338.7],[265.9,342.4]]},{"id":"cnpp","name":"Chornobyl NPP","u":715.2,"v":331.9,"ring":[[835.6,406.8],[860.3,388.1],[858.8,385.1],[858.8,268.4],[854.3,256.4],[844.6,249.7],[814.7,246.7],[807.2,254.2],[790.7,260.1],[626.3,260.1],[609.8,264.6],[597.8,270.6],[573.9,276.6],[551.5,288.6],[546.3,293.8],[546.3,296.8],[552.2,305.8],[568.7,325.2],[574.7,338.7],[582.1,347.7],[589.6,361.1],[589.6,373.1],[594.1,380.6],[595.6,391.1],[600.8,403.8],[819.1,403.8],[820.6,405.3],[835.6,406.8]]},{"id":"yanov","name":"Yaniv","u":421.8,"v":370.1,"ring":[[253.9,439.7],[270.4,435.2],[322.7,408.3],[331.7,405.3],[349.6,403.8],[387.0,415.8],[421.4,415.8],[437.8,411.3],[449.8,405.3],[466.3,402.3],[511.1,381.4],[573.9,378.4],[589.6,371.6],[589.6,361.1],[585.1,352.2],[574.7,338.7],[565.7,320.7],[552.2,305.8],[546.3,295.3],[538.0,291.6],[518.6,296.1],[499.2,297.5],[461.8,315.5],[446.8,320.0],[427.4,321.5],[397.5,332.0],[303.3,332.0],[295.8,333.5],[277.8,340.9],[265.1,343.2],[257.7,373.1],[239.7,398.6],[236.7,410.5],[236.7,422.5],[239.7,436.0],[242.0,439.7],[253.9,439.7]]},{"id":"red_forest","name":"Red Forest","u":533.6,"v":439.7,"ring":[[268.9,537.0],[334.7,504.1],[351.1,499.6],[470.7,499.6],[490.2,504.1],[503.6,499.6],[588.9,499.6],[599.3,496.6],[610.6,488.3],[607.6,474.9],[606.1,450.9],[597.1,428.5],[597.1,412.0],[600.1,406.0],[600.1,401.6],[595.6,391.1],[594.1,380.6],[588.9,372.4],[573.9,378.4],[566.4,378.4],[564.9,379.9],[518.6,379.9],[511.1,381.4],[466.3,402.3],[449.8,405.3],[437.8,411.3],[421.4,415.8],[387.0,415.8],[357.1,405.3],[339.2,403.8],[322.7,408.3],[270.4,435.2],[253.9,439.7],[242.0,439.7],[236.7,455.4],[238.2,488.3],[251.7,518.3],[257.7,527.3],[268.9,537.0]]},{"id":"cooling_towers","name":"Cooling Towers","u":995.3,"v":488.5,"ring":[[1049.4,574.4],[1059.1,564.7],[1068.1,548.2],[1081.6,531.7],[1084.6,522.8],[1084.6,512.3],[1081.6,503.3],[1068.1,486.9],[1054.7,462.9],[1027.0,435.2],[1015.0,429.2],[985.1,427.7],[968.7,423.3],[943.3,409.8],[926.8,396.3],[911.9,391.8],[874.5,391.8],[873.0,390.3],[858.0,388.8],[833.4,407.5],[834.8,410.5],[834.8,471.9],[838.6,489.1],[846.1,489.1],[859.5,493.6],[932.8,531.0],[964.2,540.0],[1016.5,566.9],[1030.0,571.4],[1049.4,574.4]]},{"id":"iron_forest","name":"Iron Forest","u":654.7,"v":451.8,"ring":[[641.2,504.1],[659.1,499.6],[831.1,499.6],[837.8,489.8],[837.8,482.4],[834.8,471.9],[834.8,410.5],[833.4,407.5],[819.1,403.8],[600.8,403.8],[597.1,412.0],[597.1,428.5],[606.1,450.9],[609.1,486.8],[611.3,490.6],[617.3,493.6],[641.2,504.1]]},{"id":"cement_factory","name":"Cement Factory","u":916.1,"v":610.3,"ring":[[1056.9,691.1],[1070.4,688.1],[1072.6,685.9],[1072.6,681.4],[1068.1,666.4],[1050.2,632.0],[1045.7,618.5],[1045.7,606.6],[1050.2,587.1],[1047.9,574.4],[1037.5,571.4],[1030.0,571.4],[1016.5,566.9],[964.2,540.0],[932.8,531.0],[852.0,490.6],[838.6,489.1],[834.8,492.8],[831.9,497.3],[831.9,504.8],[834.8,515.3],[834.8,675.4],[840.1,691.1],[1056.9,691.1]]},{"id":"rostok","name":"Rostok","u":552.5,"v":599.6,"ring":[[608.3,694.1],[636.0,667.9],[640.5,660.4],[643.4,648.5],[643.4,504.8],[609.8,489.1],[605.3,493.6],[588.9,499.6],[503.6,499.6],[488.7,504.1],[487.9,516.8],[483.5,533.2],[468.5,561.7],[462.5,585.6],[453.5,606.6],[452.0,614.0],[452.0,685.9],[467.7,691.1],[591.9,691.1],[593.4,692.6],[608.3,694.1]]},{"id":"yantar","name":"Yantar","u":389.6,"v":571.7,"ring":[[436.3,691.1],[452.0,685.9],[452.0,614.0],[456.5,597.6],[462.5,585.6],[465.5,569.2],[486.4,524.3],[487.9,516.8],[487.2,504.1],[470.7,499.6],[351.1,499.6],[334.7,504.1],[268.1,537.7],[268.1,543.7],[271.1,549.7],[283.8,563.9],[291.3,568.4],[307.8,572.9],[316.0,579.6],[319.0,585.6],[320.5,591.6],[319.0,620.0],[307.0,644.0],[316.0,657.4],[330.2,688.1],[345.1,691.1],[436.3,691.1]]},{"id":"garbage","name":"Garbage","u":736.1,"v":687.5,"ring":[[790.7,797.4],[796.7,791.4],[819.1,782.4],[831.9,768.2],[834.8,756.2],[834.8,706.8],[839.3,688.9],[834.8,675.4],[834.8,515.3],[831.9,500.3],[659.1,499.6],[647.2,502.6],[643.4,504.8],[643.4,648.5],[642.0,655.9],[636.0,667.9],[614.3,689.6],[606.1,694.9],[607.6,697.8],[609.1,727.8],[621.0,757.7],[624.8,764.4],[632.2,764.4],[648.7,771.9],[669.6,776.4],[690.5,785.4],[698.0,786.9],[744.4,786.9],[760.8,791.4],[769.8,795.9],[790.7,797.4]]},{"id":"malachite","name":"Malachite","u":185.4,"v":734.4,"ring":[[143.3,851.2],[156.7,846.7],[268.9,846.7],[283.1,843.0],[284.6,840.0],[286.1,810.1],[296.5,780.1],[296.5,745.7],[298.0,738.2],[310.0,711.3],[316.0,702.3],[329.4,688.9],[316.0,657.4],[306.3,643.2],[271.9,641.7],[249.4,632.7],[230.0,631.3],[194.1,619.3],[113.4,619.3],[102.9,622.3],[87.9,637.2],[80.5,641.7],[70.0,644.7],[61.8,651.5],[57.3,663.4],[57.3,708.3],[45.3,745.7],[45.3,756.2],[48.3,768.2],[61.0,782.4],[92.4,798.9],[102.1,808.6],[108.1,828.0],[120.8,842.2],[135.8,849.7],[143.3,851.2]]},{"id":"sircaa","name":"SIRCAA","u":1211.8,"v":709.3,"ring":[[1258.8,762.9],[1270.7,760.0],[1282.7,754.0],[1293.2,748.0],[1295.4,744.2],[1299.9,729.3],[1299.9,714.3],[1296.9,705.3],[1286.4,687.4],[1272.2,676.2],[1230.4,656.7],[1200.4,655.2],[1188.5,658.2],[1181.0,662.7],[1165.3,678.4],[1159.3,690.4],[1157.8,697.8],[1157.8,729.3],[1156.3,730.8],[1154.8,745.7],[1170.5,757.0],[1188.5,762.9],[1258.8,762.9]]},{"id":"wild_island","name":"Wild Island","u":977.9,"v":790.9,"ring":[[995.6,927.6],[1004.6,921.6],[1018.8,907.3],[1033.7,881.9],[1054.7,859.5],[1065.1,840.0],[1080.1,822.1],[1093.5,798.1],[1144.4,745.7],[1110.7,710.6],[1083.8,695.6],[1071.9,686.6],[1056.9,691.1],[840.1,691.1],[834.8,706.8],[834.8,756.2],[831.9,768.2],[819.1,782.4],[796.7,791.4],[791.5,796.6],[801.9,814.6],[823.6,830.3],[833.3,840.0],[837.8,847.5],[839.3,858.0],[834.8,877.4],[834.8,890.9],[837.8,904.4],[841.6,906.6],[870.0,906.6],[880.4,896.1],[896.9,887.1],[913.3,882.7],[935.8,882.7],[952.2,887.1],[970.2,897.6],[979.9,908.8],[985.9,919.3],[995.6,927.6]]},{"id":"chemical_plant","name":"Chemical Plant","u":449.8,"v":786.4,"ring":[[584.4,899.1],[591.9,896.1],[621.8,891.6],[630.0,871.4],[630.0,859.5],[627.0,850.5],[603.1,823.5],[597.1,810.1],[597.1,802.6],[600.1,795.1],[616.5,778.7],[624.0,765.2],[609.1,727.8],[607.6,697.8],[605.3,694.1],[591.9,691.1],[467.7,691.1],[454.3,686.6],[436.3,691.1],[345.1,691.1],[330.2,688.1],[316.0,702.3],[310.0,711.3],[298.0,738.2],[296.5,745.7],[296.5,780.1],[286.1,810.1],[283.8,843.7],[301.8,855.7],[339.1,873.7],[355.6,885.6],[370.6,884.2],[372.0,882.7],[505.1,882.7],[541.0,894.6],[554.5,894.6],[570.9,899.1],[584.4,899.1]]},{"id":"zaton","name":"Zaton","u":1235.3,"v":941.2,"ring":[[1246.8,1190.9],[1254.3,1186.4],[1270.0,1170.7],[1284.9,1145.3],[1324.6,1105.6],[1336.5,1099.6],[1366.4,1098.1],[1382.9,1102.6],[1420.3,1120.6],[1460.6,1123.6],[1465.9,1116.9],[1468.8,1104.9],[1468.9,1057.0],[1467.4,1049.5],[1458.4,1028.6],[1455.4,1012.1],[1425.5,952.2],[1419.5,928.3],[1410.5,907.4],[1409.0,899.9],[1409.0,817.6],[1404.6,802.6],[1385.9,782.4],[1378.4,777.9],[1358.9,773.4],[1339.5,764.4],[1323.1,761.4],[1296.1,748.0],[1291.7,748.0],[1270.7,760.0],[1258.8,762.9],[1188.5,762.9],[1176.5,760.0],[1155.6,746.5],[1145.1,746.5],[1093.5,798.1],[1083.1,817.6],[1068.1,835.5],[1054.7,859.5],[1033.7,881.9],[1018.8,907.3],[1004.6,921.6],[994.8,928.3],[994.8,934.3],[1002.3,961.2],[1003.8,991.1],[1008.3,1000.1],[1022.5,1012.8],[1077.8,1039.8],[1086.8,1045.8],[1133.2,1090.7],[1158.6,1105.6],[1174.3,1121.3],[1189.2,1146.8],[1204.9,1162.5],[1230.3,1177.5],[1246.8,1190.9]]},{"id":"lesser_zone","name":"Lesser Zone","u":735.9,"v":888.4,"ring":[[753.3,1077.2],[761.6,1063.0],[767.6,1040.5],[788.5,998.6],[802.7,982.9],[819.1,973.9],[827.4,965.7],[830.4,959.7],[830.4,946.3],[825.9,929.8],[831.9,914.8],[839.3,905.9],[834.8,890.9],[834.8,877.4],[839.3,858.0],[837.8,847.5],[833.3,840.0],[823.6,830.3],[801.9,814.6],[790.7,797.4],[769.8,795.9],[760.8,791.4],[744.4,786.9],[698.0,786.9],[681.6,782.4],[669.6,776.4],[648.7,771.9],[632.2,764.4],[624.8,764.4],[616.5,778.7],[600.1,795.1],[597.1,802.6],[597.1,810.1],[603.1,823.5],[627.0,850.5],[630.0,859.5],[630.0,871.4],[622.5,892.4],[636.0,905.9],[640.5,913.3],[646.4,947.8],[659.9,965.7],[667.4,979.2],[668.9,995.6],[657.6,1006.9],[645.7,1012.8],[641.2,1012.8],[623.3,1020.3],[616.5,1027.1],[619.5,1037.5],[627.0,1051.0],[642.7,1066.7],[654.7,1072.7],[662.1,1074.2],[738.4,1074.2],[753.3,1077.2]]},{"id":"duga","name":"Duga","u":272.2,"v":934.8,"ring":[[336.2,1122.1],[349.6,1119.1],[357.1,1114.6],[385.5,1087.7],[393.7,1082.4],[392.2,1079.4],[392.2,1057.0],[389.2,1045.0],[384.8,1037.5],[363.8,1015.1],[359.3,1007.6],[356.3,995.6],[356.3,889.4],[357.8,886.4],[339.1,873.7],[301.8,855.7],[285.3,843.7],[270.4,845.2],[268.9,846.7],[156.7,846.7],[141.8,851.2],[139.5,883.4],[130.6,905.8],[130.6,917.8],[136.5,931.3],[168.7,966.5],[176.2,969.4],[191.1,970.9],[200.8,979.2],[206.8,989.6],[253.2,1037.5],[268.1,1063.0],[302.5,1098.9],[308.5,1109.4],[318.2,1119.1],[336.2,1122.1]]},{"id":"orbita","name":"Orbita","u":450.6,"v":973.6,"ring":[[416.9,1084.7],[463.3,1063.7],[536.5,1060.7],[545.5,1056.2],[569.4,1029.3],[579.9,1026.3],[612.8,1026.3],[615.8,1027.8],[627.7,1017.3],[645.7,1012.8],[662.1,1003.9],[668.9,995.6],[668.9,983.7],[662.9,970.2],[646.4,947.8],[641.9,917.8],[636.0,905.9],[621.8,891.6],[599.3,894.6],[584.4,899.1],[570.9,899.1],[554.5,894.6],[541.0,894.6],[505.1,882.7],[372.0,882.7],[358.6,885.6],[356.3,889.4],[356.3,995.6],[357.8,1003.1],[363.8,1015.1],[384.8,1037.5],[389.2,1045.0],[392.2,1057.0],[392.2,1079.4],[393.7,1082.4],[400.5,1084.7],[416.9,1084.7]]},{"id":"cordon","name":"Cordon","u":870.3,"v":1007.3,"ring":[[850.5,1134.1],[862.5,1129.6],[869.2,1119.8],[870.7,1092.9],[873.7,1080.9],[876.7,1076.4],[886.4,1066.7],[917.8,1050.3],[927.6,1040.5],[930.5,1030.1],[930.5,1007.6],[935.0,986.7],[932.0,977.7],[923.8,969.5],[910.4,962.0],[899.1,950.7],[888.7,931.3],[868.5,906.6],[841.6,906.6],[840.1,905.1],[831.9,914.8],[825.9,929.8],[830.4,946.3],[830.4,959.7],[827.4,965.7],[819.1,973.9],[802.7,982.9],[788.5,998.6],[767.6,1040.5],[761.6,1063.0],[754.1,1074.9],[754.1,1079.4],[766.8,1093.7],[781.8,1101.1],[814.7,1129.6],[829.6,1134.1],[850.5,1134.1]]},{"id":"swamp","name":"Swamps","u":1369.4,"v":1197.6,"ring":[[1457.6,1301.7],[1465.1,1300.2],[1474.8,1293.4],[1476.3,1283.0],[1473.3,1275.5],[1471.8,1263.5],[1477.8,1248.5],[1480.8,1235.1],[1479.3,1205.1],[1458.4,1158.8],[1458.4,1143.8],[1461.4,1134.8],[1460.6,1123.6],[1420.3,1120.6],[1382.9,1102.6],[1366.4,1098.1],[1336.5,1099.6],[1324.6,1105.6],[1284.9,1145.3],[1270.0,1170.7],[1254.3,1186.4],[1246.0,1191.7],[1249.0,1208.1],[1261.0,1230.6],[1276.7,1246.3],[1296.1,1256.8],[1321.6,1276.2],[1339.5,1285.2],[1356.0,1289.7],[1414.3,1289.7],[1444.2,1300.2],[1457.6,1301.7]]}];
 const POIS = [{"name":"Hangar","kind":"landmark","u":852.8,"v":530.5,"theater":"cement_factory"},{"name":"Cement Factory","kind":"base","u":912.0,"v":546.0,"theater":"cement_factory"},{"name":"Temporary Warehouse","kind":"landmark","u":995.1,"v":589.3,"theater":"cement_factory"},{"name":"Machine Tractor Station","kind":"landmark","u":918.6,"v":653.8,"theater":"cement_factory"},{"name":"Eastern Tunnel","kind":"landmark","u":971.1,"v":666.6,"theater":"cement_factory"},{"name":"Central Elevator","kind":"landmark","u":550.0,"v":716.3,"theater":"chemical_plant"},{"name":"Promin CMD Factory","kind":"landmark","u":357.6,"v":765.6,"theater":"chemical_plant"},{"name":"Chemical Plant","kind":"base","u":560.0,"v":775.0,"theater":"chemical_plant"},{"name":"Bloodsucker Village","kind":"landmark","u":428.5,"v":783.0,"theater":"chemical_plant"},{"name":"Chemical Tanks","kind":"landmark","u":574.3,"v":831.2,"theater":"chemical_plant"},{"name":"Substation #3","kind":"landmark","u":714.5,"v":313.5,"theater":"cnpp"},{"name":"Spirit Depot","kind":"landmark","u":847.1,"v":334.3,"theater":"cnpp"},{"name":"Water Purification Facility","kind":"base","u":772.8,"v":339.8,"theater":"cnpp"},{"name":"Unit 4","kind":"landmark","u":697.8,"v":363.5,"theater":"cnpp"},{"name":"Transport Checkpoint","kind":"landmark","u":736.5,"v":414.4,"theater":"cnpp"},{"name":"Unit Pumping Station","kind":"landmark","u":867.0,"v":453.8,"theater":"cooling_towers"},{"name":"Cooling Towers","kind":"landmark","u":1000.0,"v":463.0,"theater":"cooling_towers"},{"name":"Burning Fire Depot","kind":"landmark","u":923.2,"v":493.4,"theater":"cooling_towers"},{"name":"Field Radiobiology Base","kind":"landmark","u":1040.2,"v":541.5,"theater":"cooling_towers"},{"name":"Outer Checkpoint","kind":"landmark","u":849.0,"v":874.6,"theater":"cordon"},{"name":"Abandoned Farmstead","kind":"landmark","u":865.9,"v":929.7,"theater":"cordon"},{"name":"Lokomotyv Vehicle Station","kind":"landmark","u":861.7,"v":991.6,"theater":"cordon"},{"name":"Rookie Village","kind":"base","u":801.6,"v":1011.7,"theater":"cordon"},{"name":"Tech Zone Checkpoint","kind":"landmark","u":275.4,"v":849.7,"theater":"duga"},{"name":"Pioneer Camp Bus Stop","kind":"landmark","u":349.7,"v":871.9,"theater":"duga"},{"name":"Duga Substation","kind":"landmark","u":239.8,"v":930.2,"theater":"duga"},{"name":"Military Unit","kind":"landmark","u":290.4,"v":976.3,"theater":"duga"},{"name":"School","kind":"landmark","u":323.4,"v":1039.2,"theater":"duga"},{"name":"Commissary","kind":"landmark","u":801.0,"v":533.7,"theater":"garbage"},{"name":"Slag Heap","kind":"landmark","u":765.0,"v":598.0,"theater":"garbage"},{"name":"Plant","kind":"landmark","u":756.1,"v":672.8,"theater":"garbage"},{"name":"Depot","kind":"landmark","u":654.7,"v":704.0,"theater":"garbage"},{"name":"Detention Center","kind":"landmark","u":809.8,"v":731.2,"theater":"garbage"},{"name":"SWYD-West Checkpoint","kind":"landmark","u":664.5,"v":427.6,"theater":"iron_forest"},{"name":"Monitoring Spot","kind":"landmark","u":751.8,"v":439.5,"theater":"iron_forest"},{"name":"Kurin","kind":"base","u":821.2,"v":450.1,"theater":"iron_forest"},{"name":"Chief's Bunker","kind":"base","u":712.0,"v":477.8,"theater":"iron_forest"},{"name":"SWYD-South Checkpoint","kind":"landmark","u":760.6,"v":502.3,"theater":"iron_forest"},{"name":"Fluoridation Station","kind":"landmark","u":428.2,"v":254.8,"theater":"jupiter"},{"name":"Science Campus Checkpoint","kind":"landmark","u":541.6,"v":284.8,"theater":"jupiter"},{"name":"Prypiat Substation","kind":"landmark","u":337.8,"v":310.0,"theater":"jupiter"},{"name":"Bread Factory","kind":"landmark","u":425.9,"v":318.0,"theater":"jupiter"},{"name":"Market","kind":"landmark","u":481.8,"v":321.4,"theater":"jupiter"},{"name":"POL Depot","kind":"landmark","u":665.4,"v":784.8,"theater":"lesser_zone"},{"name":"Zalissya","kind":"base","u":735.0,"v":822.0,"theater":"lesser_zone"},{"name":"Eastern Checkpoint","kind":"landmark","u":819.5,"v":856.0,"theater":"lesser_zone"},{"name":"Scientists' Bunker","kind":"landmark","u":659.8,"v":965.0,"theater":"lesser_zone"},{"name":"Central Checkpoint","kind":"landmark","u":701.7,"v":1009.5,"theater":"lesser_zone"},{"name":"Troposphere Comm Station","kind":"landmark","u":139.0,"v":620.0,"theater":"malachite"},{"name":"Brain Scorcher","kind":"landmark","u":222.5,"v":631.7,"theater":"malachite"},{"name":"VPC Mirror","kind":"landmark","u":129.8,"v":683.4,"theater":"malachite"},{"name":"Malachite","kind":"base","u":204.7,"v":695.1,"theater":"malachite"},{"name":"Energiya Vehicle Station","kind":"landmark","u":285.3,"v":727.0,"theater":"malachite"},{"name":"Distribution Substation","kind":"landmark","u":533.0,"v":867.2,"theater":"orbita"},{"name":"Repair Station","kind":"landmark","u":606.2,"v":870.6,"theater":"orbita"},{"name":"Kazkovyi Camp","kind":"base","u":467.3,"v":912.4,"theater":"orbita"},{"name":"Orbita Station","kind":"landmark","u":527.2,"v":939.3,"theater":"orbita"},{"name":"Helicopter Base","kind":"landmark","u":405.2,"v":942.5,"theater":"orbita"},{"name":"Music School","kind":"landmark","u":510.7,"v":148.6,"theater":"prypiat"},{"name":"Enerhetyk","kind":"base","u":455.0,"v":175.0,"theater":"prypiat"},{"name":"Industrial Hospital \u2116126","kind":"landmark","u":556.7,"v":178.7,"theater":"prypiat"},{"name":"Bookstore","kind":"landmark","u":538.9,"v":236.2,"theater":"prypiat"},{"name":"Friendship Kindergarten","kind":"landmark","u":490.1,"v":252.8,"theater":"prypiat"},{"name":"Symbiont","kind":"landmark","u":469.7,"v":432.9,"theater":"red_forest"},{"name":"Quarry","kind":"landmark","u":360.2,"v":444.6,"theater":"red_forest"},{"name":"Bridge to Lymansk","kind":"landmark","u":279.8,"v":475.3,"theater":"red_forest"},{"name":"Forest Cemetery","kind":"landmark","u":553.1,"v":488.6,"theater":"red_forest"},{"name":"Pipe Yard","kind":"landmark","u":309.7,"v":515.8,"theater":"red_forest"},{"name":"Buryakivka","kind":"landmark","u":622.0,"v":521.6,"theater":"rostok"},{"name":"Volkhov SAM","kind":"landmark","u":537.5,"v":542.5,"theater":"rostok"},{"name":"Underpass Exit","kind":"landmark","u":490.2,"v":589.0,"theater":"rostok"},{"name":"Rostok","kind":"base","u":590.0,"v":600.0,"theater":"rostok"},{"name":"Chystohalivka","kind":"landmark","u":615.3,"v":656.2,"theater":"rostok"},{"name":"SIRCAA","kind":"base","u":1218.0,"v":720.0,"theater":"sircaa"},{"name":"Trailer Camp","kind":"landmark","u":1281.0,"v":1102.1,"theater":"swamp"},{"name":"Old Church","kind":"landmark","u":1367.7,"v":1113.5,"theater":"swamp"},{"name":"Pumping Station","kind":"landmark","u":1330.5,"v":1158.4,"theater":"swamp"},{"name":"Clear Sky Base","kind":"landmark","u":1411.8,"v":1213.4,"theater":"swamp"},{"name":"Polissya Collective Farm","kind":"landmark","u":1030.2,"v":687.2,"theater":"wild_island"},{"name":"Waste Processing Station","kind":"landmark","u":965.9,"v":691.9,"theater":"wild_island"},{"name":"Pontoon Depot","kind":"landmark","u":937.0,"v":771.1,"theater":"wild_island"},{"name":"Shelter","kind":"base","u":883.4,"v":780.9,"theater":"wild_island"},{"name":"Sand Mine","kind":"landmark","u":1003.3,"v":832.9,"theater":"wild_island"},{"name":"Yaniv Station","kind":"base","u":415.4,"v":355.2,"theater":"yanov"},{"name":"Lisovyi","kind":"landmark","u":547.1,"v":365.4,"theater":"yanov"},{"name":"Offloading Terminal","kind":"landmark","u":322.7,"v":373.9,"theater":"yanov"},{"name":"Bog Poppers","kind":"landmark","u":484.0,"v":378.5,"theater":"yanov"},{"name":"Scientist Bunker","kind":"landmark","u":351.5,"v":528.4,"theater":"yantar"},{"name":"Agricultural Workshop","kind":"landmark","u":471.9,"v":552.8,"theater":"yantar"},{"name":"Choppers Field","kind":"landmark","u":424.6,"v":607.8,"theater":"yantar"},{"name":"Tunnel under Lake","kind":"landmark","u":356.4,"v":644.4,"theater":"yantar"},{"name":"Rozsokha Station","kind":"landmark","u":424.4,"v":664.4,"theater":"yantar"},{"name":"Hydrodynamics Lab","kind":"landmark","u":1315.4,"v":817.0,"theater":"zaton"},{"name":"Icarus","kind":"base","u":1098.0,"v":952.0,"theater":"zaton"},{"name":"Sultansk","kind":"base","u":1195.4,"v":954.0,"theater":"zaton"},{"name":"Ranger Station","kind":"landmark","u":1338.5,"v":973.0,"theater":"zaton"},{"name":"Shevchenko","kind":"base","u":1158.5,"v":1000.9,"theater":"zaton"}];
 function pointInRing(u, v, ring) {
   let inside = false;
@@ -3576,6 +3577,7 @@ function pplSpiderfy(clusterMk, members) {
   S._pplSpider = { cluster: clusterMk, legs, markers: moved };
 }
 function renderPeople(d, now) {
+  if (window.BBP && BBP.active) { pplCollapseSpider(); layer.groups.clearLayers(); layer.actors.clearLayers(); BBP.draw(); return; }   // Black Box squads replace the partial sources
   pplCollapseSpider();
   layer.groups.clearLayers();
   layer.actors.clearLayers();
@@ -4018,12 +4020,13 @@ function updateStatus() {
       upd.textContent = narrow ? `Upd ${at} · ${fmtAgoShort(age)}` : `Updated ${at} · ${fmtAgo(age)} ago`;
     } else upd.textContent = "Updated —";
   }
+  if (window.BBP && BBP.statusText) { const bt = BBP.statusText(); if (bt) { const se = document.getElementById("status"); se.textContent += " · " + bt; } }
   if (typeof syncHeaderChrome === "function") syncHeaderChrome();
   const nBattles = d.conflicts.filter(c => c.kind === "fight").length;
   document.getElementById("data-info").innerHTML =
     `Source: <b>${esc(S.sourceLabel)}</b><br>Generated ${d.generated ? new Date(d.generated * 1000).toLocaleString() : "?"} · setup ${esc(d.setup || "?")}<br>` +
     `${d.conflicts.length} placed events (${nBattles} battles), ${d.unplaced.length} without position, ${d.groups.length} groups<br>` +
-    `Map: ${S.realMap ? "your image" : "<b>placeholder</b> (set MAP_IMAGE_URL)"} · ${d.map.calibrated ? "calibrated" : "<b>not calibrated</b> - ZoneSensor positions hidden"}` +
+    `${window.BBP ? BBP.info() : ""}Map: ${S.realMap ? "your image" : "<b>placeholder</b> (set MAP_IMAGE_URL)"} · ${d.map.calibrated ? "calibrated" : "<b>not calibrated</b> - ZoneSensor positions hidden"}` +
     `${d.map.wanderers_approximate ? "<br>Fight coordinates are an <b>approximate</b> fit until you run calib-add." : ""}`;
 }
 
@@ -4981,6 +4984,7 @@ function grpInfoHtml(g) {
 }
 function renderGroupMarkers(placed) {
   layer.liveGroups.clearLayers();
+  if (window.BBP && BBP.active) return placed;   // Black Box squads cover every group
   if (!S.layers.groups || !LV.data || !LV.connected || !map._loaded) return placed;
   const size = grpSize();
   const gs = (LV.data.groups || []).filter(g => g.u != null && !facHidden(g.faction) && inFocusedTheater(g.u, g.v))
@@ -7163,6 +7167,7 @@ function zhTerrEnsureHatch() {
   defs.appendChild(pat);
 }
 function zhTerrCensusSnap() {
+  if (window.BBP && BBP.active && BBP.census && Array.isArray(BBP.census.regions) && BBP.census.regions.length) return BBP.census;   // Black Box counts (live, people vs mutants)
   if (window.ZH_CEN && window.ZH_CEN.data && Array.isArray(window.ZH_CEN.data.regions) && window.ZH_CEN.data.regions.length) return window.ZH_CEN.data;
   const c = S && S.data && S.data.census;
   if (c && c.ok !== false && Array.isArray(c.regions) && c.regions.length) return c;
@@ -9476,6 +9481,7 @@ html[data-zh-grade="map_parchment"] .zhhs-badge {
     }
   }
   window.zhRenderHotspots = zhRenderHotspots;
+  window.zhHotspotList = function () { return HS.list || []; };   // read-only, used by Zone Tour smart dwell
 
   if (typeof zpPopRender === "function") {
     const prev = zpPopRender;
@@ -10047,6 +10053,1040 @@ body.zh-cols #zh-cen-btn, body.zh-cols #zh-cen-sheet { /* keep readable in Full 
 
 </script>
 
+<script id="zone-search">
+/* =====================================================================
+   ZONE SEARCH v1.0 (Square, 2026-11-25) - Kai: "search any location and it
+   will bring me there on the zone map".
+   Self-contained: injects its own CSS + DOM, needs no edits elsewhere.
+   Indexes: THEATERS (22 regions), POIS (bases + landmarks), zh_layers/
+   places_px.json (regions, hub, traders, camps, places, arch-anomalies),
+   zh_layers/regions_px.json (DLFR "Region N"), data.json map.labels.
+   Open: "/" or Ctrl/Cmd+K, or the search button in the right-hand buttons.
+   Index is rebuilt lazily whenever the source data changes (live refresh safe).
+   Uses page globals by name with typeof guards: map, L, S, ll, zpPt, zpPpu,
+   POIS, THEATERS, ZP, theaterOf, openTheater, closeTheaters, inFocusedTheater.
+   ===================================================================== */
+(function () {
+  "use strict";
+  if (window.ZoneSearch) return;               // idempotent: safe to inject twice
+
+  // Page globals are top-level const/function in classic scripts: read them by name, guarded (no eval).
+  const G = (n) => {
+    switch (n) {
+      case "map": return typeof map !== "undefined" ? map : undefined;
+      case "L": return typeof L !== "undefined" ? L : undefined;
+      case "S": return typeof S !== "undefined" ? S : undefined;
+      case "ll": return typeof ll !== "undefined" ? ll : undefined;
+      case "zpPt": return typeof zpPt !== "undefined" ? zpPt : undefined;
+      case "zpPpu": return typeof zpPpu !== "undefined" ? zpPpu : undefined;
+      case "POIS": return typeof POIS !== "undefined" ? POIS : undefined;
+      case "THEATERS": return typeof THEATERS !== "undefined" ? THEATERS : undefined;
+      case "ZP": return typeof ZP !== "undefined" ? ZP : undefined;
+      case "theaterOf": return typeof theaterOf !== "undefined" ? theaterOf : undefined;
+      case "openTheater": return typeof openTheater !== "undefined" ? openTheater : undefined;
+      case "closeTheaters": return typeof closeTheaters !== "undefined" ? closeTheaters : undefined;
+      case "inFocusedTheater": return typeof inFocusedTheater !== "undefined" ? inFocusedTheater : undefined;
+      default: return undefined;
+    }
+  };
+
+  /* ---------- aliases (English / Ukrainian / Russian / in-game codes) ---------- */
+  // Each row: canonical-ish name first, then aliases. Matched on normalised names.
+  const ALIASES = [
+    ["Zalissya", "Zalesye", "Zalesie", "Zalissia", "Zalisya"],
+    ["Zalissya Bar", "Zalesye Bar"],
+    ["Pripyat", "Prypiat", "Pripyat City", "Prip'yat"],
+    ["Yaniv", "Yanov", "Janov", "Yaniv Station", "Yanov Station"],
+    ["Yaniv Station", "Yanov Station", "Yanov"],
+    ["Chornobyl NPP", "CNPP", "ChNPP", "Chernobyl NPP", "ChAES", "CHAES", "Chernobyl Nuclear Power Plant", "NPP", "Power Plant"],
+    ["Rostok", "Rostock", "Bar", "100 Rads"],
+    ["Lesser Zone", "Malaya Zona", "MalayaZona", "Small Zone"],
+    ["Garbage", "Svalka", "Dump", "Landfill"],
+    ["Chemical Plant", "ChemZavod", "Khimzavod", "Chem Plant"],
+    ["Wild Island", "DickyOstrov", "Dikiy Ostrov", "Dykyi Ostriv", "Wild Isle"],
+    ["Zaton", "Backwater", "Creek"],
+    ["Swamps", "Swamp", "Great Swamps", "Bolota", "Boloto", "Marshes"],
+    ["SIRCAA", "NIICHAZ", "NIIChAZ", "Scientific Research Institute"],
+    ["Cooling Towers", "Gradirni", "Hradirni", "Cooling Tower"],
+    ["Malachite", "Malahit", "Malakhit", "STC Malachite"],
+    ["Duga", "Arc", "Chernobyl-2", "Chornobyl-2", "Chornobyl 2", "Brain Scorcher", "Woodpecker", "Russian Woodpecker"],
+    ["Yantar", "Amber", "Burshtyn"],
+    ["Burnt Forest", "GoreliyLes", "Goreliy Les"],
+    ["Cordon", "Kordon"],
+    ["Red Forest", "RizhyLes", "Ryzhy Les", "Rudyi Lis", "Rudyy Lis"],
+    ["Jupiter", "Yupiter", "Iupiter"],
+    ["Iron Forest", "ZheleznyLes", "Zhelezny Les", "Zaliznyi Lis"],
+    ["Generators", "Generatory", "Heneratory"],
+    ["Cement Factory", "ZementniyZavod", "Cement Plant", "Tsementnyi Zavod"],
+    ["Icarus", "Ikar", "Ikarus"],
+    ["Rookie Village", "Novichki", "Rookievillage", "Newbie Village"],
+    ["Sultansk", "Sultan"],
+    ["Shevchenko", "Shevchenko Barge"],
+    ["Kurin", "Kuryn"],
+    ["Kupovate Collective Farm", "Kupovate", "Kupovatoye"],
+    ["Horodyshche Hamlet", "Horodyshche", "Gorodishche"],
+    ["The Wards Outpost", "Ward Outpost", "Varta Outpost", "Varta"],
+    ["Wsd Base", "Ward Base", "Varta Base", "WSD"],
+    ["Clear Sky Base", "Clear Sky", "Chyste Nebo", "Chistoe Nebo"],
+    ["Enerhetyk", "Energetik", "Energetic", "Palace of Culture", "Pripyat Enerhetyk"],
+    ["Slag Heap", "Terricon", "Teraikon"],
+    ["Kazkovyi Camp", "Fairy Tale Pioneer Camp", "Skazochny", "Fairytale Camp"],
+    ["Strumok Milk Shop", "Strumok"],
+    ["Chief's Bunker", "Chiefs Bunker"],
+    ["Scientists' Bunker", "Scientists Bunker", "Scientist Bunker"],
+    ["VPC Mirror", "Vpc Dzerkalo", "Dzerkalo", "Mirror"],
+    ["Shelter", "Hideout"]
+  ];
+  const FACTION_WORDS = [["ward", "varta"], ["loners", "neutrals", "free stalkers", "stalkers"], ["duty", "dolg"], ["freedom", "svoboda"],
+    ["spark", "iskra"], ["monolith", "monolit"], ["mercenaries", "mercs", "naimity"], ["bandits", "bandyty"], ["noon", "polden"], ["corps", "ip", "isb"], ["scientists", "ecologists"]];
+
+  /* ---------- text helpers ---------- */
+  function norm(s) {
+    return String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/№/g, " no ").replace(/&/g, " and ").replace(/['’`ʼ]/g, "")
+      .toLowerCase().replace(/[^a-z0-9а-яіїєґё]+/g, " ").trim().replace(/\s+/g, " ");
+  }
+  const compact = (s) => s.replace(/ /g, "");
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+  // optimal string alignment (Damerau-Levenshtein), early exit above max
+  function dl(a, b, max) {
+    const la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > max) return max + 1;
+    let p2 = null, p1 = new Array(lb + 1), cur;
+    for (let j = 0; j <= lb; j++) p1[j] = j;
+    for (let i = 1; i <= la; i++) {
+      cur = new Array(lb + 1); cur[0] = i; let rowMin = i;
+      for (let j = 1; j <= lb; j++) {
+        const c = a[i - 1] === b[j - 1] ? 0 : 1;
+        let v = Math.min(p1[j] + 1, cur[j - 1] + 1, p1[j - 1] + c);
+        if (p2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, p2[j - 2] + 1);
+        cur[j] = v; if (v < rowMin) rowMin = v;
+      }
+      if (rowMin > max) return max + 1;
+      p2 = p1; p1 = cur;
+    }
+    return p1[lb];
+  }
+  const allow = (n) => n <= 3 ? 0 : n <= 5 ? 1 : n <= 9 ? 2 : 3;
+
+  /* ---------- types ---------- */
+  const TYPES = {
+    region:   { label: "Region",        w: 40, ppu: null },
+    hub:      { label: "Hub",           w: 34, ppu: 1.4 },
+    base:     { label: "Settlement",    w: 30, ppu: 1.3 },
+    trader:   { label: "Trader",        w: 26, ppu: 1.8 },
+    camp:     { label: "Camp / lair",   w: 20, ppu: 1.8 },
+    landmark: { label: "Landmark",      w: 16, ppu: 1.8 },
+    arch:     { label: "Arch-anomaly",  w: 12, ppu: 1.8 },
+    place:    { label: "Place",         w: 8,  ppu: 2.2 },
+    label:    { label: "Map label",     w: 8,  ppu: 1.8 },
+    grid:     { label: "Census region", w: -10, ppu: 1.0 }
+  };
+  const RANK = { region: 0, hub: 1, base: 2, trader: 3, camp: 4, landmark: 5, arch: 6, place: 7, label: 8, grid: 9 };
+
+  /* ---------- state ---------- */
+  const ZS = { index: [], sig: "", own: { places: null, regions: null, fetching: false }, open: false, results: [], sel: 0,
+    pulse: null, pulseT: null, built: 0 };
+
+  function aliasMap() {
+    const m = new Map();
+    for (const row of ALIASES) {
+      const all = row.map(norm);
+      for (const k of all) { const s = m.get(k) || new Set(); for (const a of row) s.add(a); m.set(k, s); }
+    }
+    return m;
+  }
+  const AMAP = aliasMap();
+
+  function sources() {
+    const zp = G("ZP");
+    const places = (zp && zp.places && zp.places.length) ? zp.places : ZS.own.places;
+    const regions = (zp && zp.regions && Object.keys(zp.regions).length) ? zp.regions : ZS.own.regions;
+    const S = G("S");
+    const labels = S && S.data && S.data.map && S.data.map.labels;
+    return { THEATERS: G("THEATERS") || [], POIS: G("POIS") || [], places: places || [], regions: regions || {}, labels: labels || null,
+      gen: S && S.data ? S.data.generated : 0 };
+  }
+  function signature(src) {
+    const nl = src.labels ? (Array.isArray(src.labels) ? src.labels.length : Object.keys(src.labels).length) : 0;
+    return [src.THEATERS.length, src.POIS.length, src.places.length, Object.keys(src.regions).length, nl].join("|");
+  }
+  function theaterName(u, v) {
+    const f = G("theaterOf"); if (typeof f !== "function") return "";
+    try { const t = f(u, v); return t ? t.name : ""; } catch (e) { return ""; }
+  }
+
+  function build(force) {
+    const src = sources(), sig = signature(src);
+    if (!force && sig === ZS.sig && ZS.index.length) return ZS.index;
+    const out = [], byName = new Map();
+    const add = (o) => {
+      o.n = norm(o.name); if (!o.n) return null;
+      // merge duplicates: same normalised name within 30 px -> keep better type, remember the others
+      const key = compact(o.n), list = byName.get(key) || [];
+      for (const e of list) {
+        if (e.type === "region" || o.type === "region") { if (e.type !== o.type) continue; }
+        if (Math.hypot(e.u - o.u, e.v - o.v) <= 30) {
+          if (RANK[o.type] < RANK[e.type]) { e.tags.add(TYPES[e.type].label); e.type = o.type; e.u = o.u; e.v = o.v; }
+          else if (o.type !== e.type) e.tags.add(TYPES[o.type].label);
+          for (const a of o.aliases) e.aliases.add(a);
+          return e;
+        }
+      }
+      o.tags = new Set(); o.aliases = new Set(o.aliases || []);
+      list.push(o); byName.set(key, list); out.push(o); return o;
+    };
+    // 1) regions = THEATERS (polygon, opens the page's own region view)
+    const theaterById = {};
+    for (const t of src.THEATERS) {
+      const e = add({ name: t.name, type: "region", u: t.u, v: t.v, theater: t.id, region: t.name, aliases: [t.id.replace(/_/g, " ")] });
+      if (e) theaterById[t.id] = e;
+    }
+    const regionLabel = (u, v, nm) => { // places_px region labels -> alias of the theater they sit in
+      const f = G("theaterOf"); let t = null; try { t = typeof f === "function" ? f(u, v) : null; } catch (e) {}
+      if (t && theaterById[t.id]) { theaterById[t.id].aliases.add(nm); return true; }
+      return false;
+    };
+    // 2) POIS (inline in the page): bases + landmarks
+    for (const p of src.POIS) {
+      if (p.u == null || p.v == null || !p.name) continue;
+      add({ name: p.name, type: p.kind === "base" ? "base" : "landmark", u: +p.u, v: +p.v, region: theaterName(p.u, p.v), aliases: [] });
+    }
+    // 3) zh_layers/places_px.json  [u, v, name, cat]
+    for (const it of src.places) {
+      if (!Array.isArray(it) || it.length < 3) continue;
+      const [u, v, name, cat] = it;
+      if (cat === "region") { if (!regionLabel(u, v, name)) add({ name, type: "label", u, v, region: theaterName(u, v), aliases: [] }); continue; }
+      add({ name, type: TYPES[cat] ? cat : "place", u: +u, v: +v, region: theaterName(u, v), aliases: [] });
+    }
+    // 4) data.json map.labels (dict name->[u,v] / {u,v} or array of {name,u,v})
+    if (src.labels) {
+      const arr = Array.isArray(src.labels) ? src.labels : Object.keys(src.labels).map(k => Object.assign({ name: k }, Array.isArray(src.labels[k]) ? { u: src.labels[k][0], v: src.labels[k][1] } : src.labels[k]));
+      for (const l of arr) if (l && l.name && l.u != null && l.v != null) add({ name: l.name, type: "label", u: +l.u, v: +l.v, region: theaterName(l.u, l.v), aliases: [] });
+    }
+    // 5) DLFR census regions ("Region 3" etc. - the names used in chronicle lines)
+    for (const k of Object.keys(src.regions)) {
+      const r = src.regions[k]; if (!Array.isArray(r) || r.length < 3) continue;
+      add({ name: r[2], type: "grid", u: +r[0], v: +r[1], region: theaterName(r[0], r[1]), aliases: ["region " + k, "r" + k] });
+    }
+    // aliases from the table
+    for (const e of out) {
+      const s = AMAP.get(e.n); if (s) for (const a of s) e.aliases.add(a);
+      for (const a of Array.from(e.aliases)) { const s2 = AMAP.get(norm(a)); if (s2) for (const b of s2) e.aliases.add(b); }
+      for (const fw of FACTION_WORDS) {   // "The Wards Outpost" also found by "varta outpost"
+        const hit = fw.find(w => new RegExp("(^| )" + w + "s?( |$)").test(e.n));
+        if (hit) for (const f of fw) if (f !== hit) e.aliases.add(e.n.replace(new RegExp("(^| )" + hit + "(s?)( |$)"), "$1" + f + "$3"));
+      }
+      e.aliases.delete(e.name);
+      e.keys = [{ s: e.n, c: compact(e.n), w: e.n.split(" "), alias: null }];
+      for (const a of e.aliases) { const n = norm(a); if (n && n !== e.n) e.keys.push({ s: n, c: compact(n), w: n.split(" "), alias: a }); }
+    }
+    ZS.index = out; ZS.sig = sig; ZS.built++;
+    return out;
+  }
+
+  /* ---------- scoring ---------- */
+  function scoreKey(q, qc, qw, k) {
+    if (k.s === q) return 1000;
+    if (k.c === qc) return 980;
+    if (k.s.startsWith(q)) return 900 - Math.min(80, k.s.length - q.length);
+    if (k.w.some(w => w.startsWith(q))) return 820 - Math.min(60, k.s.length - q.length);
+    if (qc.length >= 2 && k.c.indexOf(qc) >= 0) return 720;
+    if (qw.length > 1 && qw.every(t => k.w.some(w => w.startsWith(t)))) return 680;
+    // token fuzzy
+    let edits = 0, ok = true;
+    for (const t of qw) {
+      let best = 99;
+      for (const w of k.w) {
+        if (w.startsWith(t)) { best = 0; break; }
+        const a = allow(t.length); if (!a) continue;
+        best = Math.min(best, dl(t, w, a), w.length > t.length ? dl(t, w.slice(0, t.length), a) + 0.5 : 99);
+      }
+      if (best > allow(t.length)) { ok = false; break; }
+      edits += best;
+    }
+    if (ok && qw.length) return 560 - 45 * edits;
+    const a = allow(qc.length);
+    if (a) { const d = dl(qc, k.c, a); if (d <= a) return 500 - 45 * d; const d2 = k.c.length > qc.length ? dl(qc, k.c.slice(0, qc.length), a) : 99; if (d2 <= a) return 440 - 45 * d2; }
+    if (qc.length >= 3) { // in-order subsequence (e.g. "chmplnt")
+      let i = 0; for (const ch of k.c) if (ch === qc[i]) i++;
+      if (i === qc.length) return 220 + Math.round(100 * qc.length / k.c.length);
+    }
+    return 0;
+  }
+  function search(query, limit) {
+    build(false);
+    const q = norm(query); if (!q) return [];
+    const qc = compact(q), qw = q.split(" ");
+    const res = [];
+    for (const e of ZS.index) {
+      let best = 0, via = null;
+      for (const k of e.keys) {
+        let s = scoreKey(q, qc, qw, k); if (!s) continue;
+        if (k.alias) s -= 15;
+        if (s > best) { best = s; via = k.alias; }
+      }
+      if (best > 0) res.push({ e, s: best + TYPES[e.type].w, via });
+    }
+    res.sort((a, b) => b.s - a.s || RANK[a.e.type] - RANK[b.e.type] || a.e.name.localeCompare(b.e.name));
+    return res.slice(0, limit || 8);
+  }
+
+  /* ---------- map actions ---------- */
+  function pt(u, v) { const zp = G("zpPt"), ll = G("ll"); return typeof zp === "function" ? zp(u, v) : ll(u, v); }
+  function zoomForPpu(map, ppuWanted) {
+    const f = G("zpPpu"); let cur = null;
+    try { cur = typeof f === "function" ? f() : null; } catch (e) {}
+    const S = G("S");
+    if (!cur || !isFinite(cur)) cur = map.getZoomScale(map.getZoom(), 0) * ((S && S.scale) || 1);
+    return map.getZoom() + Math.log2(ppuWanted / cur);
+  }
+  function clearPulse() {
+    const map = G("map");
+    if (ZS.pulse && map) { try { map.removeLayer(ZS.pulse); } catch (e) {} }
+    ZS.pulse = null; clearTimeout(ZS.pulseT);
+  }
+  function pulseAt(p, e) {
+    const map = G("map"), L = G("L"); if (!map || !L) return;
+    clearPulse();
+    if (!map.getPane("zsPulsePane")) { map.createPane("zsPulsePane"); map.getPane("zsPulsePane").style.zIndex = 690; map.getPane("zsPulsePane").style.pointerEvents = "none"; }
+    ZS.pulse = L.marker(p, { pane: "zsPulsePane", interactive: false, keyboard: false,
+      icon: L.divIcon({ className: "zs-pulse-ico", iconSize: [0, 0], iconAnchor: [0, 0], html: '<div class="zs-pulse"><i></i><i></i><b></b></div>' }) }).addTo(map);
+    ZS.pulseT = setTimeout(clearPulse, 9000);
+  }
+  function popupFor(e, p) {
+    const map = G("map"), L = G("L"); if (!map || !L) return;
+    const tags = Array.from(e.tags || []).filter(t => t !== TYPES[e.type].label);
+    const al = Array.from(e.aliases || []).filter(a => norm(a) !== e.n).slice(0, 4);
+    const html = `<div class="zs-pop"><div class="zs-pop-n">${esc(e.name)}</div>` +
+      `<div class="zs-pop-m">${esc(TYPES[e.type].label)}${tags.length ? " · " + esc(tags.join(", ")) : ""}${e.region && e.region !== e.name ? " · " + esc(e.region) : ""}</div>` +
+      (al.length ? `<div class="zs-pop-a">aka ${esc(al.join(", "))}</div>` : "") + `</div>`;
+    try { L.popup({ className: "zs-popup", autoPan: false, closeButton: true, offset: [0, -6] }).setLatLng(p).setContent(html).openOn(map); } catch (err) {}
+  }
+  function go(e) {
+    const map = G("map"); if (!map || !e) return false;
+    ZS.last = e; remember(e);
+    if (e.type === "region" && e.theater && typeof G("openTheater") === "function") {
+      try { G("openTheater")(e.theater); } catch (err) { map.flyTo(pt(e.u, e.v), map.getZoom()); }
+      map.once("moveend", () => pulseAt(pt(e.u, e.v), e));
+      return true;
+    }
+    const S = G("S"), inF = G("inFocusedTheater"), close = G("closeTheaters");
+    if (S && S.focusedTheater && typeof inF === "function" && !inF(e.u, e.v) && typeof close === "function") { try { close(); } catch (err) {} }
+    const p = pt(e.u, e.v);
+    const want = TYPES[e.type].ppu || 1.6;
+    let z = Math.max(map.getZoom(), zoomForPpu(map, want));
+    z = Math.min(z, map.getMaxZoom()); if (!isFinite(z)) z = map.getZoom();
+    const done = () => { pulseAt(p, e); popupFor(e, p); };
+    let fired = false; const once = () => { if (fired) return; fired = true; done(); };
+    map.once("moveend", once); setTimeout(once, 1600);
+    map.stop && map.stop();
+    map.flyTo(p, z, { duration: 0.85 });
+    return true;
+  }
+
+  /* ---------- recents ---------- */
+  function recents() { try { return JSON.parse(localStorage.getItem("zsRecent") || "[]"); } catch (e) { return []; } }
+  function remember(e) { try { const r = recents().filter(x => x !== e.name); r.unshift(e.name); localStorage.setItem("zsRecent", JSON.stringify(r.slice(0, 6))); } catch (err) {} }
+
+  /* ---------- lazy fetch of places when the page hasn't loaded them yet ---------- */
+  async function ensurePlaces() {
+    const zp = G("ZP");
+    if ((zp && zp.places && zp.places.length) || ZS.own.places || ZS.own.fetching) return;
+    ZS.own.fetching = true;
+    const get = async (n) => { try { const r = await fetch("zh_layers/" + n); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+    const [p, r] = await Promise.all([get("places_px.json"), get("regions_px.json")]);
+    ZS.own.places = (p && p.items) || []; ZS.own.regions = r || {}; ZS.own.fetching = false;
+    if (ZS.open) render(ZS.input.value);
+  }
+
+  /* ---------- UI ---------- */
+  const CSS = `
+#zs-btn { font-size: 21px; line-height: 1; }
+#zs-panel { position: fixed; z-index: 1600; top: calc(8px + var(--safe-t, 0px)); left: 50%; transform: translateX(-50%);
+  width: min(560px, calc(100vw - 20px)); background: var(--panel-solid, #13150F); border: 1px solid var(--line-strong, #4A4F3A);
+  border-top: 2px solid var(--accent, #F0B420); border-radius: 6px; box-shadow: 0 10px 40px rgba(0,0,0,.6); color: var(--text, #E8E3D1);
+  font-family: var(--display, 'Barlow Semi Condensed', sans-serif); }
+#zs-panel[hidden] { display: none; }
+.zs-row1 { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
+.zs-ico { color: var(--accent, #F0B420); font-size: 18px; width: 18px; text-align: center; }
+#zs-input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--text, #E8E3D1);
+  font: 600 16px/1.3 var(--display, 'Barlow Semi Condensed', sans-serif); letter-spacing: .02em; padding: 6px 0; }
+#zs-input::-webkit-search-cancel-button, #zs-input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+#zs-input::placeholder { color: var(--dim, #625F50); }
+.zs-kbd { font: 600 11px/1 var(--mono, 'IBM Plex Mono', monospace); color: var(--muted, #8C8873); border: 1px solid var(--line, #2E3226); border-radius: 3px; padding: 3px 5px; }
+#zs-close { background: none; border: 0; color: var(--muted, #8C8873); font-size: 20px; width: 36px; height: 36px; cursor: pointer; }
+#zs-list { list-style: none; margin: 0; padding: 0 0 6px; max-height: min(56vh, 430px); overflow-y: auto; border-top: 1px solid var(--line, #2E3226); -webkit-overflow-scrolling: touch; }
+#zs-list:empty { display: none; }
+.zs-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; min-height: 44px; cursor: pointer; border-left: 2px solid transparent; }
+.zs-item.sel, .zs-item:hover { background: var(--raise, #1B1E16); border-left-color: var(--accent, #F0B420); }
+.zs-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; border: 1px solid #0A0B08; }
+.zs-main { flex: 1; min-width: 0; }
+.zs-name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zs-name mark { background: none; color: var(--accent-hi, #FFD56A); }
+.zs-sub { font-size: 12px; color: var(--muted, #8C8873); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zs-type { flex: none; font: 600 10px/1 var(--mono, 'IBM Plex Mono', monospace); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--accent, #F0B420); border: 1px solid var(--line-strong, #4A4F3A); border-radius: 3px; padding: 4px 6px; }
+.zs-empty, .zs-hint { padding: 10px 12px 12px; color: var(--muted, #8C8873); font-size: 13px; }
+.zs-hint b { color: var(--text, #E8E3D1); }
+.zs-pulse-ico { pointer-events: none; }
+.zs-pulse { position: absolute; left: 0; top: 0; }
+.zs-pulse i { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; border: 3px solid var(--accent, #F0B420);
+  box-shadow: 0 0 12px rgba(240,180,32,.7); animation: zsPulse 1.6s ease-out infinite; }
+.zs-pulse i + i { animation-delay: .8s; }
+.zs-pulse b { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent-hi, #FFD56A); border: 2px solid #0A0B08; }
+@keyframes zsPulse { 0% { transform: scale(.25); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .zs-pulse i { animation: none; opacity: .9; } }
+.zs-popup .leaflet-popup-content-wrapper { background: var(--panel-solid, #13150F); color: var(--text, #E8E3D1); border: 1px solid var(--line-strong, #4A4F3A); border-top: 2px solid var(--accent, #F0B420); border-radius: 5px; }
+.zs-popup .leaflet-popup-tip { background: var(--panel-solid, #13150F); }
+.zs-pop-n { font-weight: 700; font-size: 15px; }
+.zs-pop-m { font-size: 12px; color: var(--accent, #F0B420); margin-top: 2px; }
+.zs-pop-a { font-size: 11px; color: var(--muted, #8C8873); margin-top: 3px; }
+@media (max-width: 699px) { .zs-kbd { display: none; } #zs-panel { top: calc(6px + var(--safe-t, 0px)); } }
+`;
+  const DOT = { region: "#F0B420", hub: "#F0B420", base: "#F0B420", trader: "#F0B420", camp: "#E8E3D1", landmark: "#B8B39C", arch: "#C9A0DC", place: "#B8B39C", label: "#B8B39C", grid: "#7E8278" };
+
+  function hl(name, q) {
+    const n = norm(name), qn = norm(q); if (!qn) return esc(name);
+    const i = name.toLowerCase().indexOf(q.trim().toLowerCase());
+    if (i >= 0 && q.trim()) return esc(name.slice(0, i)) + "<mark>" + esc(name.slice(i, i + q.trim().length)) + "</mark>" + esc(name.slice(i + q.trim().length));
+    return esc(name) + (n ? "" : "");
+  }
+  function render(q) {
+    const list = ZS.list; ZS.sel = 0;
+    const qq = (q || "").trim();
+    if (!qq) {
+      const r = recents().map(n => ZS.index.find(e => e.name === n)).filter(Boolean);
+      ZS.results = r.map(e => ({ e, s: 0, via: null }));
+      ZS.empty.hidden = true;
+      ZS.hint.hidden = false;
+      ZS.hint.innerHTML = ZS.results.length ? "Recent" : `Search <b>${ZS.index.length}</b> places: regions, hubs, traders, camps, landmarks. Typos are OK.`;
+    } else {
+      ZS.results = search(qq, 8);
+      ZS.hint.hidden = true;
+      ZS.empty.hidden = ZS.results.length > 0;
+      ZS.empty.textContent = ZS.results.length ? "" : `No place matches “${qq}”. Try another spelling or a nearby landmark.`;
+    }
+    list.innerHTML = ZS.results.map((r, i) => {
+      const e = r.e, sub = [r.via ? "matched “" + r.via + "”" : null, e.region && e.region !== e.name ? e.region : null].filter(Boolean).join(" · ");
+      return `<li class="zs-item${i === 0 ? " sel" : ""}" role="option" id="zs-opt-${i}" data-i="${i}" aria-selected="${i === 0}">` +
+        `<span class="zs-dot" style="background:${DOT[e.type] || "#B8B39C"}"></span>` +
+        `<span class="zs-main"><div class="zs-name">${hl(e.name, qq)}</div>${sub ? `<div class="zs-sub">${esc(sub)}</div>` : ""}</span>` +
+        `<span class="zs-type">${esc(TYPES[e.type].label)}</span></li>`;
+    }).join("");
+    ZS.input.setAttribute("aria-activedescendant", ZS.results.length ? "zs-opt-0" : "");
+  }
+  function setSel(i) {
+    const items = ZS.list.querySelectorAll(".zs-item"); if (!items.length) return;
+    ZS.sel = (i + items.length) % items.length;
+    items.forEach((el, k) => { el.classList.toggle("sel", k === ZS.sel); el.setAttribute("aria-selected", k === ZS.sel); });
+    items[ZS.sel].scrollIntoView({ block: "nearest" });
+    ZS.input.setAttribute("aria-activedescendant", "zs-opt-" + ZS.sel);
+  }
+  function pick(i) {
+    const r = ZS.results[i]; if (!r) return;
+    close(); go(r.e);
+  }
+  function open(prefill) {
+    build(false); ensurePlaces();
+    ZS.panel.hidden = false; ZS.open = true;
+    if (typeof prefill === "string") ZS.input.value = prefill;
+    render(ZS.input.value);
+    setTimeout(() => { ZS.input.focus(); ZS.input.select(); }, 0);
+  }
+  function close() { ZS.panel.hidden = true; ZS.open = false; try { ZS.input.blur(); } catch (e) {} }
+
+  function mount() {
+    if (document.getElementById("zs-panel")) return;
+    const st = document.createElement("style"); st.id = "zs-style"; st.textContent = CSS; document.head.appendChild(st);
+    const panel = document.createElement("div"); panel.id = "zs-panel"; panel.hidden = true; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Search the Zone map");
+    panel.innerHTML = `<div class="zs-row1"><span class="zs-ico" aria-hidden="true">⌕</span>` +
+      `<input id="zs-input" type="search" inputmode="search" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search the Zone… (Zalissya, Rostok, a trader, a camp)" role="combobox" aria-expanded="true" aria-controls="zs-list" aria-autocomplete="list">` +
+      `<span class="zs-kbd">Esc</span><button type="button" id="zs-close" aria-label="Close search">×</button></div>` +
+      `<ul id="zs-list" role="listbox"></ul><div class="zs-empty" hidden></div><div class="zs-hint" hidden></div>`;
+    document.body.appendChild(panel);
+    ZS.panel = panel; ZS.input = panel.querySelector("#zs-input"); ZS.list = panel.querySelector("#zs-list");
+    ZS.empty = panel.querySelector(".zs-empty"); ZS.hint = panel.querySelector(".zs-hint");
+    // stop map from grabbing wheel / touch / clicks inside the panel
+    const L = G("L"); if (L && L.DomEvent) { L.DomEvent.disableClickPropagation(panel); L.DomEvent.disableScrollPropagation(panel); }
+    ZS.input.addEventListener("input", () => render(ZS.input.value));
+    ZS.input.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowDown") { ev.preventDefault(); setSel(ZS.sel + 1); }
+      else if (ev.key === "ArrowUp") { ev.preventDefault(); setSel(ZS.sel - 1); }
+      else if (ev.key === "Enter") { ev.preventDefault(); pick(ZS.sel); }
+      else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); close(); }
+    });
+    ZS.list.addEventListener("click", (ev) => { const li = ev.target.closest(".zs-item"); if (li) pick(+li.dataset.i); });
+    panel.querySelector("#zs-close").addEventListener("click", close);
+    document.addEventListener("pointerdown", (ev) => { if (ZS.open && !panel.contains(ev.target) && ev.target.id !== "zs-btn") close(); }, true);
+    // button in the right-hand FAB column (falls back to a floating button)
+    const btn = document.createElement("button"); btn.id = "zs-btn"; btn.type = "button"; btn.className = "fab";
+    btn.setAttribute("aria-label", "Search places"); btn.title = "Search places ( / or Ctrl+K )"; btn.textContent = "⌕";
+    btn.addEventListener("click", () => ZS.open ? close() : open());
+    const fabs = document.getElementById("fabs");
+    if (fabs) fabs.insertBefore(btn, fabs.firstChild);
+    else { btn.style.cssText = "position:fixed;right:10px;bottom:190px;z-index:800"; document.body.appendChild(btn); }
+    // shortcuts
+    document.addEventListener("keydown", (ev) => {
+      const t = ev.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+      if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && (ev.key === "k" || ev.key === "K")) { ev.preventDefault(); ZS.open && t === ZS.input ? close() : open(); return; }
+      if (!typing && ev.key === "/" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { ev.preventDefault(); open(); }
+    });
+  }
+
+  window.ZoneSearch = { open, close, search, go, build: () => build(true), get index() { build(false); return ZS.index; }, get state() { return ZS; },
+    counts() { build(false); const c = {}; for (const e of ZS.index) c[e.type] = (c[e.type] || 0) + 1; c.total = ZS.index.length; return c; } };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+  // warm the index once the page's own places layer has had a chance to load
+  setTimeout(() => { try { build(false); ensurePlaces(); } catch (e) {} }, 1500);
+})();
+</script>
+
+<script>
+/* =====================================================================
+   Black Box squads (2026-11-26). Kai: "take the zone pulse and integrate it into the zone map so it
+   sources all of its squads from there."  squads_live.json (bb_squads.py on the logger) carries EVERY
+   living squad in the Zone, people and mutants (~1,300), straight from Zone Pulse's Black Box.
+   It replaces the partial people/group sources (ZoneSensor bubble, Zone Wanderers groups) on the
+   map; the old sources stay only as a fallback when the feed isn't there (public Pages copy, sample data).
+   Drawn on one canvas (no DOM marker per squad) and clustered in screen space, so ~1,300 squads stay
+   smooth on a phone. People and group icons stay visible at every zoom; a number badge = headcount.
+   No heat, no roads, nothing pops up on its own: a tap/click opens the squad card.
+   ===================================================================== */
+(function () {
+  if (typeof L === "undefined" || typeof map === "undefined") return;
+  const BBP = window.BBP = { url: "squads_live.json", rev: 0, d: null, rows: [], active: false, fails: 0,
+    fetchedAt: 0, items: [], sig: "", censusSig: "", census: null, timer: null, inited: false };
+  const POLL_MS = 5000, POLL_FAIL_MS = 60000;
+  const CROWD_N = 8;                     // an unnamed group this big is drawn as a crowd with its headcount
+  const FOLLOW = { Mutants: "#D07820" };
+  map.createPane("bbPane"); map.getPane("bbPane").style.zIndex = 640;
+  // Overlay panes above the squad canvas must not eat taps in empty space. Children (region
+  // cards, pins) keep pointer-events:auto. Heat is already none. Muster pane is set in muster_layer.js.
+  ["labelPane", "livePane", "msgPane", "zpuPinPane", "groupPane", "zhhsBadgePane"].forEach((n) => {
+    const pane = map.getPane(n); if (pane) pane.style.pointerEvents = "none";
+  });
+  const rend = L.canvas({ pane: "bbPane", padding: 0.4, tolerance: 22 });
+  const grp = L.layerGroup().addTo(map);
+  const tip = L.tooltip({ direction: "top", className: "grp-tip", opacity: 1, offset: L.point(0, -12) });
+  const canHover = window.matchMedia && window.matchMedia("(hover: hover)").matches;
+  const fk = (f) => (typeof factionKey === "function" ? factionKey(f) : f);
+  const col = (f) => (typeof lvTextColor === "function" ? lvTextColor(f) : "#ccc");
+  const K = () => Math.min(typeof UI === "number" ? UI : 1, 1.8);
+
+  /* ---------- sprites: faction glyph -> offscreen image, drawn with drawImage ---------- */
+  const SPR = new Map(); let sprLoaded = 0, sprTimer = null;
+  function sprite(kind, fac) {
+    const key = kind + "|" + fac;
+    let s = SPR.get(key);
+    if (s) return s;
+    s = { img: new Image(), ok: false };
+    SPR.set(key, s);
+    let svg;
+    const color = col(fac), FI = window.FACTION_ICONS || {};
+    if (kind === "act") {                 // square 2026-11-27: activity glyph for the label suffix, from the page's ACT_BADGE
+      const AB = typeof ACT_BADGE !== "undefined" ? ACT_BADGE : null, B = AB && (AB[fac] || AB.unknown);
+      svg = B ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="64" height="64"><circle cx="8" cy="8" r="7.8" fill="${B.col}" fill-opacity=".30"/><g transform="translate(1.6 1.6) scale(.8)">${B.svg}</g></svg>` : "";
+    } else if (kind === "emblem") {
+      let g = typeof grpGlyphSvg === "function" ? grpGlyphSvg(fac) : "";
+      const halo = document.getElementById("grp-halo");
+      svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="96" height="96" overflow="visible">` +
+        (halo ? `<defs>${halo.outerHTML}</defs>` : "") + g + `</svg>`;
+    } else {
+      const ic = FI[kind === "crowd" ? "Stalkers" : "Wanderer"];
+      svg = ic ? String(ic.svg).replace(/width="24"/, 'width="96"').replace(/height="24"/, 'height="96"').replace("<svg ", `<svg style="color:${color}" `) : "";
+    }
+    if (!svg) return s;
+    s.img.onload = () => { s.ok = true; clearTimeout(sprTimer); sprTimer = setTimeout(() => BBP.draw(true), 30); };
+    s.img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    return s;
+  }
+  const RING = {            // activity ring (named squads) / moving / idle
+    hunt: ["#ff3b30", 2.2, [3.2, 2.2]], fighting: ["#ff2a1a", 2.6, null], loot: ["#ffc531", 2.4, null],
+    explore: ["#f2eee2", 2.4, [0.1, 3.6]], rest: ["#B9B4A0", 2.2, null], shelter: ["#B9B4A0", 2.2, null],
+    visit: ["#4fe0c0", 2.0, [6, 2]], roam: ["#f2eee2", 2.0, null], idle: ["#8C8873", 1.8, null]
+  };
+  function ringFor(it) {
+    const a = it.named && it.named.activity ? String(it.named.activity).toLowerCase() : null;
+    if (a && RING[a]) return RING[a];
+    return it.mv ? RING.roam : RING.idle;
+  }
+  function lum(hex) { const m = /^#?(..)(..)(..)$/.exec(hex || ""); if (!m) return 0.5; return (0.3 * parseInt(m[1], 16) + 0.59 * parseInt(m[2], 16) + 0.11 * parseInt(m[3], 16)) / 255; }
+
+  function badge(ctx, x, y, txt, color, k, big) {
+    ctx.font = `700 ${Math.round((big ? 11.5 : 10) * k)}px system-ui,-apple-system,Segoe UI,sans-serif`;
+    const w = Math.max(14 * k, ctx.measureText(txt).width + 7 * k), h = (big ? 15 : 13.5) * k;
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2) : ctx.rect(x - w / 2, y - h / 2, w, h);
+    ctx.fillStyle = "#0a0b08"; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = color; ctx.stroke();
+    ctx.fillStyle = "#f2eee2"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, x, y + 0.5);
+  }
+  function drawGlyph(ctx, kind, fac, x, y, size) {
+    const s = sprite(kind, fac);
+    if (s.ok) ctx.drawImage(s.img, x - size / 2, y - size / 2, size, size);
+  }
+  function drawItem(ctx, p, it, dim) {
+    const k = K(), c = it.color;
+    ctx.save();
+    ctx.globalAlpha = dim ? 0.62 : 1;
+    if (it.cluster) {
+      const r = it.r;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.2832);
+      ctx.fillStyle = "#0a0b08"; ctx.globalAlpha *= 0.92; ctx.fill();
+      ctx.globalAlpha = dim ? 0.62 : 1;
+      ctx.lineWidth = 3 * k; ctx.strokeStyle = c; ctx.stroke();
+      ctx.beginPath(); ctx.arc(p.x, p.y, r - 3.6 * k, 0, 6.2832); ctx.lineWidth = 1; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.stroke();
+      ctx.fillStyle = "#f2eee2"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = `800 ${Math.round((it.men > 999 ? 11 : it.men > 99 ? 12.5 : 14) * k)}px system-ui,-apple-system,Segoe UI,sans-serif`;
+      ctx.fillText(String(it.men), p.x, p.y + 0.5);
+      ctx.restore(); drawLabel(ctx, p, it, k); return;
+    }
+    const r = it.r, fac = it.fac;
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.2832);
+    ctx.fillStyle = "#050605"; ctx.globalAlpha *= 0.9; ctx.fill();
+    ctx.globalAlpha = dim ? 0.62 : 1;
+    ctx.lineWidth = 1.2; ctx.strokeStyle = "#000"; ctx.stroke();
+    if (it.kind === "single") {
+      ctx.beginPath(); ctx.arc(p.x, p.y, r - 1.2 * k, 0, 6.2832); ctx.lineWidth = 1.6 * k; ctx.strokeStyle = c; ctx.stroke();
+      if (it.mut) drawGlyph(ctx, "emblem", fac, p.x, p.y, r * 1.45); else drawGlyph(ctx, "wanderer", fac, p.x, p.y, r * 1.35);
+    } else {
+      const ring = ringFor(it);
+      ctx.beginPath(); ctx.arc(p.x, p.y, r - 2.6 * k, 0, 6.2832);
+      ctx.lineWidth = ring[1] * k * (it.kind === "crowd" ? 1.15 : 1); ctx.strokeStyle = ring[0];
+      ctx.setLineDash(ring[2] ? ring[2].map(v => v * k) : []); ctx.lineCap = ring[2] && ring[2][0] < 1 ? "round" : "butt"; ctx.stroke(); ctx.setLineDash([]);
+      if (it.named) { ctx.beginPath(); ctx.arc(p.x, p.y, r + 1.2 * k, 0, 6.2832); ctx.lineWidth = 1.6 * k; ctx.strokeStyle = "#F0B420"; ctx.stroke(); }
+      if (it.kind === "crowd") drawGlyph(ctx, it.mut ? "emblem" : "crowd", fac, p.x, p.y - 0.5 * k, r * 1.25);
+      else drawGlyph(ctx, "emblem", fac, p.x, p.y, r * 1.3);
+      badge(ctx, p.x + r * 0.68, p.y + r * 0.7, String(it.n), c, k, it.kind === "crowd");
+    }
+    ctx.restore();
+    drawLabel(ctx, p, it, k);
+  }
+
+  /* ---------- count-bubble labels: "15 Duty, mustering" (faction + what the group is doing right now) ---------- */
+  const SHORT = { Mercenaries: "Mercs", Scientists: "Scientists", Monolith: "Monolith" };
+  function labelParts(it) {
+    let who, n = it.n, word = "";
+    if (it.cluster) {
+      const pick = (t, tot) => { let tn = 0, tw = ""; for (const [w, c] of t) if (c > tn) { tn = c; tw = w; } return tw && tn >= 0.6 * tot ? tw : (tw ? "mixed" : ""); };
+      const others = it.men - it.labMen;
+      return { head: `${it.labMen} ${it.lab}${others > 0 ? " +" + others + (others === 1 ? " other" : " others") : ""}`, word: pick(others > 0 && it.labMen < 0.6 * it.men ? it.tallyAll : it.tally, others > 0 && it.labMen < 0.6 * it.men ? it.men : it.labMen) };
+    }
+    who = it.mut ? (it.row.kind || "Mutants") : it.fac;
+    word = it.act ? it.act.a : "";
+    return { head: `${n} ${who}`, word };
+  }
+  /* square 2026-11-27 (Kai: "show the symbol for which faction and then its quantity"):
+     the on-map pill is [emblem] count [emblem] count ... (one chip per faction, biggest first) + a small activity glyph.
+     The full words stay in labelText() for the hover tip and the tap card. */
+  const MAX_CHIPS = 4;
+  function chipsOf(it) {
+    const all = it.cluster ? [...it.byL].sort((a, b) => b[1] - a[1]) : [[it.mut ? "Mutants" : it.fac, it.n]];
+    const out = all.slice(0, MAX_CHIPS).map(([f, n]) => ({ f, n }));
+    let rest = 0; for (const [, n] of all.slice(MAX_CHIPS)) rest += n;
+    return { chips: out, rest };
+  }
+  function actKeyOf(word) {
+    if (!word || word === "mixed" || typeof grpActFine !== "function") return null;
+    const a = /^mov/i.test(word) ? "roam" : grpActFine({ activity: word });   // grpActFine has /move/, which misses "moving"
+    return a === "unknown" ? null : a;
+  }
+  function chipMetrics(lp, k) {              // widths of every piece of the pill, measured with LBL_CTX's font
+    const ic = 12 * k, gap = 2 * k, sep = 5 * k, pad = 4 * k;
+    const { chips, rest } = chipsOf(lp.it);
+    const parts = []; let w = pad;
+    for (const c of chips) { const tw = LBL_CTX.measureText(String(c.n)).width; parts.push({ t: "chip", f: c.f, n: c.n, x: w, tw }); w += ic + gap + tw + sep; }
+    if (rest > 0) { const txt = "+" + rest, tw = LBL_CTX.measureText(txt).width; parts.push({ t: "rest", txt, x: w, tw }); w += tw + sep; }
+    const ak = actKeyOf(lp.word);
+    if (ak) { parts.push({ t: "act", a: ak, x: w }); w += ic + sep; }
+    else if (lp.word) { const tw = LBL_CTX.measureText(lp.word).width * 0.85; parts.push({ t: "word", txt: lp.word, x: w, tw }); w += tw + sep; }
+    return { parts, w: w - sep + pad, ic };
+  }
+  const LBL_CTX = document.createElement("canvas").getContext("2d");
+  function layoutLabels(items, k, z) {
+    const font = `700 ${Math.round(11 * k)}px system-ui,-apple-system,Segoe UI,sans-serif`;
+    LBL_CTX.font = font;
+    const cs = 64, H = new Map(), put = (x0, y0, x1, y1, o) => {
+      for (let x = Math.floor(x0 / cs); x <= Math.floor(x1 / cs); x++) for (let y = Math.floor(y0 / cs); y <= Math.floor(y1 / cs); y++) {
+        const kk = x + "," + y; let c = H.get(kk); if (!c) H.set(kk, c = []); c.push(o);
+      }
+    };
+    const hit = (x0, y0, x1, y1, self) => {
+      for (let x = Math.floor(x0 / cs); x <= Math.floor(x1 / cs); x++) for (let y = Math.floor(y0 / cs); y <= Math.floor(y1 / cs); y++) {
+        const c = H.get(x + "," + y); if (!c) continue;
+        for (const o of c) if (o.it !== self && x0 < o.x1 && x1 > o.x0 && y0 < o.y1 && y1 > o.y0) return true;
+      }
+      return false;
+    };
+    for (const it of items) {                                  // every icon blocks labels (its disc, a bit shrunk)
+      const p = it.pp, r = it.r * 0.9;
+      put(p.x - r, p.y - r, p.x + r, p.y + r, { it, x0: p.x - r, y0: p.y - r, x1: p.x + r, y1: p.y + r });
+    }
+    const todo = items.filter(it => it.cluster || it.kind !== "single").sort((a, b) => b.n - a.n);
+    let shown = 0;
+    // keep a phone readable: a screenful carries a limited number of labels (biggest bubbles first); the rest
+    // show theirs as you zoom in, and always in the tap / hover text
+    const sz = map.getSize(), maxZ = map.getMaxZoom();
+    const cap = Math.max(8, Math.round(sz.x * sz.y / 17000 * (z >= maxZ - 1 ? 6 : z >= maxZ - 2 ? 2.2 : 1)));
+    const vb = map.getPixelBounds(), mg = 40; let inView = 0;
+    for (const it of todo) {
+      const q = it.pp;
+      if (q.x < vb.min.x - mg || q.x > vb.max.x + mg || q.y < vb.min.y - mg || q.y > vb.max.y + mg) continue;
+      if (inView++ >= cap) break;
+      const lp = labelParts(it); it.lp = lp; it.lab1 = null; lp.it = it;
+      const cm = chipMetrics(lp, k);
+      const w = cm.w, h = 16 * k, p = it.pp, r = it.r;
+      const g = 1.5 * k, far = 13 * k;
+      const spots = [[-w / 2, r + g], [-w / 2, -r - g - h], [r + 2 * k, -h / 2], [-r - 2 * k - w, -h / 2],
+        [-w * 0.15, r + g + far * 0.5], [-w * 0.85, r + g], [-w * 0.15, -r - g - h - far * 0.5], [-w * 0.85, -r - g - h],
+        [r + 2 * k, -h / 2 + far], [r + 2 * k, -h / 2 - far], [-r - 2 * k - w, -h / 2 + far], [-r - 2 * k - w, -h / 2 - far],
+        [-w / 2, r + g + far], [-w / 2, -r - g - h - far]];
+      for (const [dx, dy] of spots) {
+        const x0 = p.x + dx, y0 = p.y + dy;
+        if (hit(x0, y0, x0 + w, y0 + h, it)) continue;
+        put(x0, y0, x0 + w, y0 + h, { it, x0, y0, x1: x0 + w, y1: y0 + h });
+        it.lab1 = { dx, dy, w, h, head: lp.head, word: lp.word, font, cm }; shown++; break;
+      }
+    }
+    BBP.labelStats = { bubbles: todo.length, inView, cap, shown };
+  }
+  function drawLabel(ctx, p, it, k) {
+    const l = it.lab1; if (!l) return;
+    const x = p.x + l.dx, y = p.y + l.dy;
+    ctx.save();
+    ctx.font = l.font; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, l.w, l.h, l.h / 2) : ctx.rect(x, y, l.w, l.h);
+    ctx.fillStyle = "rgba(8,9,7,.88)"; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = it.color; ctx.stroke();
+    const cy = y + l.h / 2, ic = l.cm.ic;
+    for (const pt of l.cm.parts) {
+      const px = x + pt.x;
+      if (pt.t === "chip") {
+        const s = sprite("emblem", pt.f);
+        if (s.ok) ctx.drawImage(s.img, px, cy - ic / 2, ic, ic);
+        else { ctx.beginPath(); ctx.arc(px + ic / 2, cy, ic * 0.32, 0, 6.2832); ctx.fillStyle = col(pt.f); ctx.fill(); }
+        ctx.fillStyle = "#f2eee2"; ctx.fillText(String(pt.n), px + ic + 2 * k, cy + 0.5);
+      } else if (pt.t === "rest") {
+        ctx.fillStyle = "#b9b4a0"; ctx.fillText(pt.txt, px, cy + 0.5);
+      } else if (pt.t === "act") {
+        const s = sprite("act", pt.a);
+        if (s.ok) ctx.drawImage(s.img, px, cy - ic / 2, ic, ic);
+      } else if (pt.t === "word") {
+        ctx.save(); ctx.font = l.font.replace(/^700 (\d+)px/, (m, z) => `600 ${Math.round(z * 0.85)}px`);
+        ctx.fillStyle = "#b9b4a0"; ctx.fillText(pt.txt, px, cy + 0.5); ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+  /* a CircleMarker whose canvas paint is the icon: Leaflet's canvas renderer gives us culling, retina scaling,
+     hit-testing and pan/zoom alignment for free */
+  const HIT_R = 22;              // 44 px tap target, even when the drawn disc is smaller
+  const BBMarker = L.CircleMarker.extend({
+    _updatePath() { const ctx = this._renderer && this._renderer._ctx; if (!ctx || this._empty()) return; drawItem(ctx, this._point, this.options.bb, BBP.dim); },
+    _containsPoint(p) {
+      if (!this._point) return false;
+      const it = this.options.bb;
+      if (this._point.distanceTo(p) <= Math.max(this._radius || 0, HIT_R)) return true;
+      const l = it && it.lab1;
+      if (!l) return false;
+      const x0 = this._point.x + l.dx, y0 = this._point.y + l.dy;
+      return p.x >= x0 && p.x <= x0 + l.w && p.y >= y0 && p.y <= y0 + l.h;
+    }
+  });
+
+  /* ---------- data ---------- */
+  function ingest(d) {
+    BBP.d = d; BBP.rev = d.rev;
+    const facs = d.facs || [], named = d.named || [], regions = d.regions || {};
+    BBP.rows = (d.squads || []).map(r => {
+      const f = facs[r[3]] || { f: "Unknown", m: 0 };
+      return { id: r[0], u: r[1], v: r[2], n: r[4], mut: !!f.m, f: f.f, kind: f.kind, region: regions[String(r[5])] || "",
+        mv: r[6], roles: r[7], named: r[8] >= 0 ? named[r[8]] : null,
+        act: r[9] != null && r[9] >= 0 ? (d.acts || [])[r[9]] || null : null };
+    });
+    BBP.census = d.census || null; BBP.ops = d.ops || [];
+    if (BBP.census && BBP.census.regions) {   // a short signature so the shading only redraws when a ruling changes
+      let sg = [];
+      for (const r of BBP.census.regions) { const top = (r.factions || []).slice(0, 2); sg.push(r.region_id + ":" + (top[0] ? top[0].name : "") + (top[1] && top[1].count === top[0].count ? "=" : "") + (r.mutant_total > r.people_total ? "m" : "")); }
+      BBP.census.updated_utc = sg.join("|");
+    }
+  }
+  function applyMeta(d) {
+    if (BBP.d) { BBP.d.age_s = d.age_s; BBP.d.live = d.live; BBP.d.now = d.now; }
+  }
+  BBP.ageNow = function () { const d = BBP.d; if (!d || d.age_s == null) return null; return d.age_s + (Date.now() - BBP.fetchedAt) / 1000; };
+  BBP.isLive = function () { const d = BBP.d; return !!(d && d.live && BBP.ageNow() < 90); };
+  async function poll() {
+    clearTimeout(BBP.timer);
+    let ok = false;
+    try {
+      const r = await fetch(BBP.url + "?rev=" + BBP.rev + "&_=" + Date.now(), { cache: "no-store" });
+      if (r.ok) {
+        const d = await r.json();
+        if (d && d.ok) {
+          ok = true; BBP.fails = 0; BBP.fetchedAt = Date.now();
+          if (d.same) applyMeta(d); else if (d.squads) { ingest(d); BBP.sig = ""; }
+          const was = BBP.active;
+          BBP.active = !!(BBP.d && BBP.rows.length);
+          BBP.dim = !BBP.isLive();
+          if (BBP.active) { if (!was) { if (typeof render === "function" && S.data) render(); } else BBP.draw(); }
+          if (BBP.active && typeof zpRenderTerritory === "function") zpRenderTerritory();
+          if (typeof updateStatus === "function" && S.data) updateStatus();
+        }
+      }
+    } catch (e) { /* offline or no feed */ }
+    if (!ok) { BBP.fails++; if (BBP.fails >= 2 && BBP.active && BBP.fails >= 6) { BBP.active = false; BBP.dim = false; if (typeof render === "function" && S.data) render(); } }
+    BBP.timer = setTimeout(poll, document.hidden ? POLL_FAIL_MS : (BBP.fails >= 2 && !BBP.active ? POLL_FAIL_MS : POLL_MS));
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { clearTimeout(BBP.timer); poll(); } });
+
+  /* ---------- clustering + markers ---------- */
+  function visibleRows() {
+    const showG = !(S.layers && S.layers.groups === false), showS = !(S.layers && S.layers.actors === false);
+    const out = [];
+    for (const r of BBP.rows) {
+      if (r.n <= 1 ? !showS : !showG) continue;
+      if (typeof facHidden === "function" && facHidden(r.f)) continue;
+      if (S.focusedTheater && typeof inFocusedTheater === "function" && !inFocusedTheater(r.u, r.v)) continue;
+      out.push(r);
+    }
+    return out;
+  }
+  function itemOf(r) {
+    const k = K(), fac = r.f, mut = r.mut;
+    const kind = r.n <= 1 ? "single" : (r.n >= CROWD_N && !r.named) ? "crowd" : "group";
+    const rad = (kind === "single" ? 8.5 : kind === "crowd" ? 16.5 : 13) * k * (mut ? 0.9 : 1);
+    return { row: r, u: r.u, v: r.v, n: r.n, mut, fac, color: col(fac), kind, r: rad, mv: r.mv, named: r.named, men: r.n, squads: 1, act: r.act };
+  }
+  BBP.draw = function (force) {
+    if (!BBP.inited) { BBP.inited = true; map.on("zoomend", () => BBP.draw(true)); let mvT = null; map.on("moveend", () => { clearTimeout(mvT); mvT = setTimeout(() => BBP.draw(true), 250); }); }
+    if (!BBP.active || !map._loaded) { grp.clearLayers(); BBP.items = []; BBP.sig = ""; return; }
+    const z = map.getZoom(), k = K();
+    const sig = [BBP.rev, z, S.focusedTheater || "", [...S.hidden].join(","), S.layers && S.layers.groups, S.layers && S.layers.actors, k, BBP.dim ? 1 : 0, sprLoaded].join("|");
+    if (!force && sig === BBP.sig) return;
+    BBP.sig = sig;
+    const rows = visibleRows();
+    const maxZ = map.getMaxZoom();
+    const spread = z >= maxZ - 1;            // close in: every squad is its own icon, overlapping ones are nudged apart
+    const d = 34 * k * Math.max(0.4, Math.min(1, (2.5 - z) / 3 + 0.4));   // cluster reach shrinks as you zoom in
+    const items = [];
+    if (spread) for (const r of rows) items.push(itemOf(r));
+    else {
+      // greedy, biggest squad first: it absorbs every unused neighbour closer than one icon, so no two icons overlap
+      const pts = rows.map(r => ({ it: itemOf(r), p: map.project(ll(r.u, r.v), z), used: false }));
+      pts.sort((a, b) => b.it.n - a.it.n);
+      const H = new Map(), key = (x, y) => x + "," + y;
+      for (const q of pts) { const kk = key(Math.floor(q.p.x / d), Math.floor(q.p.y / d)); let c = H.get(kk); if (!c) H.set(kk, c = []); c.push(q); }
+      const d2 = d * d;
+      for (const q of pts) {
+        if (q.used) continue;
+        q.used = true;
+        const cx = Math.floor(q.p.x / d), cy = Math.floor(q.p.y / d), mem = [q.it];
+        for (let x = cx - 1; x <= cx + 1; x++) for (let y = cy - 1; y <= cy + 1; y++) {
+          const c = H.get(key(x, y)); if (!c) continue;
+          for (const o of c) { if (o.used) continue; const dx = o.p.x - q.p.x, dy = o.p.y - q.p.y; if (dx * dx + dy * dy <= d2) { o.used = true; mem.push(o.it); } }
+        }
+        if (mem.length === 1) { items.push(q.it); continue; }
+        let men = 0, mutMen = 0, su = 0, sv = 0; const byF = new Map(), byL = new Map();
+        for (const it of mem) {
+          men += it.n; if (it.mut) mutMen += it.n; su += it.u * it.n; sv += it.v * it.n; if (!it.mut) byF.set(it.fac, (byF.get(it.fac) || 0) + it.n);
+          const ln = it.mut ? "Mutants" : it.fac; byL.set(ln, (byL.get(ln) || 0) + it.n);
+        }
+        let top = "Mutants", tn = 0; for (const [f, n] of byF) if (n > tn) { tn = n; top = f; }
+        let lab = "Mutants", ln = 0; for (const [f, n] of byL) if (n > ln) { ln = n; lab = f; }
+        const allMut = mutMen === men;
+        const tally = new Map();                       // what the dominant faction's members are doing, by headcount
+        const tallyAll = new Map();
+        for (const it of mem) { const w = it.act ? it.act.a : ""; tallyAll.set(w, (tallyAll.get(w) || 0) + it.n); if ((it.mut ? "Mutants" : it.fac) !== lab) continue; tally.set(w, (tally.get(w) || 0) + it.n); }
+        items.push({ cluster: true, members: mem, u: su / men, v: sv / men, n: men, men, mutMen, squads: mem.length, mut: allMut, fac: top,
+          lab, labMen: ln, byL, tally, tallyAll, color: allMut ? FOLLOW.Mutants : col(top), r: (11 + Math.min(6, Math.log2(mem.length) * 1.6)) * k });
+      }
+    }
+    if (spread) {                            // spiral nudge so overlapping icons stay readable (biggest keep their spot)
+      items.sort((a, b) => b.n - a.n);
+      const cs = 30 * k, H = new Map(), placed = [];
+      for (const it of items) {
+        const p0 = map.project(ll(it.u, it.v), z);
+        let p = p0;
+        for (let t = 0; t < 36; t++) {
+          if (t > 0) { const rad = (3 + t * 2.2) * k, ang = t * 2.399963229728653; p = L.point(p0.x + rad * Math.cos(ang), p0.y + rad * Math.sin(ang)); }
+          const cx = Math.floor(p.x / cs), cy = Math.floor(p.y / cs); let hit = false;
+          for (let x = cx - 1; x <= cx + 1 && !hit; x++) for (let y = cy - 1; y <= cy + 1 && !hit; y++) {
+            const c = H.get(x + "," + y); if (!c) continue;
+            for (const o of c) if (Math.hypot(o.x - p.x, o.y - p.y) < (o.r + it.r) * 0.92) { hit = true; break; }
+          }
+          if (!hit) break;
+        }
+        const kk = Math.floor(p.x / cs) + "," + Math.floor(p.y / cs); let c = H.get(kk); if (!c) H.set(kk, c = []); c.push({ x: p.x, y: p.y, r: it.r });
+        if (p !== p0) { const ln = map.unproject(p, z); it.pu = ln; }
+      }
+    }
+    for (const it of items) it.pp = map.project(it.pu || ll(it.u, it.v), z);
+    layoutLabels(items, k, z);
+    // paint order: mutants under people, clusters under icons, singles under groups, crowds + named on top
+    const rank = (it) => (it.mut ? 0 : 10) + (it.cluster ? 3 : it.kind === "single" ? 1 : it.kind === "group" ? 2 : 4) + (it.named ? 1 : 0);
+    items.sort((a, b) => rank(a) - rank(b) || a.n - b.n);
+    grp.clearLayers();
+    for (const it of items) {
+      const mk = new BBMarker(it.pu || ll(it.u, it.v), { renderer: rend, pane: "bbPane", radius: it.r, bb: it, interactive: true,
+        bubblingMouseEvents: false, stroke: false, fill: false });
+      mk.on("click", (e) => { if (e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent); onCanvasTap(e, it); });
+      if (canHover) {
+        mk.on("mouseover", () => { tip.setContent(tipHtml(it)).setLatLng(mk.getLatLng()); map.openTooltip(tip); });
+        mk.on("mouseout", () => map.closeTooltip(tip));
+      }
+      grp.addLayer(mk);
+      it.mk = mk;
+    }
+    BBP.items = items;
+  };
+  const SRC = { real: "recorded", seen: "recorded, matched by place", order: "from a Faction Commander order, matched by size and place", inferred: "inferred from movement" };
+  function labelText(it) { const l = it.lp || labelParts(it); return l.word ? `${l.head}, ${l.word}` : l.head; }
+  function tipHtml(it) {
+    if (it.cluster) {
+      const parts = [...it.byL].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([f, n]) => `${n} ${esc(f)}`).join(" · ");
+      const acts = new Map(); for (const m of it.members) { const w = m.act ? m.act.a : "no data"; acts.set(w, (acts.get(w) || 0) + m.n); }
+      const ap = [...acts].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([w, n]) => `${n} ${esc(w)}`).join(" · ");
+      return `<b>${esc(labelText(it))}</b><br>${it.squads} squads · ${parts}<br><small>${ap}</small>`;
+    }
+    const nm = it.named ? it.named.callsign : null;
+    const who = it.mut ? `${esc(it.row.kind || "Mutant")} ${it.n > 1 ? "pack" : ""}` : esc(it.fac);
+    return `${nm ? "<b>" + esc(nm) + "</b> · " : ""}${who} · ${it.n} ${it.mut ? (it.n === 1 ? "mutant" : "mutants") : (it.n === 1 ? "man" : "men")}` +
+      (it.act ? `<br><small>${esc(it.act.a)} · ${SRC[it.act.s] || ""}</small>` : "");
+  }
+  function facEn(name) {
+    if (!name) return "Unknown";
+    if (typeof factionKey === "function") {
+      const k = factionKey(name);
+      if (k === "Noon") return "Noontide";
+      if (k && k !== "Unknown") return k;
+    }
+    const A = { Neutrals: "Loners", Neutral: "Loners", Varta: "Ward", Militaries: "Military", Iskra: "Spark", Corpus: "Corps", Noon: "Noontide", Mercs: "Mercenaries", Merc: "Mercenaries" };
+    return A[name] || name;
+  }
+  function layerPtOf(ev, latlng) {
+    if (ev && ev.layerPoint) return ev.layerPoint;
+    if (typeof map.latLngToLayerPoint === "function" && latlng) return map.latLngToLayerPoint(latlng);
+    return null;
+  }
+  function itemContains(it, p) {
+    const pt = (it.mk && it.mk._point) || it.pp;
+    if (!pt || !p) return false;
+    if (pt.distanceTo(p) <= Math.max(it.r || 0, HIT_R)) return true;
+    const l = it.lab1;
+    if (!l) return false;
+    const x0 = pt.x + l.dx, y0 = pt.y + l.dy;
+    return p.x >= x0 && p.x <= x0 + l.w && p.y >= y0 && p.y <= y0 + l.h;
+  }
+  function hitsAt(ev, latlng, first) {
+    const p = layerPtOf(ev, latlng);
+    const found = [];
+    for (const it of (BBP.items || [])) if (p && itemContains(it, p)) found.push(it);
+    if (!found.length && first) found.push(first);
+    found.sort((a, b) => {
+      const pa = (a.mk && a.mk._point) || a.pp, pb = (b.mk && b.mk._point) || b.pp;
+      if (!p || !pa || !pb) return 0;
+      return pa.distanceTo(p) - pb.distanceTo(p);
+    });
+    return found;
+  }
+  function flattenHits(hits) {
+    const out = [];
+    for (const it of hits) {
+      if (it.cluster && it.members && it.members.length) out.push(...it.members);
+      else out.push(it);
+    }
+    return out;
+  }
+  function onCanvasTap(e, first) {
+    map.closeTooltip(tip);
+    const hits = flattenHits(hitsAt(e, e && e.latlng, first));
+    const latlng = (first && first.pu) || (first && ll(first.u, first.v)) || (e && e.latlng);
+    if (hits.length > 1) openPicker(hits, latlng);
+    else if (hits.length === 1) openSquad(hits[0], latlng);
+  }
+  function onTap(it, latlng) {            // kept for any older caller
+    map.closeTooltip(tip);
+    if (it && it.cluster) openPicker(flattenHits([it]), latlng || ll(it.u, it.v));
+    else if (it) openSquad(it, latlng);
+  }
+  function openSquad(it, latlng) {
+    const at = latlng || it.pu || ll(it.u, it.v);
+    const pop = L.popup(pplPopupOpts()).setLatLng(at).setContent(popHtml(it)).openOn(map);
+    if (window.PCARD) PCARD.onSquad(it, pop);   // person cards (people_layer.js)
+  }
+  function openPicker(items, latlng) {
+    const rows = items.map((it, i) => {
+      const fac = it.mut ? "Mutants" : facEn(it.fac);
+      const nm = (it.named && it.named.callsign) || (it.mut ? ((it.row && it.row.kind) || "Mutant") : (fac + (it.n === 1 ? " stalker" : " squad")));
+      const st = (it.act && it.act.a) || (it.mv ? "moving" : "holding");
+      const dest = it.act && it.act.d ? " → " + esc(it.act.d) : "";
+      const word = it.mut ? (it.n === 1 ? "mutant" : "mutants") : (it.n === 1 ? "man" : "men");
+      return `<button type="button" class="bb-pick-row" data-i="${i}" style="--c:${it.color || col(fac)}"><b>${esc(nm)}</b><span>${esc(fac)} · ${it.n} ${word} · ${esc(st)}${dest}</span></button>`;
+    }).join("");
+    const html = `<div class="bb-pick"><div class="bb-pick-hd">${items.length} groups here</div><div class="bb-pick-list">${rows}</div></div>`;
+    const pop = L.popup(pplPopupOpts()).setLatLng(latlng).setContent(html).openOn(map);
+    const el = pop.getElement();
+    if (el) el.querySelectorAll(".bb-pick-row").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        ev.preventDefault(); ev.stopPropagation();
+        const it = items[+btn.getAttribute("data-i")];
+        if (it) openSquad(it, latlng);
+      });
+    });
+  }
+  function injectPickCss() {
+    if (document.getElementById("bb-pick-css")) return;
+    const st = document.createElement("style");
+    st.id = "bb-pick-css";
+    st.textContent = ".bb-pick-hd{font:700 11px/1.2 var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase;color:var(--accent,#F0B420);margin:0 0 6px}" +
+      ".bb-pick-list{display:flex;flex-direction:column;gap:4px;max-height:240px;overflow:auto;-webkit-overflow-scrolling:touch}" +
+      ".bb-pick-row{appearance:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;box-sizing:border-box;margin:0;padding:7px 8px;border-radius:6px;border:1px solid var(--line,#4A4F3A);border-left:3px solid var(--c,#F0B420);background:rgba(10,11,8,.6);color:var(--text,#E8E3D1);text-align:left;cursor:pointer}" +
+      ".bb-pick-row b{font:700 13px/1.2 var(--display,sans-serif)}" +
+      ".bb-pick-row span{font:11px/1.3 var(--mono,monospace);color:var(--muted,#8C8873)}";
+    document.head.appendChild(st);
+  }
+  injectPickCss();
+  function popHtml(it) {
+    const r = it.row || {}, c = it.color, nm = it.named;
+    const ago = BBP.ageNow();
+    const fac = it.mut ? "Mutants" : facEn(it.fac);
+    const word = it.mut ? (it.n === 1 ? "mutant" : "mutants") : (it.n === 1 ? "man" : "men");
+    const kind = it.mut ? `${esc((r.kind) || "Mutant")}${it.n > 1 ? " pack" : ""}` : (it.n === 1 ? `Lone ${esc(fac)} stalker` : `${esc(fac)} squad`);
+    const title = nm ? esc(nm.callsign) : kind;
+    const lines = [`<b style="color:${c}">${title}</b>${nm && nm.tier ? ` <small>· ${esc(nm.tier)}${nm.rank ? " #" + nm.rank : ""}</small>` : ""}`];
+    lines.push(`<span style="color:${c}">${esc(fac)}</span> · ${esc(kind)} · ${it.n} ${word}${r.region ? " · " + esc(r.region) : ""}`);
+    if (r.act || it.act) {
+      const act = r.act || it.act;
+      lines.push(`<b>${esc(labelText(it))}</b>${act.s ? ` <small>· ${SRC[act.s] || ""}</small>` : ""}`);
+      if (act.d) lines.push(`<small>Destination: ${esc(act.d)}</small>`);
+    } else lines.push(`${it.mv ? "on the move" : "holding position"}${nm && nm.activity ? " · " + esc(nm.activity) : ""}`);
+    const ops = (BBP.ops || []).filter(o => o.fac === it.fac && !it.mut);
+    if (ops.length) lines.push(`<small>Faction Commander: ${ops.map(o => `${esc(o.state === "muster" ? "mustering" : "assault")} vs ${esc(o.defender)} (${esc(o.sector)})${o.soldiers != null ? ", " + o.soldiers + "/" + o.need : ""}`).join("; ")}</small>`);
+    if (r.roles) lines.push(`<small>${esc(r.roles)}</small>`);
+    if (nm) lines.push(`<small>${nm.score != null ? nm.score + " pts · " : ""}${nm.battles || 0} battles · ${nm.kills || 0} kills · ${nm.lost || 0} lost${nm.survived_h != null ? " · alive " + nm.survived_h + " h" : ""}</small>`);
+    lines.push(`<small style="opacity:.7">Black Box${ago != null ? ", " + (BBP.isLive() ? "live" : "last seen " + fmtAgo(ago) + " ago") : ""}</small>`);
+    return lines.join("<br>");
+  }
+  BBP.statusText = function () {
+    if (!BBP.active) return "";
+    const a = BBP.ageNow();
+    return BBP.isLive() ? "" : `squads ${a != null ? fmtAgoShort(a) + " old" : "offline"}`;
+  };
+  BBP.info = function () {
+    const d = BBP.d; if (!BBP.active || !d) return "";
+    const a = BBP.ageNow();
+    return `Squads: <b>${d.n_squads}</b> from the Zone Pulse Black Box (${d.people} men, ${d.mutants} mutants, ${d.n_named} with callsigns) · ` +
+      (BBP.isLive() ? "live" : `game not running, last seen ${a != null ? fmtAgo(a) + " ago" : "?"}`) + "<br>";
+  };
+  setTimeout(poll, 600);
+})();
+</script>
+
+<script src="muster_layer.js?v=2"></script>
+<script src="enemy_camps.js?v=1"></script>
+<script src="campfires.js?v=1"></script>
+<script src="tour_layer.js?v=4"></script>
+<script src="muster_tour.js?v=1"></script>
 <script src="war_layer.js?v=1"></script>
+<script src="people_layer.js?v=1"></script>
 </body>
 </html>

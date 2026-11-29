@@ -1,0 +1,3048 @@
+{
+  "schema": "zoneheat.campfires/1",
+  "generated_et": "5:13 PM ET on 28 Nov 2026",
+  "cluster_m": 4.0,
+  "inside_m": 50.0,
+  "source": {
+    "vanilla": "SpawnActorPrototypes.cfg extracted from the game at /workspace/stalker2/mod_framework/work/lair_reset_research/SpawnActorPrototypes.cfg (171 MiB). These are sit-at-bonfire and warm-hands-at-barrel contextual action placeholders, not the fire mesh origin. Positions are centimetres converted to metres, the same world frame as Faction Commander camps.",
+    "actions": [
+      "CA_sit_ground_bonfire",
+      "CA_sit_ground_bonfire_weapon",
+      "CA_Quest_Sit_Ground_Bonfire",
+      "CA_Quest_Warm_Hand_Barrelfire",
+      "CA_Quest_Warm_Hand_Barrelfire_NoDialogAnimations"
+    ],
+    "unchained": "Three additional CA_Quest_Warm_Hand_Barrelfire slots at the Army hub from ZoneUnchained SpawnActorPrototypes (clustered as one barrel).",
+    "excluded": "Test maps (BonFire_lvl, ALifeGym_WP, AITestMap, DailySchedule_Test, QuestToolCombatTestMap_WP, LD_testGD).",
+    "coverage_note": "This is every campfire or burn barrel that has a sit or warm-hands interaction in that dump. It is not a complete list of every visual fire in the Zone. Several major hubs have no sit/warm CA within 50 m here, including Sultansk, Shevchenko, Icarus and Rostok."
+  },
+  "counts": {
+    "total": 109,
+    "campfires": 98,
+    "burn_barrels": 11,
+    "inside_fc_camp": 79,
+    "loose": 30,
+    "overlay_only": 18,
+    "vanilla_world_seats": 284,
+    "unchained_extra_seats": 3,
+    "cluster_m": 4.0
+  },
+  "fires": [
+    {
+      "id": "burn_barrel-001",
+      "kind": "burn_barrel",
+      "name": "Burn barrel",
+      "x": 2181.69,
+      "y": 2702.4,
+      "z": 8.52,
+      "seats": 1,
+      "barrel_seats": 1,
+      "bonfire_seats": 0,
+      "inside_camp": true,
+      "nearest_camp": "Yaniv Station",
+      "nearest_camp_faction": "Corps",
+      "nearest_camp_region": "Yaniv",
+      "nearest_camp_m": 19.4,
+      "overlay_only": true,
+      "levels": [
+        "WorldMap_WP/Yanov_Hub_LogicLevel_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "9659F8D2497063CFA068EC81B09514E4"
+      ]
+    },
+    {
+      "id": "burn_barrel-097",
+      "kind": "burn_barrel",
+      "name": "Burn barrel",
+      "x": 2767.75,
+      "y": 3325.58,
+      "z": 5.5,
+      "seats": 1,
+      "barrel_seats": 1,
+      "bonfire_seats": 0,
+      "inside_camp": true,
+      "nearest_camp": "Symbiont (Loners)",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Red Forest",
+      "nearest_camp_m": 1.0,
+      "overlay_only": true,
+      "levels": [
+        "WorldMap_WP/E10_MQ01_LogicLevel_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "F8D0C5E64E864B290899809D5185C05C"
+      ]
+    },
+    {
+      "id": "burn_barrel-088",
+      "kind": "burn_barrel",
+      "name": "Burn barrel",
+      "x": 5636.74,
+      "y": 3775.26,
+      "z": 5.42,
+      "seats": 2,
+      "barrel_seats": 2,
+      "bonfire_seats": 0,
+      "inside_camp": true,
+      "nearest_camp": "Field Radiobiology Base",
+      "nearest_camp_faction": "Mercenaries",
+      "nearest_camp_region": "Cooling Towers",
+      "nearest_camp_m": 11.8,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "BDD65DBA4596502944A6E08348BFC0AD",
+        "E353A75143410D062C6ECFA166D833A4"
+      ]
+    },
+    {
+      "id": "burn_barrel-096",
+      "kind": "burn_barrel",
+      "name": "Burn barrel",
+      "x": 1095.91,
+      "y": 4738.6,
+      "z": -13.65,
+      "seats": 1,
+      "barrel_seats": 1,
+      "bonfire_seats": 0,
+      "inside_camp": true,
+      "nearest_camp": "Malachite (Ward) 460E",
+      "nearest_camp_faction": "Ward",
+      "nearest_camp_region": "Malachite",
+      "nearest_camp_m": 31.4,
+      "overlay_only": true,
+      "levels": [
+        "WorldMap_WP/E09_MQ01_LogicLevel_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "F71970D946E721EE20EA7B85738F391A"
+      ]
+    },
+    {
+      "id": "burn_barrel-092",
+      "kind": "burn_barrel",
+      "name": "Burn barrel",
+      "x": 4741.3,
+      "y": 4750.34,
+      "z": 26.75,
+      "seats": 1,
+      "barrel_seats": 1,
+      "bonfire_seats": 0,
+      "inside_camp": false,
+      "nearest_camp": "Shelter (Bandits)",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Wild Island",
+      "nearest_camp_m": 160.1,
+      "overlay_only": true,
+      "levels": [
+        "WorldMap_WP/E03_MQ06_LogicLevel_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "4F5F0A5E425692732947298EF9EEB854"
+      ]
+    },
+    {
+      "id": "burn_barrel-093",
+      "kind": "burn_barrel",
+      "name": "Burn barrel",
+      "x": 4919.73,
+      "y": 5122.06,
+      "z": 10.82,
+      "seats": 1,
+      "barrel_seats": 1,
+      "bonfire_seats": 0,
+      "inside_camp": false,
+      "nearest_camp": "Shelter (Noontide)",
+      "nearest_camp_faction": "Noontide",
+      "nearest_camp_region": "Wild Island",
+      "nearest_camp_m": 71.4,
+      "overlay_only": true,
+      "levels": [
+        "WorldMap_WP/E04_MQ01_LogicLevel_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "D00C12A94DE5008E10F6E79C73BAFE6F"
+      ]
+    },
+    {
+      "id": "burn_barrel-104",
+      "kind": "burn_barrel",
+      "name": "Burn barrel",
+      "x": 4855.8,
+      "y": 5174.0,
+      "z": 2.5,
+      "seats": 1,
+      "barrel_seats": 1,
+      "bonfire_seats": 0,
+      "inside_camp": true,
+      "nearest_camp": "Shelter (Monolith)",
+      "nearest_camp_faction": "Monolith",
+      "nearest_camp_region": "Wild Island",
+      "nearest_camp_m": 11.3,
+      "overlay_only": true,
+      "levels": [
+        "WorldMap_WP/NoonBase_Hub_LogicLevel_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "BD5F211A4739770688EC9CA06F547E11"
+      ]
+    },
+    {
+      "id": "burn_barrel-082",
+      "kind": "burn_barrel",
+      "name": "Burn barrel",
+      "x": 3333.38,
+      "y": 5408.28,
+      "z": 2.39,
+      "seats": 1,
+      "barrel_seats": 1,
+      "bonfire_seats": 0,
+      "inside_camp": true,
+      "nearest_camp": "Repair Station",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Chemical Plant",
+      "nearest_camp_m": 3.7,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "ABBE0520406F93AB5D6856B70A5D1764"
+      ]
+    },
+    {
+      "id": "burn_barrel-109",
+      "kind": "burn_barrel",
+      "name": "Burn barrel",
+      "x": 2484.35,
+      "y": 5471.55,
+      "z": 6.75,
+      "seats": 3,
+      "barrel_seats": 3,
+      "bonfire_seats": 0,
+      "inside_camp": true,
+      "nearest_camp": "Military Hub CCF3FA5A",
+      "nearest_camp_faction": "Military",
+      "nearest_camp_region": "Chemical Plant",
+      "nearest_camp_m": 8.6,
+      "overlay_only": true,
+      "levels": [
+        "WorldMap_WP/Army_Hub_WP"
+      ],
+      "sources": [
+        "ZoneUnchained SpawnActorPrototypes"
+      ],
+      "seat_sids": [
+        "52E624E8429BA3E7051064827DBA9B81",
+        "9B4D58044F8A249CDE485886A472E147",
+        "A7AA35A744253846F0AEA28F062D9516"
+      ]
+    },
+    {
+      "id": "burn_barrel-034",
+      "kind": "burn_barrel",
+      "name": "Burn barrel",
+      "x": 5648.58,
+      "y": 6013.79,
+      "z": 19.61,
+      "seats": 2,
+      "barrel_seats": 2,
+      "bonfire_seats": 0,
+      "inside_camp": true,
+      "nearest_camp": "Loners camp 22B35B84",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Zaton",
+      "nearest_camp_m": 0.5,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "34B3534248DDF9B431F1D1B5E692AD31",
+        "6E09D8EE46D99B7DF31553B107F32F1D"
+      ]
+    },
+    {
+      "id": "burn_barrel-106",
+      "kind": "burn_barrel",
+      "name": "Burn barrel",
+      "x": 6632.75,
+      "y": 6943.13,
+      "z": 6.37,
+      "seats": 1,
+      "barrel_seats": 1,
+      "bonfire_seats": 0,
+      "inside_camp": true,
+      "nearest_camp": "Bandits camp 0ECBEA5D",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Zaton",
+      "nearest_camp_m": 1.9,
+      "overlay_only": true,
+      "levels": [
+        "WorldMap_WP/SQ18_LogicLevel_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "0C6A401545E0D68CCCE1FC97349B98C0"
+      ]
+    },
+    {
+      "id": "campfire-052",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 3776.41,
+      "y": 225.19,
+      "z": 2.31,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": false,
+      "nearest_camp": "Music School (Monolith) 266E",
+      "nearest_camp_faction": "Monolith",
+      "nearest_camp_region": "Prypiat",
+      "nearest_camp_m": 1812.2,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "51032EC14A6273DBC2F6A095E04C42C9",
+        "BD6311AC4F1529E45D50E3987D49B339"
+      ]
+    },
+    {
+      "id": "campfire-042",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2881.88,
+      "y": 1635.17,
+      "z": 3.3,
+      "seats": 3,
+      "barrel_seats": 0,
+      "bonfire_seats": 3,
+      "inside_camp": false,
+      "nearest_camp": "Music School (Monolith) 266E",
+      "nearest_camp_faction": "Monolith",
+      "nearest_camp_region": "Prypiat",
+      "nearest_camp_m": 167.9,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "427BE81C40C4DB4A601DD8A2562437BB",
+        "49771FDA47ACF3E39A8F0BA235E80636",
+        "B5C43AE44D55F46A1491138084C3EA85"
+      ]
+    },
+    {
+      "id": "campfire-098",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 3654.18,
+      "y": 2030.72,
+      "z": 6.52,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": false,
+      "nearest_camp": "Water Purification Facility (Freedom) E63F",
+      "nearest_camp_faction": "Freedom",
+      "nearest_camp_region": "Generators",
+      "nearest_camp_m": 744.5,
+      "overlay_only": true,
+      "levels": [
+        "WorldMap_WP/E15_MQ02_LogicLevel_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "E8020785440F08689617AC9A83327FE0",
+        "E857AEC24560D1CE7C8561A4D441B022"
+      ]
+    },
+    {
+      "id": "campfire-021",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2764.61,
+      "y": 2652.88,
+      "z": 8.56,
+      "seats": 5,
+      "barrel_seats": 0,
+      "bonfire_seats": 5,
+      "inside_camp": true,
+      "nearest_camp": "Market",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Yaniv",
+      "nearest_camp_m": 0.2,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "1712E837475F698CD7C7738DC75DA27C",
+        "2C764A0048476683260A789F8DAB2571",
+        "61FF17B1448F99BDB4A7EA9214481836",
+        "A71847E04EF9368705C844A909EF61AB",
+        "CBEF1F0B4C4E66E748ACCAA5682C7B47"
+      ]
+    },
+    {
+      "id": "campfire-041",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2175.36,
+      "y": 2744.64,
+      "z": 8.5,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": true,
+      "nearest_camp": "Yaniv Station (Loners)",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Yaniv",
+      "nearest_camp_m": 42.2,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "41E35B514DED8B447D39C8987C6DA165"
+      ]
+    },
+    {
+      "id": "campfire-078",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 3015.32,
+      "y": 2791.45,
+      "z": 8.62,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": true,
+      "nearest_camp": "Lisovyi",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Yaniv",
+      "nearest_camp_m": 0.9,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "A025948E47BE9D4BE0213BA854BD7B06",
+        "A480DEEC4EBD6069E75E4D887375F239"
+      ]
+    },
+    {
+      "id": "campfire-010",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 1935.96,
+      "y": 2830.34,
+      "z": 4.05,
+      "seats": 5,
+      "barrel_seats": 0,
+      "bonfire_seats": 5,
+      "inside_camp": true,
+      "nearest_camp": "Offloading Terminal (Spark)",
+      "nearest_camp_faction": "Spark",
+      "nearest_camp_region": "Yaniv",
+      "nearest_camp_m": 0.5,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "0808E77B4187014FB191EB804E97194C",
+        "41AFE18F4D6C411541E08B848A2E3E25",
+        "836F7DC94CAA1456F8CB9389EF2D5843",
+        "A55AE5374CCAB323AD5FAFBE148F9D7E",
+        "CEDF286A4AB1231A4A99168433DD1C7E"
+      ]
+    },
+    {
+      "id": "campfire-066",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 1688.39,
+      "y": 3030.13,
+      "z": 8.5,
+      "seats": 3,
+      "barrel_seats": 0,
+      "bonfire_seats": 3,
+      "inside_camp": true,
+      "nearest_camp": "Offloading Terminal (Bandits)",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Yaniv",
+      "nearest_camp_m": 0.3,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "67A11CE8456E8F79BACF36989C684126",
+        "AA3D1D584BD6931D3C9614AA903B467C",
+        "D8A577AB47E1A889CE751D9E79DD301C"
+      ]
+    },
+    {
+      "id": "campfire-055",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4753.65,
+      "y": 3050.75,
+      "z": 5.5,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": true,
+      "nearest_camp": "Military Rest 156FE5DD",
+      "nearest_camp_faction": "Military",
+      "nearest_camp_region": "Cooling Towers",
+      "nearest_camp_m": 3.7,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "5A4FF7274B1664D9BF8175BE4BEA0A85"
+      ]
+    },
+    {
+      "id": "campfire-036",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 5474.43,
+      "y": 3245.21,
+      "z": 4.96,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": false,
+      "nearest_camp": "Military camp 0893E37C",
+      "nearest_camp_faction": "Military",
+      "nearest_camp_region": "Cooling Towers",
+      "nearest_camp_m": 253.2,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "370F0B544734FEDD998410A33755D984",
+        "C0CFE199432E9C09364D4E816FD5939A"
+      ]
+    },
+    {
+      "id": "campfire-060",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2046.32,
+      "y": 3312.38,
+      "z": 0.71,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": true,
+      "nearest_camp": "Quarry",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Red Forest",
+      "nearest_camp_m": 0.8,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "5EA907024264E86188EB408D918D549F",
+        "D71E6C8B48F11D39A345E9AFC4C5AD06"
+      ]
+    },
+    {
+      "id": "campfire-107",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 1762.36,
+      "y": 3450.29,
+      "z": -0.82,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": false,
+      "nearest_camp": "Bridge to Lymansk",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Red Forest",
+      "nearest_camp_m": 61.6,
+      "overlay_only": true,
+      "levels": [
+        "WorldMap_WP/SQ90_LogicLevel_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "7B70EFE34B03526F3EA6EFB385E7C938"
+      ]
+    },
+    {
+      "id": "campfire-108",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 5166.58,
+      "y": 3545.84,
+      "z": 5.64,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": true,
+      "nearest_camp": "Burning Fire Depot (Monolith)",
+      "nearest_camp_faction": "Monolith",
+      "nearest_camp_region": "Cooling Towers",
+      "nearest_camp_m": 11.5,
+      "overlay_only": true,
+      "levels": [
+        "WorldMap_WP/SQ91_LogicLevel_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "49B043EB443B755B3FE2B69C73ECCF69",
+        "C77EC1E44CF94EEA60AF489B634CF4E7"
+      ]
+    },
+    {
+      "id": "campfire-051",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 5169.38,
+      "y": 3574.44,
+      "z": 5.67,
+      "seats": 2,
+      "barrel_seats": 1,
+      "bonfire_seats": 1,
+      "inside_camp": true,
+      "nearest_camp": "Burning Fire Depot (Duty)",
+      "nearest_camp_faction": "Duty",
+      "nearest_camp_region": "Cooling Towers",
+      "nearest_camp_m": 17.7,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "4F98A596476A7FDC99E6E7A0D4AA56A0",
+        "A3506D6C441CAA9E8DD691994498DC0E"
+      ]
+    },
+    {
+      "id": "campfire-053",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 5609.17,
+      "y": 3590.82,
+      "z": 3.46,
+      "seats": 3,
+      "barrel_seats": 0,
+      "bonfire_seats": 3,
+      "inside_camp": false,
+      "nearest_camp": "Field Radiobiology Base",
+      "nearest_camp_faction": "Mercenaries",
+      "nearest_camp_region": "Cooling Towers",
+      "nearest_camp_m": 198.2,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "5503EB3B48EDEBEDD354F3B63337FC22",
+        "8FBFC48B48A0C103285C0CB4BF0C02F1",
+        "9C802BE9495ED7007D85749B39ADFB33"
+      ]
+    },
+    {
+      "id": "campfire-085",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 5004.31,
+      "y": 3744.67,
+      "z": 4.11,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": true,
+      "nearest_camp": "Cement Factory (Duty)",
+      "nearest_camp_faction": "Duty",
+      "nearest_camp_region": "Cement Factory",
+      "nearest_camp_m": 1.5,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "B0A3C0204A72E352F91F30990C5E1F88"
+      ]
+    },
+    {
+      "id": "campfire-040",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4153.5,
+      "y": 3753.4,
+      "z": 7.3,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": true,
+      "nearest_camp": "SWYD-South Checkpoint",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Garbage",
+      "nearest_camp_m": 0.8,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "3F932A6146B39088B0AEDE97A6B947C4",
+        "B0E38775411F77713A1C33B30DFC093F"
+      ]
+    },
+    {
+      "id": "campfire-022",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2054.15,
+      "y": 3777.04,
+      "z": 14.47,
+      "seats": 4,
+      "barrel_seats": 0,
+      "bonfire_seats": 4,
+      "inside_camp": true,
+      "nearest_camp": "Scientist Bunker",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Yantar",
+      "nearest_camp_m": 0.3,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "1CCA9DD947802E18E43411A938FE9F1B",
+        "2625864048D69E807E9A51A14C356DBD",
+        "4164F83843381C933C3F8ABE50320DFE",
+        "D8017A424F57A92E8E7AAAA561418CAD"
+      ]
+    },
+    {
+      "id": "campfire-072",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2481.79,
+      "y": 3841.36,
+      "z": 0.48,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": true,
+      "nearest_camp": "Agricultural Workshop",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Yantar",
+      "nearest_camp_m": 1.9,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "7E37E09747F8A9BDA1943680FF85126A"
+      ]
+    },
+    {
+      "id": "campfire-030",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4941.79,
+      "y": 3846.79,
+      "z": 7.46,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": true,
+      "nearest_camp": "Cement Factory (Duty) D9FA",
+      "nearest_camp_faction": "Duty",
+      "nearest_camp_region": "Cement Factory",
+      "nearest_camp_m": 4.5,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "2B8DC2794FDC46EC5F2DA081235FDB2E",
+        "F2F152064082663487BF7EB44EAE3218"
+      ]
+    },
+    {
+      "id": "campfire-011",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 3365.85,
+      "y": 3879.21,
+      "z": 15.7,
+      "seats": 4,
+      "barrel_seats": 0,
+      "bonfire_seats": 4,
+      "inside_camp": true,
+      "nearest_camp": "Buryakivka",
+      "nearest_camp_faction": "Freedom",
+      "nearest_camp_region": "Rostok",
+      "nearest_camp_m": 3.4,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "09DF42784155282698E0F499ACBB28BC",
+        "1DB8C31F499BD63F7D6FAAA59226BFB5",
+        "6A00262147828AFDABDE35AF3ECAF3F8",
+        "8D1AE83140A58DC0F5FF3BABD66792D6"
+      ]
+    },
+    {
+      "id": "campfire-101",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4876.98,
+      "y": 4021.87,
+      "z": 3.28,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": false,
+      "nearest_camp": "Cement Factory (Duty) D9FA",
+      "nearest_camp_faction": "Duty",
+      "nearest_camp_region": "Cement Factory",
+      "nearest_camp_m": 182.2,
+      "overlay_only": true,
+      "levels": [
+        "WorldMap_WP/EQ50_LogicLevel_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "DA50394D436F7F1344FC62B5E22D66A9"
+      ]
+    },
+    {
+      "id": "campfire-035",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 3765.68,
+      "y": 4030.81,
+      "z": 2.12,
+      "seats": 5,
+      "barrel_seats": 0,
+      "bonfire_seats": 5,
+      "inside_camp": true,
+      "nearest_camp": "Bandits camp 91317266",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Garbage",
+      "nearest_camp_m": 12.2,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "35164FF64F571326AD8D4BA2B544F948",
+        "602D3DF94E08C7D245BF4696B98855F9",
+        "74E6C6934089BB5D0E2128B08F7988B7",
+        "C39BDACC4F4B601BFE8C3299F86FEDA6",
+        "EC9D50DF47A1C0349E883D8B0391CF47"
+      ]
+    },
+    {
+      "id": "campfire-013",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2879.16,
+      "y": 4092.47,
+      "z": 9.39,
+      "seats": 4,
+      "barrel_seats": 0,
+      "bonfire_seats": 4,
+      "inside_camp": true,
+      "nearest_camp": "Underpass Exit",
+      "nearest_camp_faction": "Freedom",
+      "nearest_camp_region": "Rostok",
+      "nearest_camp_m": 2.1,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "0D07C0574A48717E730EF596F549FA2B",
+        "B8EF9A5643D8212F0BEB8D9791A26A4E",
+        "DD9E63D742DFE0B6A97518A0861892AD",
+        "FD92620B4C63748A094CC982B3351301"
+      ]
+    },
+    {
+      "id": "campfire-045",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 3148.55,
+      "y": 4103.03,
+      "z": 2.67,
+      "seats": 3,
+      "barrel_seats": 0,
+      "bonfire_seats": 3,
+      "inside_camp": true,
+      "nearest_camp": "Rostok (Freedom) 199A",
+      "nearest_camp_faction": "Freedom",
+      "nearest_camp_region": "Rostok",
+      "nearest_camp_m": 19.0,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "474C0D5B42676B9585AA60A6C5AF9F6B",
+        "BE08565349EEC71AD0619C8082706217",
+        "F1D2D391493C0F71B56127802305097C"
+      ]
+    },
+    {
+      "id": "campfire-084",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2240.91,
+      "y": 4286.7,
+      "z": 14.36,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": false,
+      "nearest_camp": "Rozsokha Station",
+      "nearest_camp_faction": "Freedom",
+      "nearest_camp_region": "Yantar",
+      "nearest_camp_m": 209.2,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "AF7018BA4E5F453A18465BAD40D1050B",
+        "EDE63FF947D3A65A8AED72A4C2F27648"
+      ]
+    },
+    {
+      "id": "campfire-038",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 3452.04,
+      "y": 4392.01,
+      "z": 6.52,
+      "seats": 4,
+      "barrel_seats": 0,
+      "bonfire_seats": 4,
+      "inside_camp": true,
+      "nearest_camp": "Chystohalivka (Freedom)",
+      "nearest_camp_faction": "Freedom",
+      "nearest_camp_region": "Rostok",
+      "nearest_camp_m": 3.8,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "3CBDC53840B791444579A881D38FDFD4",
+        "4899F72C41C41D2F5B15DD9B888ADAF1",
+        "AF6B604F4679F1ABEF5FD4A71F12DE60",
+        "D8DDDE9849B6E77604B23B989A498E3C"
+      ]
+    },
+    {
+      "id": "campfire-017",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 1544.66,
+      "y": 4455.04,
+      "z": 4.35,
+      "seats": 3,
+      "barrel_seats": 0,
+      "bonfire_seats": 3,
+      "inside_camp": false,
+      "nearest_camp": "Energiya Vehicle Station (Bandits)",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Malachite",
+      "nearest_camp_m": 233.4,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "102BD0A4472D4BDBF1A81497DB9A6B84",
+        "383CB83649A657FFAFF43EA00BFC218B",
+        "DB753E974FBF10FCB9A1CFAA1F3012D1"
+      ]
+    },
+    {
+      "id": "campfire-016",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 5034.52,
+      "y": 4466.89,
+      "z": 5.89,
+      "seats": 3,
+      "barrel_seats": 0,
+      "bonfire_seats": 3,
+      "inside_camp": true,
+      "nearest_camp": "Machine Tractor Station",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Cement Factory",
+      "nearest_camp_m": 2.5,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "0F7304AA4439E4B73BC8E1A0CEA94A00",
+        "3A4ED4BD45D6241C69E0EA80CB2992ED",
+        "96E881C5431B8BA982A2D1B3DD01E5A4"
+      ]
+    },
+    {
+      "id": "campfire-091",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 997.54,
+      "y": 4585.7,
+      "z": 11.72,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": true,
+      "nearest_camp": "VPC Mirror (Spark)",
+      "nearest_camp_faction": "Spark",
+      "nearest_camp_region": "Malachite",
+      "nearest_camp_m": 1.1,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "DD6F2F67469B6FC6DA8A17B8CE3E6FE0"
+      ]
+    },
+    {
+      "id": "campfire-015",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2704.72,
+      "y": 4596.4,
+      "z": 10.14,
+      "seats": 4,
+      "barrel_seats": 0,
+      "bonfire_seats": 4,
+      "inside_camp": true,
+      "nearest_camp": "Loners Rest 5A4A721E",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Chemical Plant",
+      "nearest_camp_m": 0.3,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "0EC9EC624E5450F7C1E8988EA42CE2F6",
+        "5A05895647322C77E00191AF903BCE8F",
+        "80E34104429331979DE713B92BFBB203",
+        "82F9E0A64FD21D87582D009502DE8FD3"
+      ]
+    },
+    {
+      "id": "campfire-049",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4139.74,
+      "y": 4617.43,
+      "z": 5.46,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": false,
+      "nearest_camp": "Plant (Bandits)",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Garbage",
+      "nearest_camp_m": 66.7,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "4AE0629D49650B7F14CB8590A74A86C3",
+        "C7B53AFA49EDAADE0393B9ABFF65D1A7"
+      ]
+    },
+    {
+      "id": "campfire-062",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 5025.0,
+      "y": 4675.19,
+      "z": 21.84,
+      "seats": 4,
+      "barrel_seats": 0,
+      "bonfire_seats": 4,
+      "inside_camp": false,
+      "nearest_camp": "Machine Tractor Station",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Cement Factory",
+      "nearest_camp_m": 210.4,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "612CF80240D94F4FD8D5A384282E154E",
+        "860206AF442D679CBAF69BA600E94639",
+        "CC0005314D6DB0EACAA58E9128BD4F22",
+        "F1BD18EA4A23EB5865E92D81C00E7D49"
+      ]
+    },
+    {
+      "id": "campfire-095",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 6813.6,
+      "y": 4710.78,
+      "z": 12.31,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": false,
+      "nearest_camp": "Duty camp 32D7BFB2",
+      "nearest_camp_faction": "Duty",
+      "nearest_camp_region": "Zaton",
+      "nearest_camp_m": 767.1,
+      "overlay_only": true,
+      "levels": [
+        "WorldMap_WP/E06_MQ02_LogicLevel_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "FB7472BA43DA2BC5D1C111904D74161C"
+      ]
+    },
+    {
+      "id": "campfire-061",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4268.48,
+      "y": 4736.47,
+      "z": 5.17,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": true,
+      "nearest_camp": "Factory",
+      "nearest_camp_faction": "Ward",
+      "nearest_camp_region": "Garbage",
+      "nearest_camp_m": 32.0,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "5FD2542645C78F6D1827AD87722C4066"
+      ]
+    },
+    {
+      "id": "campfire-054",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 1238.56,
+      "y": 4760.55,
+      "z": 2.25,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": true,
+      "nearest_camp": "Malachite (Loners)",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Malachite",
+      "nearest_camp_m": 1.1,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "58A962B74A5CC1178C267E8DAD4062B2",
+        "7725BD59489702EB85B767BDCD861796"
+      ]
+    },
+    {
+      "id": "campfire-075",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4096.84,
+      "y": 4801.6,
+      "z": -0.56,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": true,
+      "nearest_camp": "Loners Rest 3FD43F60",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Garbage",
+      "nearest_camp_m": 1.9,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "96F5C6DE46FCA8B00C4BE996A2886607"
+      ]
+    },
+    {
+      "id": "campfire-105",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 6660.06,
+      "y": 4832.45,
+      "z": 23.84,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": false,
+      "nearest_camp": "Duty camp 32D7BFB2",
+      "nearest_camp_faction": "Duty",
+      "nearest_camp_region": "Zaton",
+      "nearest_camp_m": 646.1,
+      "overlay_only": true,
+      "levels": [
+        "WorldMap_WP/SIRCAA_GlobalLogicLevel_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "88BB87CB4EF120A7B48A76B1A1D69D70"
+      ]
+    },
+    {
+      "id": "campfire-057",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2118.96,
+      "y": 4878.76,
+      "z": 4.39,
+      "seats": 4,
+      "barrel_seats": 0,
+      "bonfire_seats": 4,
+      "inside_camp": true,
+      "nearest_camp": "Promin CMD Factory",
+      "nearest_camp_faction": "Freedom",
+      "nearest_camp_region": "Chemical Plant",
+      "nearest_camp_m": 0.3,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "5B1190AC4FAF0D7B581FB2B2268257EB",
+        "603ED26841AED085523266B1733CBF2F",
+        "67E7173B46F935D81A51CDBB7537D15F",
+        "CBE3C9FD426366F63012C784B70BE72A"
+      ]
+    },
+    {
+      "id": "campfire-056",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4712.23,
+      "y": 4908.58,
+      "z": 4.93,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": true,
+      "nearest_camp": "Shelter (Bandits)",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Wild Island",
+      "nearest_camp_m": 1.5,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "5A5A6C844F84ED61EAA900AF943939BE"
+      ]
+    },
+    {
+      "id": "campfire-031",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 1524.59,
+      "y": 4912.29,
+      "z": 4.12,
+      "seats": 4,
+      "barrel_seats": 0,
+      "bonfire_seats": 4,
+      "inside_camp": true,
+      "nearest_camp": "Energiya Vehicle Station (Mercenaries)",
+      "nearest_camp_faction": "Mercenaries",
+      "nearest_camp_region": "Malachite",
+      "nearest_camp_m": 0.3,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "2D4E377449B5C0C51901DC951C9CD631",
+        "55AAD0DE44F9A83AE3E0B1B9810C8616",
+        "5FC5337A47A1B89994558DB1F14EC9D0",
+        "B91264F6495A9632E65DAE816A1F6CFA"
+      ]
+    },
+    {
+      "id": "campfire-006",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 5204.3,
+      "y": 4999.74,
+      "z": 9.73,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": true,
+      "nearest_camp": "Pontoon Depot (Loners)",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Wild Island",
+      "nearest_camp_m": 14.5,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "01B4A1AB4AAA4B8850947F814E6013A3",
+        "8A7B3BEB493E283BDC9AF98AD85BFCDE"
+      ]
+    },
+    {
+      "id": "campfire-004",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4992.81,
+      "y": 5021.64,
+      "z": 2.26,
+      "seats": 4,
+      "barrel_seats": 0,
+      "bonfire_seats": 4,
+      "inside_camp": false,
+      "nearest_camp": "Shelter (Noontide)",
+      "nearest_camp_faction": "Noontide",
+      "nearest_camp_region": "Wild Island",
+      "nearest_camp_m": 194.6,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "00AA37664941A278F9FCA390A513533F",
+        "6B98E203425D58BF98544687EF50437D",
+        "E6303946461DEB411257BD9ECF94E1FC",
+        "E77ABE2D41EF9F862C4C428A3DA3BDB8"
+      ]
+    },
+    {
+      "id": "campfire-002",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2507.92,
+      "y": 5151.5,
+      "z": 15.72,
+      "seats": 5,
+      "barrel_seats": 0,
+      "bonfire_seats": 5,
+      "inside_camp": true,
+      "nearest_camp": "Bloodsucker Village",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Chemical Plant",
+      "nearest_camp_m": 0.6,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "001D9FB5452BA79C3A1D6DA13BE95E73",
+        "65C318B6444FC0E4339D6BADFDCE0324",
+        "B6AD2E6647825FD4406E4099FBBFB7AE",
+        "D7AFC58F424232FBB056DAA18657ED2A",
+        "EB669A134B2C09DA76A5FCB1A11F149E"
+      ]
+    },
+    {
+      "id": "campfire-014",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 1674.73,
+      "y": 5159.52,
+      "z": 11.69,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": true,
+      "nearest_camp": "Bandits Rest B9D64D4A",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Malachite",
+      "nearest_camp_m": 1.0,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "0DEAB57B47812F4089E4BAA53C068592",
+        "3839A125423EEA1C731183BDC8E7A731"
+      ]
+    },
+    {
+      "id": "campfire-044",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 1111.19,
+      "y": 5161.23,
+      "z": 16.03,
+      "seats": 3,
+      "barrel_seats": 0,
+      "bonfire_seats": 3,
+      "inside_camp": true,
+      "nearest_camp": "Ward Rest ED73BE47",
+      "nearest_camp_faction": "Ward",
+      "nearest_camp_region": "Malachite",
+      "nearest_camp_m": 0.3,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "45207ABD4C1673FA9FC4378D10FDCBD6",
+        "832C219D4FFFDB4D3D37B5AAB45ED8CC",
+        "ABF707C743FFE72B5565AE8E74FFEC79"
+      ]
+    },
+    {
+      "id": "campfire-073",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4028.08,
+      "y": 5201.4,
+      "z": 4.25,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": true,
+      "nearest_camp": "Zalissya (Military)",
+      "nearest_camp_faction": "Military",
+      "nearest_camp_region": "Lesser Zone",
+      "nearest_camp_m": 17.6,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "8002C0E845A3A5BC4B1452A55E5D0EBB"
+      ]
+    },
+    {
+      "id": "campfire-027",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 3643.79,
+      "y": 5207.93,
+      "z": 1.22,
+      "seats": 3,
+      "barrel_seats": 0,
+      "bonfire_seats": 3,
+      "inside_camp": true,
+      "nearest_camp": "POL Depot",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Lesser Zone",
+      "nearest_camp_m": 0.4,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "29E741974068218CAA5390890EA91E20",
+        "7F92C58F4087F4D491336A92978F994A",
+        "E4837C2E407E0FCD8CA26CA4935E117E"
+      ]
+    },
+    {
+      "id": "campfire-064",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 5054.0,
+      "y": 5214.85,
+      "z": 7.32,
+      "seats": 3,
+      "barrel_seats": 0,
+      "bonfire_seats": 3,
+      "inside_camp": false,
+      "nearest_camp": "Noontide Hub 4C541B6F",
+      "nearest_camp_faction": "Noontide",
+      "nearest_camp_region": "Wild Island",
+      "nearest_camp_m": 113.3,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "61F9F6D04119D0148410E5B1E0201BF7",
+        "ACCEF17C4EA3552EEA71B582EDB42905",
+        "C5EA75FD44BF992DBBDEEC892C7D7FC6"
+      ]
+    },
+    {
+      "id": "campfire-019",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 5180.52,
+      "y": 5217.04,
+      "z": 6.82,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": true,
+      "nearest_camp": "Pontoon Depot (Noontide) 28BF",
+      "nearest_camp_faction": "Noontide",
+      "nearest_camp_region": "Wild Island",
+      "nearest_camp_m": 7.5,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "15B31EBE42245CD55E0CE486BAA0F635",
+        "2016F24446E6789AF0C96CA5B85A3E9C"
+      ]
+    },
+    {
+      "id": "campfire-005",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 5624.84,
+      "y": 5228.39,
+      "z": 11.21,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": true,
+      "nearest_camp": "Sand Mine (Mercenaries)",
+      "nearest_camp_faction": "Mercenaries",
+      "nearest_camp_region": "Wild Island",
+      "nearest_camp_m": 3.5,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "00B6B91E46199829D4E6A0BCEDB19E4A",
+        "2C872AB64C5AA43010AB7AA6001A64B3"
+      ]
+    },
+    {
+      "id": "campfire-081",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 3189.08,
+      "y": 5260.5,
+      "z": 5.24,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": true,
+      "nearest_camp": "Chemical Tanks (Loners)",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Chemical Plant",
+      "nearest_camp_m": 1.8,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "A7DC08C142D2F6CEC381459405694571"
+      ]
+    },
+    {
+      "id": "campfire-099",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 5001.36,
+      "y": 5286.02,
+      "z": 7.35,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": true,
+      "nearest_camp": "Noontide Hub 4C541B6F",
+      "nearest_camp_faction": "Noontide",
+      "nearest_camp_region": "Wild Island",
+      "nearest_camp_m": 25.4,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "EEA867F34D00A5FA3F1318A7996BE929"
+      ]
+    },
+    {
+      "id": "campfire-009",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 3834.24,
+      "y": 5386.45,
+      "z": 8.08,
+      "seats": 4,
+      "barrel_seats": 0,
+      "bonfire_seats": 4,
+      "inside_camp": false,
+      "nearest_camp": "Loners Hub E0AF93DE",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Lesser Zone",
+      "nearest_camp_m": 150.5,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "0668606443FE1B82EC71E0AC045B4F49",
+        "1FC8BFC74F9FE1F754D1899F5527B1D1",
+        "68380DCF483E90F0ECB961BD0909F176",
+        "713991744B7A492C55F0E7B1D6273CEC"
+      ]
+    },
+    {
+      "id": "campfire-087",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2521.83,
+      "y": 5421.13,
+      "z": 2.3,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": false,
+      "nearest_camp": "Military Hub CCF3FA5A",
+      "nearest_camp_faction": "Military",
+      "nearest_camp_region": "Chemical Plant",
+      "nearest_camp_m": 55.8,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "B883F920407430198328089066C24DDE"
+      ]
+    },
+    {
+      "id": "campfire-089",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2461.67,
+      "y": 5463.63,
+      "z": 7.32,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": true,
+      "nearest_camp": "Military Hub CCF3FA5A",
+      "nearest_camp_faction": "Military",
+      "nearest_camp_region": "Chemical Plant",
+      "nearest_camp_m": 23.2,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "BF44A423486BCAC997B98BAC8C40ACCA"
+      ]
+    },
+    {
+      "id": "campfire-029",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4291.5,
+      "y": 5471.33,
+      "z": 8.82,
+      "seats": 4,
+      "barrel_seats": 0,
+      "bonfire_seats": 4,
+      "inside_camp": true,
+      "nearest_camp": "Eastern Checkpoint",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Lesser Zone",
+      "nearest_camp_m": 0.1,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "2AD613E14C0DB9A334F8AEBF62EFA779",
+        "52B67D2C47698AFCA687F083388A7B58",
+        "B63788A94C8F9FD1153D2BBE75802317",
+        "CD899CB64F645C045DDB5D94B73B3DCB"
+      ]
+    },
+    {
+      "id": "campfire-008",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4921.04,
+      "y": 5473.9,
+      "z": 1.38,
+      "seats": 3,
+      "barrel_seats": 0,
+      "bonfire_seats": 3,
+      "inside_camp": true,
+      "nearest_camp": "Monolith Hub 0D1F817A",
+      "nearest_camp_faction": "Monolith",
+      "nearest_camp_region": "Wild Island",
+      "nearest_camp_m": 26.7,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "044F3CF0403EE97C2F46B19E84BDA1F7",
+        "0F513D5E4E5FBDBF16129D80C10A1622",
+        "E2AFC2F64D270D43AD9613B30A92C6D8"
+      ]
+    },
+    {
+      "id": "campfire-032",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 6737.0,
+      "y": 5473.94,
+      "z": 6.63,
+      "seats": 5,
+      "barrel_seats": 1,
+      "bonfire_seats": 4,
+      "inside_camp": true,
+      "nearest_camp": "Duty camp 32D7BFB2",
+      "nearest_camp_faction": "Duty",
+      "nearest_camp_region": "Zaton",
+      "nearest_camp_m": 0.1,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP",
+        "WorldMap_WP/EQ139_LogicLevel_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "2E12C8284136C14FB9CEC8AE6514DCD7",
+        "319A0EBC47E51F9371FE5DBF50A6E282",
+        "9BB6DB67463D026B7E2FEB9E5AA404CC",
+        "9E2352F74EE5C3BD167BE089C4508531",
+        "814DA4BD44904B18B2E7C383FC3BDA5B"
+      ]
+    },
+    {
+      "id": "campfire-083",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 3664.98,
+      "y": 5481.05,
+      "z": 6.95,
+      "seats": 4,
+      "barrel_seats": 0,
+      "bonfire_seats": 4,
+      "inside_camp": true,
+      "nearest_camp": "Bandits Rest 2C9A326B",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Lesser Zone",
+      "nearest_camp_m": 0.8,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "AF0352934B0C3DBC099C9D8488C62654",
+        "B6F1C8144477309BF7B3B9A3B86BFFD4",
+        "F6917B0440F840F84CD6DD8B551C1423",
+        "F6DDCD1A4891A19677F4D1BFC3CDEB20"
+      ]
+    },
+    {
+      "id": "campfire-086",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4031.99,
+      "y": 5508.11,
+      "z": 5.18,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": true,
+      "nearest_camp": "Zalissya (Loners) D0EA",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Lesser Zone",
+      "nearest_camp_m": 7.3,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "B262FEA9411C159B9E381AB73FB463B6",
+        "C01F842A480717813F9CA191D8359102"
+      ]
+    },
+    {
+      "id": "campfire-100",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4001.71,
+      "y": 5509.91,
+      "z": 5.53,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": true,
+      "nearest_camp": "Loners Hub D3DF49C0",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Lesser Zone",
+      "nearest_camp_m": 20.3,
+      "overlay_only": true,
+      "levels": [
+        "WorldMap_WP/EQ38_LogicLevel_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "154B54D8468B1A5525588CBF48467CD9"
+      ]
+    },
+    {
+      "id": "campfire-018",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2440.05,
+      "y": 5512.83,
+      "z": 6.76,
+      "seats": 5,
+      "barrel_seats": 0,
+      "bonfire_seats": 5,
+      "inside_camp": true,
+      "nearest_camp": "Military camp 7952708C",
+      "nearest_camp_faction": "Military",
+      "nearest_camp_region": "Chemical Plant",
+      "nearest_camp_m": 2.1,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "11E84DE849EE2678070BBE830C867A4C",
+        "213418D74CE7360D834BDC970F7CEB16",
+        "739F5B3A47F101C0FEB9A090068FCBDD",
+        "79E4D4284BECA906F333C1AE699B9A3D",
+        "D3752E7944FAE62020CFEFB0516C2D53"
+      ]
+    },
+    {
+      "id": "campfire-070",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 3989.97,
+      "y": 5517.92,
+      "z": 1.56,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": true,
+      "nearest_camp": "Loners Hub D3DF49C0",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Lesser Zone",
+      "nearest_camp_m": 24.8,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "7D276C004E0C57D6A6114DA3A66C1EE3"
+      ]
+    },
+    {
+      "id": "campfire-059",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 5887.09,
+      "y": 5632.09,
+      "z": 11.6,
+      "seats": 3,
+      "barrel_seats": 0,
+      "bonfire_seats": 3,
+      "inside_camp": true,
+      "nearest_camp": "Loners Rest C0BB369E",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Zaton",
+      "nearest_camp_m": 0.3,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "5E172E3442DB66E9564E14B7034499ED",
+        "84232B55471CAC02849D0AB01041E94A",
+        "9BF3F8B14AF14908789DCEBEAD512CAE"
+      ]
+    },
+    {
+      "id": "campfire-047",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 6640.71,
+      "y": 5634.77,
+      "z": 9.84,
+      "seats": 4,
+      "barrel_seats": 0,
+      "bonfire_seats": 4,
+      "inside_camp": true,
+      "nearest_camp": "Loners Rest D3CD6861",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Zaton",
+      "nearest_camp_m": 0.7,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "497CC1C249BF8081F55CDEBC308A6DA6",
+        "9CDF122C43333C1FC45234A8BF678AD6",
+        "B2E4095741784D6736949DB705DD98C9",
+        "E04B40F445202E7FC5B3E68BA8A6BCA7"
+      ]
+    },
+    {
+      "id": "campfire-050",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 1743.74,
+      "y": 5640.57,
+      "z": 13.93,
+      "seats": 5,
+      "barrel_seats": 0,
+      "bonfire_seats": 5,
+      "inside_camp": true,
+      "nearest_camp": "Mercenaries Rest 6C5B8BF3",
+      "nearest_camp_faction": "Mercenaries",
+      "nearest_camp_region": "Duga",
+      "nearest_camp_m": 0.2,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "4C8AB4D34445F01CDCFC088E63A6A0B6",
+        "753F71324521D2551A03AEB1E6BEA880",
+        "AE86D06F430171164B77E38D3F1D3F0E",
+        "B0CB92FE4973B4088A3005B03D70B2B5",
+        "F5394EEF4512C375958410B52CCC6E10"
+      ]
+    },
+    {
+      "id": "campfire-007",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2961.88,
+      "y": 5715.1,
+      "z": 10.71,
+      "seats": 5,
+      "barrel_seats": 0,
+      "bonfire_seats": 5,
+      "inside_camp": false,
+      "nearest_camp": "Orbita Station",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Burnt Forest",
+      "nearest_camp_m": 270.1,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "032070B24074C6CB9E475C96BFA87FFC",
+        "2621CCC94F373AE606794086772F9DE2",
+        "27D680B7414B7EB8E57C7BB249491490",
+        "61CA00344F64A33FDDCE1485183E87DD",
+        "A5B302154F7164E8FCD897BF0C0257C5"
+      ]
+    },
+    {
+      "id": "campfire-067",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 3350.76,
+      "y": 5740.02,
+      "z": 7.05,
+      "seats": 5,
+      "barrel_seats": 0,
+      "bonfire_seats": 5,
+      "inside_camp": true,
+      "nearest_camp": "Repair Station (Ward) C9A7",
+      "nearest_camp_faction": "Ward",
+      "nearest_camp_region": "Burnt Forest",
+      "nearest_camp_m": 6.8,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "6CAC8AAD4A814865DD979282E1DE536D",
+        "940F739F48DC55E724E8778175C0F781",
+        "A4F59DC24B6F1AA5F496E0AD02AB754E",
+        "D64D03D14EA7BC9BD64D3EA49218F75A",
+        "E738C2A046D7613E5C0554ADCBC4E297"
+      ]
+    },
+    {
+      "id": "campfire-037",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2621.84,
+      "y": 5782.84,
+      "z": 4.27,
+      "seats": 3,
+      "barrel_seats": 0,
+      "bonfire_seats": 3,
+      "inside_camp": false,
+      "nearest_camp": "Kazkovyi Camp",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Burnt Forest",
+      "nearest_camp_m": 156.7,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "3ADA227D49776E94569B429DF1372AF1",
+        "96779D6648AC669F8889D8A71E3FCB47",
+        "E0C2540B4AE43E7663A477A2A8DC63CA"
+      ]
+    },
+    {
+      "id": "campfire-048",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2326.39,
+      "y": 5804.55,
+      "z": 4.56,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": false,
+      "nearest_camp": "Military camp 7952708C",
+      "nearest_camp_faction": "Military",
+      "nearest_camp_region": "Chemical Plant",
+      "nearest_camp_m": 315.1,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "4A0631AC4A9A034720848C90457CC0A7",
+        "59FFBBEF4718D94D8FB7F2B33293127B"
+      ]
+    },
+    {
+      "id": "campfire-024",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 3960.12,
+      "y": 5825.61,
+      "z": 7.49,
+      "seats": 4,
+      "barrel_seats": 0,
+      "bonfire_seats": 4,
+      "inside_camp": true,
+      "nearest_camp": "Loners Rest 6AABB380",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Lesser Zone",
+      "nearest_camp_m": 1.5,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "25478D6A4950A7FA4EA7A6BE7A2CD0D7",
+        "5439FD234E7FB91D8C236DB1FF820E84",
+        "A6DB377A409AFD9031E3FEAAD475B700",
+        "AE37F3B548D40F80F1C652A114B47ECD"
+      ]
+    },
+    {
+      "id": "campfire-033",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 3361.73,
+      "y": 5835.64,
+      "z": 4.98,
+      "seats": 10,
+      "barrel_seats": 0,
+      "bonfire_seats": 10,
+      "inside_camp": true,
+      "nearest_camp": "Ward camp CFBB5D4C",
+      "nearest_camp_faction": "Ward",
+      "nearest_camp_region": "Burnt Forest",
+      "nearest_camp_m": 2.7,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP",
+        "WorldMap_WP/EQ109_LogicLevel_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "33EB34C64D4D99D73F5EEDAC765BC1CE",
+        "5C6E51644E15D1D2F078748196E989F9",
+        "95F1725540249B6B9C3D74A8D44D2C1A",
+        "988A0E7A43D94BA514310BB92D378AF1",
+        "B21DFE294648CF53F67B7890260D9804",
+        "D0B0E6EF4B36E51A560A1E99186FADAA",
+        "50F25DD94EFFC37864C062A08A9554DC",
+        "AFAA98DA4C7B48461F6BA4BE265912AA",
+        "B89D16FF41CF599CBEBB7FA80B7DBF47",
+        "8680192F4108F4058DC091B9B978F2C5"
+      ]
+    },
+    {
+      "id": "campfire-080",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 5884.41,
+      "y": 5853.79,
+      "z": 6.97,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": true,
+      "nearest_camp": "Icarus 2D29",
+      "nearest_camp_faction": "Ward",
+      "nearest_camp_region": "Zaton",
+      "nearest_camp_m": 6.5,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "A72FEBE44F2B4793D022C597E3C2F041"
+      ]
+    },
+    {
+      "id": "campfire-103",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4009.41,
+      "y": 5876.48,
+      "z": 2.67,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": false,
+      "nearest_camp": "Loners Rest 6AABB380",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Lesser Zone",
+      "nearest_camp_m": 71.7,
+      "overlay_only": true,
+      "levels": [
+        "WorldMap_WP/EQ71_LogicLevel_WP1"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "BC4F10E54C313AE9916556B46996B19F"
+      ]
+    },
+    {
+      "id": "campfire-063",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2631.25,
+      "y": 5938.26,
+      "z": 4.64,
+      "seats": 4,
+      "barrel_seats": 0,
+      "bonfire_seats": 4,
+      "inside_camp": true,
+      "nearest_camp": "Kazkovyi Camp",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Burnt Forest",
+      "nearest_camp_m": 1.1,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "6186A0514B74001FA45DBA913515AF22",
+        "6FBC77FA488AC2FCC1CD66BC45399500",
+        "986BFB744739270AE0241D9866809240",
+        "BE057D5849581C0A20F966B071F14A3A"
+      ]
+    },
+    {
+      "id": "campfire-012",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 3020.93,
+      "y": 5979.28,
+      "z": 9.68,
+      "seats": 4,
+      "barrel_seats": 0,
+      "bonfire_seats": 4,
+      "inside_camp": true,
+      "nearest_camp": "Orbita Station",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Burnt Forest",
+      "nearest_camp_m": 1.0,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "0B3A7F4C440A26C494784AB186A7AFC6",
+        "600CD3CD40C14622F7133C85C80C20A6",
+        "9D9DD32044E970026C97BF8A4D709780",
+        "E16AA9FA4849F0B2295DB8B4C4FFBFE5"
+      ]
+    },
+    {
+      "id": "campfire-003",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 5642.79,
+      "y": 6010.26,
+      "z": 19.6,
+      "seats": 4,
+      "barrel_seats": 0,
+      "bonfire_seats": 4,
+      "inside_camp": true,
+      "nearest_camp": "Loners camp 22B35B84",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Zaton",
+      "nearest_camp_m": 6.6,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "009883FA41D265D288B2B89CBB06AD77",
+        "25A806E84731278EDD8DE797DD6DA090",
+        "2B2A85764B8B86D1AA21249DB8F39F94",
+        "F072321847145705FF6FFA9D8F951B46"
+      ]
+    },
+    {
+      "id": "campfire-020",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4798.63,
+      "y": 6071.52,
+      "z": -15.12,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": true,
+      "nearest_camp": "Lokomotyv Vehicle Station",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Cordon",
+      "nearest_camp_m": 2.8,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "1687F23D455CDD1B9CB308B7CBE8100A",
+        "2E4D49D8408ED3ED93F367906D451C57"
+      ]
+    },
+    {
+      "id": "campfire-076",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 7367.09,
+      "y": 6099.79,
+      "z": 24.2,
+      "seats": 3,
+      "barrel_seats": 0,
+      "bonfire_seats": 3,
+      "inside_camp": true,
+      "nearest_camp": "Ranger Station (Spark)",
+      "nearest_camp_faction": "Spark",
+      "nearest_camp_region": "Zaton",
+      "nearest_camp_m": 1.9,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "9864D8A745DF655FCA0C07A203846C91",
+        "BF6D5356491DC7EA2BE20F8583679A31",
+        "F851B2F44EC9219176B8C2B99DF48576"
+      ]
+    },
+    {
+      "id": "campfire-068",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4964.32,
+      "y": 6105.17,
+      "z": -9.34,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": false,
+      "nearest_camp": "Bandits camp 75DF8D77",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Cordon",
+      "nearest_camp_m": 91.9,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "73EB25024022930A1537F682D43F6550",
+        "882C480744247F91C8482684610746DC"
+      ]
+    },
+    {
+      "id": "campfire-039",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 3955.59,
+      "y": 6181.31,
+      "z": 13.77,
+      "seats": 4,
+      "barrel_seats": 0,
+      "bonfire_seats": 4,
+      "inside_camp": true,
+      "nearest_camp": "Central Checkpoint",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Lesser Zone",
+      "nearest_camp_m": 0.2,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "3E7FA605450A2853C00A5793825F2332",
+        "A4E036E248753F9C85A04D9523FAE739",
+        "E4F973C34CCB8034FE1552973B408F36",
+        "F035AFFD43016C797CF86C861588FBD2"
+      ]
+    },
+    {
+      "id": "campfire-043",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2213.23,
+      "y": 6238.31,
+      "z": 4.87,
+      "seats": 5,
+      "barrel_seats": 0,
+      "bonfire_seats": 5,
+      "inside_camp": false,
+      "nearest_camp": "School (Mercenaries) 78C0",
+      "nearest_camp_faction": "Mercenaries",
+      "nearest_camp_region": "Duga",
+      "nearest_camp_m": 231.8,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "4351904B45CE05F7FB51D4A681FD21E1",
+        "7E1CF24346089F584C57308D9479261B",
+        "9C7CC9AC4FE420EE7EF60CA9ABE0C495",
+        "F54E24E24B769C8B945093AA08620E22",
+        "64CB420D46B69D6E738B11BD428612AA"
+      ]
+    },
+    {
+      "id": "campfire-026",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 1565.05,
+      "y": 6240.99,
+      "z": 11.03,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": true,
+      "nearest_camp": "Military Unit",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Duga",
+      "nearest_camp_m": 2.0,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "28C8F0EF46CA7CB8EBAB35BF42F3D217",
+        "4585CAB143E4EBE1902AA5BA381B1F1A"
+      ]
+    },
+    {
+      "id": "campfire-028",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2213.99,
+      "y": 6245.21,
+      "z": 4.9,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": false,
+      "nearest_camp": "School (Mercenaries) 78C0",
+      "nearest_camp_faction": "Mercenaries",
+      "nearest_camp_region": "Duga",
+      "nearest_camp_m": 227.4,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "2A9F11EA4201E09E995280885052B02B"
+      ]
+    },
+    {
+      "id": "campfire-077",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 1537.55,
+      "y": 6260.71,
+      "z": 11.11,
+      "seats": 3,
+      "barrel_seats": 0,
+      "bonfire_seats": 3,
+      "inside_camp": true,
+      "nearest_camp": "Military Unit",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Duga",
+      "nearest_camp_m": 34.3,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "9EEAE2454E5114A385B5E1984C97345B",
+        "B1FA78014479014B3B4B029FD68F3F83",
+        "CB71527A40CC6B508DCE0C8101A17A3E"
+      ]
+    },
+    {
+      "id": "campfire-071",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 6272.1,
+      "y": 6282.34,
+      "z": 16.37,
+      "seats": 3,
+      "barrel_seats": 0,
+      "bonfire_seats": 3,
+      "inside_camp": true,
+      "nearest_camp": "Shevchenko",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Zaton",
+      "nearest_camp_m": 1.1,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "7DD861164A1C7DBC1D5CFFABA2386824",
+        "CC1D58B94D745C5E600721AE71953CFD",
+        "E5A959F94B1D92DEBB3B7EA18011240C"
+      ]
+    },
+    {
+      "id": "campfire-074",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4875.35,
+      "y": 6288.08,
+      "z": -7.23,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": false,
+      "nearest_camp": "Bandits camp 6E873552",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Cordon",
+      "nearest_camp_m": 173.3,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "85C656B64D4B4E019F6C938D232291EC",
+        "86D932004B76DAB3771D598C3FF7C0D4"
+      ]
+    },
+    {
+      "id": "campfire-046",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2053.03,
+      "y": 6406.28,
+      "z": 8.75,
+      "seats": 3,
+      "barrel_seats": 0,
+      "bonfire_seats": 3,
+      "inside_camp": true,
+      "nearest_camp": "School (Mercenaries) 78C0",
+      "nearest_camp_faction": "Mercenaries",
+      "nearest_camp_region": "Duga",
+      "nearest_camp_m": 0.4,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "490C9CFD4D0227C58BD107AFFD104484",
+        "54C4A2DE4D2C751A7C74A7B2DDEDD332",
+        "9D36A9BB438EB6E76015DFBC2176E269"
+      ]
+    },
+    {
+      "id": "campfire-102",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4591.47,
+      "y": 6480.1,
+      "z": -18.57,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": false,
+      "nearest_camp": "Rookie Village",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Cordon",
+      "nearest_camp_m": 132.1,
+      "overlay_only": true,
+      "levels": [
+        "WorldMap_WP/EQ54_LogicLevel_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "09B134E740DC68C2457E83A227D94764"
+      ]
+    },
+    {
+      "id": "campfire-058",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 2364.25,
+      "y": 6499.01,
+      "z": 4.77,
+      "seats": 3,
+      "barrel_seats": 0,
+      "bonfire_seats": 3,
+      "inside_camp": true,
+      "nearest_camp": "Bandits Rest 69B1E714",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Burnt Forest",
+      "nearest_camp_m": 0.3,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "5E1032B64257D5E4A7435986F7DBB2BA",
+        "73A6BEAE4F33B35218A6578394052C78",
+        "78D6C4EF43A9A569AD9A1FAEA28C64C9"
+      ]
+    },
+    {
+      "id": "campfire-025",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4474.69,
+      "y": 6550.35,
+      "z": -24.58,
+      "seats": 6,
+      "barrel_seats": 0,
+      "bonfire_seats": 6,
+      "inside_camp": true,
+      "nearest_camp": "Loners Hub A2F4116D",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Cordon",
+      "nearest_camp_m": 20.9,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP",
+        "WorldMap_WP/EQ55_LogicLevel_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "2861DA21450FEA4D97B15287BBF15AE9",
+        "91882C694569ABC82411248F98D6BFB4",
+        "66F47BA442460CFBA7C713BD076DA8BC",
+        "B4A6817F4B3B8114BFC6EDB18B503DB7",
+        "BF6221764B2A87DC1E4712BF9FDEA716",
+        "FCD800CE4150E3C2AE9D6982BE76C2CD"
+      ]
+    },
+    {
+      "id": "campfire-079",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 1938.94,
+      "y": 6565.08,
+      "z": 5.69,
+      "seats": 2,
+      "barrel_seats": 0,
+      "bonfire_seats": 2,
+      "inside_camp": true,
+      "nearest_camp": "School (Loners)",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Duga",
+      "nearest_camp_m": 1.3,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "A628D83242DA93966EA108BD1AA8653B",
+        "DAF9FEA74CC259AC949EE09D650BF73C"
+      ]
+    },
+    {
+      "id": "campfire-094",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 7789.67,
+      "y": 6591.64,
+      "z": 7.5,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": false,
+      "nearest_camp": "Loners camp 52554739",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Zaton",
+      "nearest_camp_m": 112.1,
+      "overlay_only": true,
+      "levels": [
+        "WorldMap_WP/E05_EQ03_LogicLevel_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "6F7CA1B2416E67F1CF6917A1BF916DD0"
+      ]
+    },
+    {
+      "id": "campfire-069",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 4420.4,
+      "y": 6693.22,
+      "z": -25.67,
+      "seats": 3,
+      "barrel_seats": 0,
+      "bonfire_seats": 3,
+      "inside_camp": false,
+      "nearest_camp": "Military Checkpoint",
+      "nearest_camp_faction": "Military",
+      "nearest_camp_region": "Cordon",
+      "nearest_camp_m": 122.1,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "7C04239B42D6F665BD01AF8648D1164D",
+        "D1C5A2244EB8382CB0C033908779C5D7",
+        "D649A3DC453795A9F1FE8A8CE467C488"
+      ]
+    },
+    {
+      "id": "campfire-065",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 6634.88,
+      "y": 6703.06,
+      "z": 1.22,
+      "seats": 4,
+      "barrel_seats": 0,
+      "bonfire_seats": 4,
+      "inside_camp": true,
+      "nearest_camp": "Bandits Rest 68AB76BD",
+      "nearest_camp_faction": "Bandits",
+      "nearest_camp_region": "Zaton",
+      "nearest_camp_m": 0.5,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP",
+        "WorldMap_WP/SQ18_LogicLevel_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "624B0BB0424BE9607D88589DA9C5881E",
+        "812F71FC4CC962EA98BF61AA14DEAE95",
+        "53DE0E4542BEA8C230D936AE596F25E4",
+        "C4C9F92A438030D952F54DB8E88858C7"
+      ]
+    },
+    {
+      "id": "campfire-023",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 7199.3,
+      "y": 6826.32,
+      "z": 5.9,
+      "seats": 5,
+      "barrel_seats": 0,
+      "bonfire_seats": 5,
+      "inside_camp": true,
+      "nearest_camp": "Loners camp FB87DE07",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Swamps",
+      "nearest_camp_m": 3.2,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "21B106774618AE4A9E0E7EB7058A7EBC",
+        "8145FA764B4E2DD4B8804DA4343C286D",
+        "87F6C0214587632DDD8CF49B5DA72B95",
+        "A41CD1EE462FEA9BBEBFECAF50992D2B",
+        "EC9C09644BDA65B58DEEBE960B59E4D0"
+      ]
+    },
+    {
+      "id": "campfire-090",
+      "kind": "campfire",
+      "name": "Campfire",
+      "x": 7169.02,
+      "y": 6834.9,
+      "z": 5.9,
+      "seats": 1,
+      "barrel_seats": 0,
+      "bonfire_seats": 1,
+      "inside_camp": true,
+      "nearest_camp": "Loners camp FB87DE07",
+      "nearest_camp_faction": "Loners",
+      "nearest_camp_region": "Swamps",
+      "nearest_camp_m": 32.6,
+      "overlay_only": false,
+      "levels": [
+        "WorldMap_WP"
+      ],
+      "sources": [
+        "SpawnActorPrototypes.cfg (vanilla extract)"
+      ],
+      "seat_sids": [
+        "C9AD57324013796418414980B2E40845"
+      ]
+    }
+  ]
+}

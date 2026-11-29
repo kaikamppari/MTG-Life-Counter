@@ -1,0 +1,237 @@
+{
+  "generated": "2026-11-27 (R6.3.11 staged, not deployed)",
+  "source": "FactionCommanderConfig.lua MusterGroups + fc_data.lua; place names from MUSTER.md / muster.json hubs. R6.3.11: Loners Zaton moved from Sultansk/Skadovsk 775662AF to Shevchenko FB6F5339.",
+  "flytrap_m": 300,
+  "camps": [
+    {
+      "sid8": "C9E78A6D",
+      "sid": "C9E78A6D4DBCEA6467B29FBC57F277ED",
+      "faction": "Loners",
+      "region": "Cordon",
+      "name": "Rookie Village",
+      "detail": "Loners Hub",
+      "x": 4500.5,
+      "y": 6575.9
+    },
+    {
+      "sid8": "84A3CA02",
+      "sid": "84A3CA0245D32A67021D7F8BB78E5BE5",
+      "faction": "Loners",
+      "region": "Chemical Plant",
+      "name": "Repair Station",
+      "detail": "Loners camp",
+      "x": 3329.66,
+      "y": 5408.71
+    },
+    {
+      "sid8": "FB6F5339",
+      "sid": "FB6F53394C77D22ADCB59E958E357440",
+      "faction": "Loners",
+      "region": "Zaton",
+      "name": "Shevchenko",
+      "detail": "Loners Hub (the other Zaton ship; was Sultansk/Skadovsk 775662AF)",
+      "x": 6446.71,
+      "y": 6458.79
+    },
+    {
+      "sid8": "158A8A24",
+      "sid": "158A8A2449923B77AE6805BC22E5968E",
+      "faction": "Bandits",
+      "region": "Cordon",
+      "name": "Lokomotyv Vehicle Station",
+      "detail": "Bandit camp",
+      "x": 4796.25,
+      "y": 6072.96
+    },
+    {
+      "sid8": "1C1DC949",
+      "sid": "1C1DC9494F558F2324C859AD4C03EDD2",
+      "faction": "Bandits",
+      "region": "Lesser Zone",
+      "name": "Central Checkpoint",
+      "detail": "Bandit camp",
+      "x": 3955.38,
+      "y": 6181.24
+    },
+    {
+      "sid8": "A982D328",
+      "sid": "A982D328495FACA3DEAF679061D8E734",
+      "faction": "Bandits",
+      "region": "Garbage",
+      "name": "SWYD-South Checkpoint",
+      "detail": "Bandit camp",
+      "x": 4154.28,
+      "y": 3753.42
+    },
+    {
+      "sid8": "A5EB03D4",
+      "sid": "A5EB03D44E301A9509E1EF96ED48DC83",
+      "faction": "Bandits",
+      "region": "Zaton",
+      "name": "Sultansk",
+      "detail": "Bandits Hub",
+      "x": 6685.6,
+      "y": 6168.0
+    },
+    {
+      "sid8": "D99C2083",
+      "sid": "D99C208343B1DD8FFE1890A2BB09D49A",
+      "faction": "Ward",
+      "region": "Chemical Plant",
+      "name": "Central Elevator",
+      "detail": "Ward hub (GuardVarta)",
+      "x": 2969.27,
+      "y": 5166.94
+    },
+    {
+      "sid8": "36425F0E",
+      "sid": "36425F0E47172BE66DC59FB404B4A241",
+      "faction": "Ward",
+      "region": "Zaton",
+      "name": "Icarus",
+      "detail": "Ward hub (IkarVarta)",
+      "x": 6004.9,
+      "y": 6008.0
+    },
+    {
+      "sid8": "B5D4C3B7",
+      "sid": "B5D4C3B74242E8219335EE9CC7C58B92",
+      "faction": "Ward",
+      "region": "Garbage",
+      "name": "Factory",
+      "detail": "Ward camp",
+      "x": 4238.1,
+      "y": 4746.46
+    },
+    {
+      "sid8": "7BB95D01",
+      "sid": "7BB95D014B629E9DF13ACE8E5BB926BB",
+      "faction": "Duty",
+      "region": "Cement Factory",
+      "name": "Hell",
+      "detail": "Duty GuardDuty, Cement Factory hub",
+      "x": 4988.73,
+      "y": 3734.25
+    },
+    {
+      "sid8": "34682CFA",
+      "sid": "34682CFA49A888D1309F66BD32AEA3F6",
+      "faction": "Freedom",
+      "region": "Rostok",
+      "name": "Rostok",
+      "detail": "Freedom hub (Chystohalivka)",
+      "x": 3234.74,
+      "y": 4064.47
+    },
+    {
+      "sid8": "3909CC07",
+      "sid": "3909CC074247E6520A2E529FAEEB6E58",
+      "faction": "Freedom",
+      "region": "Yantar",
+      "name": "Rozsokha Station",
+      "detail": "Freedom camp",
+      "x": 2260.13,
+      "y": 4494.98
+    },
+    {
+      "sid8": "89FC2F6A",
+      "sid": "89FC2F6A4D22162CE404B1A7730A5CA2",
+      "faction": "Mercenaries",
+      "region": "Chemical Plant",
+      "name": "Stechanka",
+      "detail": "Mercenaries camp",
+      "x": 1688.36,
+      "y": 5355.47
+    },
+    {
+      "sid8": "7E5B8935",
+      "sid": "7E5B893548F2C3C158B3E89F95F656CF",
+      "faction": "Mercenaries",
+      "region": "Cooling Towers",
+      "name": "Field Radiobiology Base",
+      "detail": "Mercenaries camp",
+      "x": 5636.7,
+      "y": 3787.1
+    },
+    {
+      "sid8": "7F398FD1",
+      "sid": "7F398FD14232840B50B6489C045EF33C",
+      "faction": "Mercenaries",
+      "region": "Yantar",
+      "name": "Tunnel under Lake",
+      "detail": "Mercenaries camp",
+      "x": 1861.4,
+      "y": 4381.9
+    },
+    {
+      "sid8": "C117DDF3",
+      "sid": "C117DDF34B9A5CD52BE76AA3EB440B1A",
+      "faction": "Monolith",
+      "region": "Prypiat",
+      "name": "Sunny Kindergarten",
+      "detail": "Monolith camp",
+      "x": 2682.18,
+      "y": 1799.61
+    },
+    {
+      "sid8": "376CF1EC",
+      "sid": "376CF1EC435B03A53E384AA824ACE5AB",
+      "faction": "Noontide",
+      "region": "Wild Island",
+      "name": "Shelter",
+      "detail": "Noontide hub (GuardNoon)",
+      "x": 4921.97,
+      "y": 5316.73
+    },
+    {
+      "sid8": "309207E2",
+      "sid": "309207E2413069B6284084983C86D7E7",
+      "faction": "Corps",
+      "region": "Yaniv",
+      "name": "Yaniv Station",
+      "detail": "Corps hub (Corpus)",
+      "x": 2162.26,
+      "y": 2703.25
+    },
+    {
+      "sid8": "14266456",
+      "sid": "142664564FDF9A49B44AECAFDEEFDACF",
+      "faction": "Spark",
+      "region": "Burnt Forest",
+      "name": "Orbita Station",
+      "detail": "Spark camp",
+      "x": 2936.8,
+      "y": 6148.6
+    },
+    {
+      "sid8": "3E7FDB35",
+      "sid": "3E7FDB354035DBC0BB39CDB83C797209",
+      "faction": "Scientists",
+      "region": "Malachite",
+      "name": "X17 Lab",
+      "detail": "Scientists hub",
+      "x": 1067.23,
+      "y": 4723.95
+    },
+    {
+      "sid8": "AD113E58",
+      "sid": "AD113E5841C78979B8EA4AAB6E1CDD00",
+      "faction": "Military",
+      "region": "Lesser Zone",
+      "name": "Central Checkpoint",
+      "detail": "Military camp",
+      "x": 3921.48,
+      "y": 6493.91
+    },
+    {
+      "sid8": "5F518621",
+      "sid": "5F5186214B87C4D2E76C15BD7664896A",
+      "faction": "Military",
+      "region": "Cordon",
+      "name": "Military Checkpoint",
+      "detail": "Military camp",
+      "x": 4523.65,
+      "y": 6758.42
+    }
+  ]
+}
