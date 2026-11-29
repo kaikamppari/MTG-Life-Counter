@@ -22,16 +22,16 @@
   const F_MIN_N = 8, F_MIN_SPEED = 1.0, F_TELEPORT = 10, F_TRAIL_S = 300, F_CONE = 30, F_AXIS_M = 2000;
   const POP_CAP = 5500, SAT_FRAC = 0.95, ONLINE_R_M = 250;
   const EN = { Neutrals: "Loners", Neutral: "Loners", Stalker: "Loners", Stalkers: "Loners", Varta: "Ward", Militaries: "Military",
-    Army: "Military", Iskra: "Spark", Corpus: "Corps", Noon: "Noontide", Mercs: "Mercenaries", Merc: "Mercenaries", Bandit: "Bandits",
+    Army: "Military", Iskra: "Spark", Corpus: "Corps", Noontide: "Noon", Mercs: "Mercenaries", Merc: "Mercenaries", Bandit: "Bandits",
     SultanBandits: "Bandits", Ecologists: "Scientists", Scientist: "Scientists", IkarVarta: "Ward", Diggers: "Loners",
     NeutralMSOP: "Loners", ShevchenkoStalkers: "Loners", Mutant: "Mutants", Mutants: "Mutants" };
   // advised palette (Claude), no blue / teal / cyan. Ward is khaki. Duty and Freedom differ in lightness and are always labelled.
   const PAL = { Duty: "#C8352E", Freedom: "#7FB02E", Loners: "#E0B43A", Bandits: "#A0683A", Military: "#6E7B3A", Ward: "#9C8A55",
-    Mercenaries: "#D04A7A", Monolith: "#E8E2D0", Spark: "#F07A1A", Noontide: "#8A4FA8", Corps: "#C89B6D", Scientists: "#D9A6A0",
+    Mercenaries: "#D04A7A", Monolith: "#E8E2D0", Spark: "#F07A1A", Noon: "#8A4FA8", Corps: "#C89B6D", Scientists: "#D9A6A0",
     Mutants: "#6B6B6B", Unknown: "#8A8A80" };
   // Real A-Life FactionDoctrine AttackLairRestrictions pairs (RAL_Core 2.2.2.72), plus live evidence from data.json wars
   const DOCTRINE = [["Bandits", "Loners"], ["Duty", "Freedom"], ["Ward", "Bandits"], ["Spark", "Bandits"], ["Mercenaries", "Bandits"],
-    ["Noontide", "Monolith"], ["Bandits", "Duty"], ["Bandits", "Freedom"], ["Monolith", "Duty"], ["Monolith", "Freedom"],
+    ["Noon", "Monolith"], ["Bandits", "Duty"], ["Bandits", "Freedom"], ["Monolith", "Duty"], ["Monolith", "Freedom"],
     ["Ward", "Mercenaries"], ["Military", "Bandits"]];
   const LS = "zhWar3:";
 
@@ -65,7 +65,7 @@
     sq: null, live: null, data: null, rows: [], status: {}, fails: {}, hostile: new Set(), captures: store.get("captures", []), found: store.get("found", []),
     pins: store.get("pins", []), pinKeys: new Set(), snaps: store.get("snaps", []), terr: null, lines: [], borders: [],
     dHist: [], replayT: null, layers: Object.assign({ territory: true, contested: true, fronts: true, borders: true, camps: true,
-      mutants: true, battles: true, scars: true, forces: true, grid: false, ring: true, look: true, ral: false, threat: true, thlinks: true, thzones: true }, store.get("layers", {})),
+      mutants: true, battles: true, scars: true, forces: true, grid: false, ring: true, look: true, ral: false, threat: true, thlinks: true, thzones: true, units: true, unitlabels: true, fog: true, bases: true, assaults: true, poi: true }, store.get("layers", {})),
     lastTerr: 0, prevRows: new Map(), lossesQ: []
   };
   W.pins.forEach((p) => W.pinKeys.add(p.k));
@@ -78,12 +78,13 @@
   const SETTLED = { camped: 1, resting: 1, hunting: 1, sheltering: 1, "": 1 };
   function bbRows() {
     const d = W.sq; if (!d || !Array.isArray(d.squads)) return [];
-    const ci = (k) => d.cols.indexOf(k), I = { id: ci("id"), u: ci("u"), v: ci("v"), fac: ci("fac"), n: ci("n"), reg: ci("region"), act: ci("act"), mv: ci("moving"), roles: ci("roles") };
+    const ci = (k) => d.cols.indexOf(k), I = { id: ci("id"), u: ci("u"), v: ci("v"), fac: ci("fac"), n: ci("n"), reg: ci("region"), act: ci("act"), mv: ci("moving"), roles: ci("roles"), named: ci("named") };
     return d.squads.map((r) => {
       const fa = (d.facs || [])[r[I.fac]] || {}, ac = (d.acts || [])[r[I.act]] || null, dd = (ac && ac.d) || "";
       const rm = RAID_RE.exec(dd), lm = LOSS_RE.exec(dd), tm = TREK_RE.exec(dd), act = ac ? ac.a : "", moving = !!r[I.mv];
       return { id: String(r[I.id]), u: r[I.u], v: r[I.v], n: r[I.n] || 0, fac: fa.m ? "Mutants" : name(fa.f), mut: !!fa.m, kind: fa.kind || "",
         region: (d.regions || {})[String(r[I.reg])] || "", act, actD: dd, moving, roles: I.roles >= 0 ? r[I.roles] || "" : "",
+        named: I.named >= 0 && r[I.named] != null && r[I.named] >= 0 ? (d.named || [])[r[I.named]] || null : null, src: ac ? ac.s : "",
         raid: rm ? { mode: rm[1], target: name(rm[2]) } : null, loss: lm ? { lost: +lm[1], of: +lm[2] } : null, trekM: tm ? +tm[1] : null,
         settled: !moving && !!SETTLED[act] && !tm };
     });
@@ -322,7 +323,7 @@
       c.owner0 = name(c.owner);
       const s = saved[c.id];
       c.st = s && s.owner ? Object.assign({}, s) : { owner: c.owner0, state: c.start_on ? "CONFIG" : "OFF", since: 0, lastObs: 0, conf: c.start_on ? 0.35 : 0 };
-      if (c.kind === "mutant") c.st.owner = "Mutants";
+      if (c.kind === "mutant") c.st.owner = "Mutants"; else c.st.owner = name(c.st.owner);   // migrates saved "Noontide" owners to Noon
       W.byId.set(c.id, c);
     }
   }
@@ -618,7 +619,8 @@
     if ((W.rowsAny || []).length) return { rows: W.rowsAny, src: "snapshot" };
     const D = dataObj(), out = [];
     for (const s of (D && D.squads) || []) if (s.u != null && s.alive !== false && !s.mutant)
-      out.push({ id: "ds" + s.id, u: s.u, v: s.v, n: s.n || 0, fac: name(s.faction), mut: false, settled: false, raid: null, loss: null, tracker: true, region: s.region || "" });
+      out.push({ id: "ds" + s.id, u: s.u, v: s.v, n: s.n || 0, fac: name(s.faction), mut: false, settled: false, raid: null, loss: null, tracker: true, region: s.region || "",
+        named: s.callsign ? { id: s.id, callsign: s.callsign, tier: s.tier, battles: s.battles, kills: s.kills } : null, act: s.activity || "", status: s.status || "", roles: s.roles || "" });
     return { rows: out, src: out.length ? "tracker" : "none" };
   }
   // ZonePulse acts carry no timestamp: age them from the first poll that showed them; the page-open backlog is "unknown"
@@ -786,14 +788,14 @@
   function panes() {
     const m = M();
     const mk = (n, z, pe) => { if (!m.getPane(n)) { m.createPane(n); m.getPane(n).style.zIndex = z; m.getPane(n).style.pointerEvents = pe ? "" : "none"; } };
-    mk("warTerr", 260); mk("warLines", 430); mk("warThreat", 445); mk("warCamps", 452, true); mk("warScars", 455, true); mk("warForce", 642, true); mk("warBattle", 648, true); mk("warTop", 652, true);
+    mk("warTerr", 260); mk("warLines", 430); mk("warUnits", 440); mk("warThreat", 445); mk("warCamps", 452, true); mk("warScars", 455, true); mk("warForce", 642, true); mk("warBattle", 648, true); mk("warTop", 652, true);
   }
   const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
   const patCache = new Map();
   function stripe(ctx, c1, c2) {
     const k = c1 + c2; if (patCache.has(k)) return patCache.get(k);
     const p = document.createElement("canvas"); p.width = p.height = 12; const x = p.getContext("2d");
-    x.fillStyle = hexA(c1, .30); x.fillRect(0, 0, 12, 12); x.strokeStyle = hexA(c2, .55); x.lineWidth = 3;
+    x.fillStyle = hexA(c1, .16); x.fillRect(0, 0, 12, 12); x.strokeStyle = hexA(c2, .42); x.lineWidth = 2;
     for (const o of [-12, 0, 12]) { x.beginPath(); x.moveTo(o, 12); x.lineTo(o + 12, 0); x.stroke(); }
     const pat = ctx.createPattern(p, "repeat"); patCache.set(k, pat); return pat;
   }
@@ -865,8 +867,9 @@
     else if (st.state === "CONTESTED") tag = `<span class="wm-tag con">CONTESTED</span>`;
     else if (st.threat && !(st.th && st.th.lvl && W.layers.threat)) tag = `<span class="wm-tag thr">THREATENED · ${esc(st.threat.by)} ×${st.threat.n}</span>`;
     const q = st.state === "STALE" ? `<em>?</em>` : "";
-    const cls = `wm-camp k-${c.kind} s-${st.state}${st.underAttack ? " atk" : ""}`;
-    const sig = [st.owner, st.state, st.underAttack ? 1 : 0, st.threat ? st.threat.by + st.threat.n : "", st.state === "VACANT" ? Math.floor((T - (st.vacantSince || T)) / 15) : 0, Math.round(op * 10)].join("|");
+    const ctr = W.layers.units && W._uGar && W._uGar.has(c.id);   // a garrison counter is drawn here: hide the dot, keep the tags
+    const cls = `wm-camp k-${c.kind} s-${st.state}${st.underAttack ? " atk" : ""}${ctr ? " hasCtr" : ""}`;
+    const sig = [st.owner, st.state, st.underAttack ? 1 : 0, st.threat ? st.threat.by + st.threat.n : "", st.state === "VACANT" ? Math.floor((T - (st.vacantSince || T)) / 15) : 0, Math.round(op * 10), ctr ? 1 : 0].join("|");
     return { sig, size: c.kind === "base" ? 16 : c.kind === "hub" ? 9 : 12, html: `<div class="${cls}" style="--c:${col};opacity:${op}">${q}</div>${tag}` };
   }
   function campVisible(c, st, z, z0) {
@@ -939,10 +942,10 @@
       const col = color(tr.fac), deg = tr.hdg * 180 / Math.PI;
       if (tr.pts.length > 1) L.polyline(tr.pts.map((p) => LLf(p[1], p[2])), { pane: "warForce", color: col, weight: 2.5, opacity: .45, dashArray: "2 4", interactive: false }).addTo(G.forces);
       if (tr.target && !(tr.raid && W.layers.thlinks)) {
-        L.polyline([LLf(tr.u, tr.v), LLf(tr.target.u, tr.target.v)], { pane: "warForce", color: col, weight: 2, opacity: .9, dashArray: "8 6", interactive: false }).addTo(G.forces);
+        drawAssaultArrow(M(), { raw: 0 }, { n: tr.n, fac: tr.fac, primary: false, ph: "march" }, quad([tr.u, tr.v], [tr.target.u, tr.target.v], 0.08, 10), G.forces);
         L.marker(LLf((tr.u + tr.target.u) / 2, (tr.v + tr.target.v) / 2), { pane: "warForce", interactive: false, icon: L.divIcon({ className: "wm-axis", iconSize: [0, 0], html: `<span style="color:${col}">→ ${esc(tr.target.name || tr.target.region || gridRef(tr.target.u, tr.target.v))}</span>` }) }).addTo(G.forces);
       }
-      L.marker(LLf(tr.u, tr.v), { pane: "warForce", keyboard: false, icon: L.divIcon({ className: "wm-nato", iconSize: [30, 30], iconAnchor: [15, 15],
+      if (!W.layers.units) L.marker(LLf(tr.u, tr.v), { pane: "warForce", keyboard: false, icon: L.divIcon({ className: "wm-nato", iconSize: [30, 30], iconAnchor: [15, 15],
         html: `<i class="arr" style="transform:rotate(${deg}deg)"><b style="border-left-color:${col}"></b></i><div class="sz" style="color:${col}">${SIZE_MARK(tr.n)}</div><div class="box" style="--c:${col}"><svg viewBox="0 0 24 16"><path d="M1 1L23 15M23 1L1 15" stroke="${col}" stroke-width="1.6"/></svg></div>` }) })
         .bindPopup(`<b style="color:${col}">${esc(tr.fac)}</b> ${tr.raid ? "capture march (" + esc(tr.raid.mode) + ")" : "force"} · ${tr.n} men · ${tr.raid ? "target: " + esc(tr.raid.target) + " camp" : tr.speed.toFixed(1) + " m/s · heading " + Math.round((deg + 450) % 360) + "°"}<br>${tr.target ? "Axis of advance → " + esc(tr.target.name || "camp") + " (" + esc(tr.target.st.owner) + ")" : "no hostile camp ahead within 2 km"}<br><span class="wm-dim">${esc(tr.region)} · ${gridRef(tr.u, tr.v)} · Black Box squad ${esc(tr.id)}</span>`).addTo(G.forces);
     }
@@ -966,12 +969,608 @@
     for (const f of W.ralFronts || []) L.marker(LLf(...f.center), { pane: "warTop", keyboard: false, icon: L.divIcon({ className: "wm-ral", iconSize: [26, 26], iconAnchor: [13, 13], html: `<div>${f.n}</div>` }) })
       .bindPopup(`<b>${esc(f.name)}</b> · Real A-Life front area (${f.status})<br>${esc(f.A)} vs ${esc(f.B)}`).addTo(G.ral);
   }
+  /* ================= UNIT SYMBOLOGY (Claude, via Gray MERGED_RECOMMENDATION cb7e1044; reviewed + merged by Voynich) ================= */
+  /* ---------------- A1. names + short designators ---------------- */
+  // Kai's English names. Phone tags and counter designators use these instead of f.slice(0, 3).
+  const ABBR = { Ward: "WRD", Loners: "LON", Duty: "DTY", Freedom: "FRE", Monolith: "MNL", Bandits: "BND", Spark: "SPK",
+    Noon: "NOON", Mercenaries: "MRC", Scientists: "SCI", Corps: "CRP", Military: "MIL", Mutants: "MUT", Unknown: "UNK" };
+  const ECH_NAME = ["", "team", "squad", "section", "platoon", "company", "battalion"];
+
+  /* ---------------- A2. symbology: one geometry for SVG and canvas (Path2D) ----------------
+     24 x 16 box = APP-6 land-unit frame (1.5 : 1). Frame fill = faction colour (no affiliation blue:
+     every faction is its own side, like a WWII theatre map). Icon/outline ink picked for contrast. */
+  const U = {
+    FRAME: "M0 0H24V16H0Z",
+    INF: "M0 0L24 16M24 0L0 16",                                   // infantry: saltire (Close combat / Assault)
+    REC: "M0 16L24 0",                                             // recon: single slash (APP-6 cavalry/recon)
+    SNP: "M0 0L24 16M24 0L0 16M15.5 8A3.5 3.5 0 1 1 8.5 8A3.5 3.5 0 1 1 15.5 8", // infantry + scope ring
+    MUT: "M12 0L24 8L12 16L0 8Z",                                  // mutant pack: diamond (hostile to all), grey hatched
+    INST: "M8 -4H16V0H8Z"                                          // installation bar on top = garrison / held base
+  };
+  const echelon = (n) => (n >= 60 ? 6 : n >= 26 ? 5 : n >= 13 ? 4 : n >= 8 ? 3 : n >= 4 ? 2 : 1);  // Ø • •• ••• | ||
+  function ink(hex) {   // dark ink on light fills (Loners, Freedom, Spark, Ward, Monolith, Corps, Scientists), cream on dark ones
+    const n = parseInt(String(hex).slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] > 0.2 ? "#0b0a08" : "#F2EAD3";
+  }
+  const ROLE_RE = /(Close combat|Assault|Recon|Sniper)(?:\s*x(\d+))?/gi, ROLE_K = { "close combat": "cc", assault: "as", recon: "rc", sniper: "sn" };
+  function parseRoles(s) {   // "Close combat x10, Recon x6, Assault x5" -> { cc: 10, as: 5, rc: 6, sn: 0 }
+    const o = { cc: 0, as: 0, rc: 0, sn: 0 }; let m; ROLE_RE.lastIndex = 0;
+    while ((m = ROLE_RE.exec(s || ""))) o[ROLE_K[m[1].toLowerCase()]] += m[2] ? +m[2] : 1;
+    return o;
+  }
+  function unitIcon(r) {
+    if (r.mut) return "mut";
+    const o = r.role || (r.role = parseRoles(r.roles)), t = o.cc + o.as + o.rc + o.sn || r.n || 1;
+    if (o.rc / t >= 0.5) return "rec";
+    if (o.sn >= 2 && o.sn / t >= 0.34) return "snp";
+    return "inf";
+  }
+  // SVG version: Layers-tab key and popups (a handful at a time; the map itself draws on canvas)
+  function echSVG(e, tf, halo) {
+    const d = (cx) => `<circle cx="${cx}" cy="-4.5" r="1.7"/>`;
+    let s = e === 1 ? `<circle cx="12" cy="-4.5" r="2.4" fill="none"/><path d="M8.6 -1.1L15.4 -7.9"/>`
+      : e <= 4 ? Array.from({ length: e - 1 }, (_, i) => d(12 + (i - (e - 2) / 2) * 5)).join("")
+      : Array.from({ length: e - 4 }, (_, i) => `<path d="M${12 + (i - (e - 5) / 2) * 4} -2V-8"/>`).join("");
+    if (tf) s += `<path d="M3 -1V-10.5H21V-1" fill="none"/>`;
+    const k = halo ? "#0b0a08" : "#F2EAD3";
+    return `<g fill="${k}" stroke="${k}" stroke-width="${halo ? 3.2 : 1.3}" stroke-linecap="round">${s}</g>`;
+  }
+  function unitSVG(fac, icon, n, o) {
+    o = o || {}; const col = color(fac), mut = icon === "mut", sc = (o.w || 30) / 24, fr = mut ? U.MUT : U.FRAME;
+    const fill = o.split ? `<path d="${fr}" fill="${col}"/><path d="M24 0V16H0Z" fill="${color(o.split)}"/><path d="M24 0L0 16" stroke="#0b0a08" stroke-width="1.6"/>`
+      : mut ? `<path d="${fr}" fill="#6B6B6B"/><path d="M4 12L12 4M8 14L18 4M14 14L20 8" stroke="rgba(20,20,20,.55)" stroke-width="1.5"/>` : `<path d="${fr}" fill="${col}"/>`;
+    return `<svg class="wm-usvg" width="${Math.round(30 * sc)}" height="${Math.round(30 * sc)}" viewBox="-3 -12 30 30" aria-hidden="true">` + fill +
+      (!mut && icon !== "inst" ? `<path d="${U[icon.toUpperCase()]}" fill="none" stroke="${ink(col)}" stroke-width="1.3"/>` : "") +
+      (icon === "inst" && n != null ? `<text x="12" y="12" text-anchor="middle" font-size="10" font-weight="800" fill="#F2EAD3" stroke="#0b0a08" stroke-width="2.5" paint-order="stroke">${n}</text>` : "") +
+      `<path d="${fr}" fill="none" stroke="#0b0a08" stroke-width="1.6"${o.dashed ? ' stroke-dasharray="3 2"' : ""}/>` +
+      (icon === "inst" ? `<path d="${U.INST}" fill="${o.ex ? color(o.ex) : col}" stroke="#0b0a08" stroke-width="1.2"/>` : "") +
+      (o.raid || o.split ? `<rect x="-2" y="-2" width="28" height="20" fill="none" stroke="#ff5a3c" stroke-width="1.5"/>` : "") +
+      (n != null && icon !== "inst" ? echSVG(echelon(n), o.tf, true) + echSVG(echelon(n), o.tf) : "") + `</svg>`;
+  }
+
+  /* ---------------- A3. tunables (phone / desktop budgets) ---------------- */
+  const UNIT = {
+    CAP_PHONE: 40, CAP_DESK: 80,         // Gray merged: start at Grok's 40 / 80 (Claude ceilings 120 / 500)        // counters drawn per redraw; the rest fold into "+k" stack badges
+    CELL_PHONE: 34, CELL_DESK: 28,        // screen-space declutter cell (px)
+    PAD_PHONE: 0.25, PAD_DESK: 0.35,      // pre-drawn margin around the view (fraction of view size)
+    DPR_PHONE: 2, DPR_DESK: 2,          // backing-store cap
+    FORM_M: 400, FORM_MIN: 8,             // task-force aggregation cell and minimum men (operational zoom)
+    FOG_M: 400,                           // no-spoiler bubble round the player, live feed only
+    HOT_M: 300,                           // "in contact": within this of an active battle
+    SPR_MAX: 160                          // sprite cache entries (~10 KB each at dpr 2)
+  };
+  const isPhone = () => !(W.view && W.view.desk);
+
+  /* ---------------- A4. sprite cache: frame + fill + icon pre-rendered once per look ---------------- */
+  const SPR = new Map();
+  function sprite(o) {
+    const k = [o.fac, o.icon, o.w, +!!o.dashed, +!!o.raid, o.split || "", o.ex || ""].join("|"); let s = SPR.get(k); if (s) return s;
+    if (SPR.size >= UNIT.SPR_MAX) SPR.clear();
+    const dpr = Math.min(window.devicePixelRatio || 1, isPhone() ? UNIT.DPR_PHONE : UNIT.DPR_DESK), w = o.w, sc = w / 24, h = 16 * sc, iH = o.icon === "inst" ? 4 * sc : 0, P = 3;
+    const cw = w + 2 * P, ch = h + iH + 2 * P, cv = document.createElement("canvas"); cv.width = Math.ceil(cw * dpr); cv.height = Math.ceil(ch * dpr);
+    const x = cv.getContext("2d"), col = color(o.fac), mut = o.icon === "mut", fr = new Path2D(mut ? U.MUT : U.FRAME);
+    x.scale(dpr, dpr); x.translate(P, P + iH); x.scale(sc, sc); x.lineJoin = "round";
+    if (mut) {
+      x.fillStyle = "#6B6B6B"; x.fill(fr); x.save(); x.clip(fr); x.strokeStyle = "rgba(20,20,20,.55)"; x.lineWidth = 1.5 / sc;
+      for (let i = -16; i < 24; i += 4) { x.beginPath(); x.moveTo(i, 16); x.lineTo(i + 16, 0); x.stroke(); } x.restore();
+    } else if (o.split) {   // contested camp: owner / attacker split on the diagonal
+      x.save(); x.clip(fr); x.fillStyle = col; x.fillRect(0, 0, 24, 16); x.fillStyle = color(o.split);
+      x.beginPath(); x.moveTo(24, 0); x.lineTo(24, 16); x.lineTo(0, 16); x.closePath(); x.fill();
+      x.strokeStyle = "#0b0a08"; x.lineWidth = 1.6 / sc; x.beginPath(); x.moveTo(24, 0); x.lineTo(0, 16); x.stroke(); x.restore();
+    } else { x.fillStyle = col; x.fill(fr); }
+    if (!mut && o.icon !== "inst") { x.strokeStyle = ink(col); x.lineWidth = 1.3 / sc; x.stroke(new Path2D(U[o.icon.toUpperCase()])); }
+    x.strokeStyle = "#0b0a08"; x.lineWidth = 1.6 / sc; if (o.dashed) x.setLineDash([3 / sc, 2 / sc]); x.stroke(fr); x.setLineDash([]);
+    if (o.icon === "inst") { const ib = new Path2D(U.INST); x.fillStyle = o.ex ? color(o.ex) : col; x.fill(ib); x.lineWidth = 1.2 / sc; x.stroke(ib); }
+    if (o.raid || o.split) { x.strokeStyle = "#ff5a3c"; x.lineWidth = 1.5 / sc; x.strokeRect(-2 / sc, -2 / sc, 24 + 4 / sc, 16 + 4 / sc); }
+    s = { c: cv, cw, ch, ax: P + w / 2, ay: P + iH + h / 2, iH }; SPR.set(k, s); return s;
+  }
+
+  /* ---------------- A5. small canvas helpers: echelon, text, movement staff ---------------- */
+  function txt(x, s, X, Y, font, fill, align, halo) {
+    x.font = font; x.textAlign = align; x.textBaseline = "middle";
+    if (halo) { x.lineJoin = "round"; x.lineWidth = halo; x.strokeStyle = "#0b0a08"; x.strokeText(s, X, Y); }
+    x.fillStyle = fill; x.fillText(s, X, Y);
+  }
+  function echelon2d(x, X, Y, e, tf) {   // APP-6 echelon amplifier centred above the frame; Y = bottom of the marks
+    x.lineCap = "round";
+    for (const halo of [true, false]) {
+      x.strokeStyle = x.fillStyle = halo ? "#0b0a08" : "#F2EAD3"; x.lineWidth = halo ? 3.2 : 1.4;
+      x.beginPath();
+      if (e === 1) { x.moveTo(X + 2.4, Y - 3); x.arc(X, Y - 3, 2.4, 0, 2 * Math.PI); x.moveTo(X - 3.4, Y + 0.4); x.lineTo(X + 3.4, Y - 6.4); x.stroke(); }
+      else if (e <= 4) { const k = e - 1; for (let i = 0; i < k; i++) { const cx = X + (i - (k - 1) / 2) * 5; x.moveTo(cx + 1.7, Y - 3); x.arc(cx, Y - 3, 1.7, 0, 2 * Math.PI); } if (halo) x.stroke(); x.fill(); }
+      else { const k = e - 4; for (let i = 0; i < k; i++) { const cx = X + (i - (k - 1) / 2) * 4; x.moveTo(cx, Y); x.lineTo(cx, Y - 6); } x.stroke(); }
+      if (tf) { x.beginPath(); x.moveTo(X - 9, Y + 1); x.lineTo(X - 9, Y - 9); x.lineTo(X + 9, Y - 9); x.lineTo(X + 9, Y + 1); x.stroke(); }   // task-force bracket = aggregate
+    }
+  }
+  function staff(x, X, Y, w, h, hdg, col) {   // direction of movement: arrow leaving the frame edge along the heading
+    const c = Math.cos(hdg), sn = Math.sin(hdg), t = Math.min(Math.abs(c) > 1e-6 ? (w / 2 + 2) / Math.abs(c) : 1e9, Math.abs(sn) > 1e-6 ? (h / 2 + 2) / Math.abs(sn) : 1e9);
+    const sx = X + c * t, sy = Y + sn * t, ex = sx + c * 12, ey = sy + sn * 12, hl = 5;
+    for (const [lw, k] of [[3.6, "#0b0a08"], [1.8, col]]) { x.lineWidth = lw; x.strokeStyle = k; x.beginPath(); x.moveTo(sx, sy); x.lineTo(ex, ey); x.stroke(); }
+    x.fillStyle = col; x.strokeStyle = "#0b0a08"; x.lineWidth = 1; x.beginPath();
+    x.moveTo(ex + c * hl, ey + sn * hl); x.lineTo(ex + Math.cos(hdg + 2.5) * hl, ey + Math.sin(hdg + 2.5) * hl); x.lineTo(ex + Math.cos(hdg - 2.5) * hl, ey + Math.sin(hdg - 2.5) * hl);
+    x.closePath(); x.fill(); x.stroke();
+  }
+
+  /* ---------------- A6. garrisons: settled squads inside a camp their own faction holds fold into that camp ---------------- */
+  function garrisonMap(rows) {
+    const sig = campSig();
+    if (W._uG && W._uG.rows === rows && W._uG.sig === sig) return W._uG;
+    const own = W.camps.filter((c) => c.kind !== "mutant" && c.st && holds(c.st)), cg = grid(own, m2px(180), (c) => c.u, (c) => c.v);
+    const of = new Map(), byCamp = new Map();
+    for (const r of rows) {
+      if (r.mut || !r.settled) continue;
+      let best = null, bd = 1e9;
+      cg.each(r.u, r.v, m2px(180), (c, d) => { if (c.st.owner === r.fac && d <= m2px(rOcc(c)) && d < bd) { bd = d; best = c; } });
+      if (!best) continue;
+      of.set(r.id, best);
+      const g = byCamp.get(best.id) || byCamp.set(best.id, { c: best, n: 0, sq: [] }).get(best.id);
+      g.n += r.n; g.sq.push(r);
+    }
+    return (W._uG = { rows, sig, of, byCamp });
+  }
+  // Zone Wanderers live groups carry dest {u, v, near} (home, live game only). Joined to Black Box rows by named[].id.
+  function liveDest() {
+    const m = new Map(); if (feedMode() !== "live") return m;
+    for (const g of (W.live && W.live.groups) || []) if (g.dest && g.dest.u != null) m.set(String(g.id), g.dest);
+    return m;
+  }
+
+  /* ---------------- A7. selection: zoom tiers, priorities, screen-space declutter ----------------
+     tier 0 THEATRE   z < z0+1 : held bases (garrison counter), capture marches, moving forces, squads in contact
+     tier 1 OPERATIONAL z0+1..2: + hubs, task-force aggregates of field squads (per faction, 400 m cell, >= 8 men)
+     tier 2 TACTICAL  z0+2..3 : + every occupied camp, individual field squads with 3+ men, all reduced / named
+     tier 3 DETAIL    >= z0+3 : + every human squad, mutant packs, role icons, callsigns (the tour runs here, z0+3) */
+  function selectUnits(m, pad) {
+    const z = m.getZoom() - baseZ(), tier = z < 1 ? 0 : z < 2 ? 1 : z < 3 ? 2 : 3, ph = isPhone();
+    const { rows, src } = thRows(), live = src === "live", gm = garrisonMap(rows), T = now();
+    const vb = m.getBounds().pad(pad), inV = (u, v) => vb.contains(LLf(u, v));
+    const P = (dataObj() || {}).player, fogR = W.layers.fog && live && P && P.u != null ? m2px(UNIT.FOG_M) : 0;
+    const fogged = (u, v) => fogR > 0 && hyp(u, v, P.u, P.v) < fogR;
+    const hotG = grid(W.battles.filter((b) => b.state === "active"), m2px(UNIT.HOT_M), (b) => b.u, (b) => b.v);
+    const force = new Map((W.forceList || []).map((f) => [f.id, f])), dest = liveDest();
+    const age = live ? 0 : Math.max(0, T - (src === "snapshot" ? W.sqT : dataTime()));
+    const alpha = live ? 1 : clamp(1 - age / (12 * 3600), 0.5, 0.9);         // last-known positions fade over 12 h
+    const cand = [];
+    for (const g of gm.byCamp.values()) {
+      const k = g.c.kind, st = g.c.st;
+      if ((tier === 0 && k !== "base" && !st.underAttack) || (tier === 1 && k === "camp" && !st.underAttack)) continue;
+      if (!inV(g.c.u, g.c.v) || fogged(g.c.u, g.c.v)) continue;
+      cand.push({ t: "gar", u: g.c.u, v: g.c.v, fac: st.owner, n: g.n, g, camp: g.c,
+        prio: 3000 + g.n + (k === "base" ? 500 : 0) + (st.underAttack || st.state === "CONTESTED" ? 7000 : 0) });
+    }
+    const form = new Map(), cell = m2px(UNIT.FORM_M);
+    for (const r of rows) {
+      if (gm.of.has(r.id) || !inV(r.u, r.v) || fogged(r.u, r.v)) continue;
+      if (r.mut && tier < 3) continue;
+      let hot = false; hotG.each(r.u, r.v, m2px(UNIT.HOT_M), () => { hot = true; });
+      const f = force.get(r.id), ds = r.named ? dest.get(String(r.named.id)) : null, key = !!(r.raid || f || hot);
+      if (tier === 0 && !key) continue;
+      if (tier === 1 && !key) {
+        const k = r.fac + "|" + Math.floor(r.u / cell) + "," + Math.floor(r.v / cell), w = Math.max(1, r.n);
+        const a = form.get(k) || form.set(k, { t: "tf", fac: r.fac, n: 0, w: 0, u: 0, v: 0, sq: [] }).get(k);
+        a.n += r.n; a.w += w; a.u += r.u * w; a.v += r.v * w; a.sq.push(r); continue;
+      }
+      if (tier === 2 && !key && r.n < 3 && !r.loss && !r.named) continue;
+      const hdg = f && f.hdg != null ? f.hdg : ds ? Math.atan2(ds.v - r.v, ds.u - r.u) : r.raidCamp ? Math.atan2(r.raidCamp.v - r.v, r.raidCamp.u - r.u) : null;
+      cand.push({ t: "sq", u: r.u, v: r.v, fac: r.fac, n: r.n, r, hdg, dest: ds, hot,
+        prio: (r.raid ? 1e4 : 0) + (hot ? 8000 : 0) + (f ? 6000 : 0) + (r.loss ? 4000 : 0) + (r.named ? 2000 : 0) - (r.mut ? 500 : 0) + r.n });
+    }
+    for (const a of form.values()) if (a.n >= UNIT.FORM_MIN) { a.u /= a.w; a.v /= a.w; a.prio = 1000 + a.n; cand.push(a); }
+    cand.sort((a, b) => b.prio - a.prio);
+    // declutter: one counter per screen cell, best priority wins, losers add to its "+k" badge.
+    // Threat tags (W._thPlaced, screen boxes from drawThreat) block cells so counters never cover them.
+    const cs = ph ? UNIT.CELL_PHONE : UNIT.CELL_DESK, cap = ph ? UNIT.CAP_PHONE : UNIT.CAP_DESK, occ = new Map(), out = [];
+    const key = (px, py) => (Math.floor(px / cs) + 2048) * 8192 + Math.floor(py / cs) + 2048;
+    for (const b of W._thPlaced || []) for (let x = b[0]; x <= b[2]; x += cs) for (let y = b[1]; y <= b[3]; y += cs) occ.set(key(x, y), null);
+    for (const d of cand) {
+      const p = m.latLngToContainerPoint(LLf(d.u, d.v)), k = key(p.x, p.y);
+      if (occ.has(k)) { const w = occ.get(k); if (w) { w.stack = (w.stack || 0) + 1; w.stackN = (w.stackN || 0) + d.n; } continue; }
+      if (out.length >= cap) break;
+      d.px = p.x; d.py = p.y; d.stack = 0; occ.set(k, d); out.push(d);
+    }
+    W._uGar = new Set(out.filter((d) => d.t === "gar").map((d) => d.camp.id));
+    return { out, tier, alpha, live, src, m };
+  }
+
+  /* ---------------- A8. draw ---------------- */
+  function drawUnits(x, sel, ox, oy) {
+    const lab = W.layers.unitlabels;
+    for (const d of sel.out) {
+      const X = Math.round(d.px + ox), Y = Math.round(d.py + oy), r = d.r;
+      const w = d.t === "tf" ? 30 : d.t === "gar" ? (d.camp.kind === "base" ? 28 : 24) : sel.tier >= 3 ? 24 : 21, h = w * 2 / 3;
+      const st = d.camp && d.camp.st, contested = !!(st && (st.state === "CONTESTED" || st.underAttack));
+      const s = sprite({ fac: d.fac, icon: d.t === "gar" ? "inst" : d.t === "tf" ? "inf" : unitIcon(r), w, dashed: !sel.live,
+        raid: !!(r && r.raid), split: contested && st.vs && st.vs !== "?" ? name(st.vs) : "", ex: st && st.observedDiffers && d.camp.owner0 !== st.owner ? d.camp.owner0 : "" });
+      if (d.dest && sel.tier >= 2) {   // Zone Wanderers destination: dashed route + place name
+        const q = sel.m.latLngToContainerPoint(LLf(d.dest.u, d.dest.v)), qx = q.x + ox, qy = q.y + oy;
+        x.setLineDash([4, 4]); x.lineWidth = 1.6; x.strokeStyle = color(d.fac); x.beginPath(); x.moveTo(X, Y); x.lineTo(qx, qy); x.stroke(); x.setLineDash([]);
+        if (lab && d.dest.near) txt(x, "→ " + d.dest.near.name, qx + 4, qy, "700 10px system-ui", color(d.fac), "left", 3);
+      }
+      x.globalAlpha = sel.alpha; x.drawImage(s.c, X - s.ax, Y - s.ay, s.cw, s.ch); x.globalAlpha = 1;
+      if (d.t === "gar") txt(x, String(d.n), X, Y + 0.5, "800 " + Math.round(h * 0.62) + "px system-ui", "#F2EAD3", "center", 2.5);
+      else {
+        echelon2d(x, X, Y - h / 2 - 3, echelon(d.n), d.t === "tf");
+        if (lab && sel.tier >= 1) { const lost = r && r.loss; txt(x, lost ? d.n + "/" + lost.of : String(d.n), X + w / 2 + 3, Y + 1, "800 10px system-ui", lost ? "#ff9a6a" : "#F2EAD3", "left", 3); }
+      }
+      if (r && r.loss && r.loss.of) {   // strength bar: cream = left, red = lost
+        const f = clamp(d.n / r.loss.of, 0, 1), y0 = Y + h / 2 + 3;
+        x.fillStyle = "#0b0a08"; x.fillRect(X - w / 2 - 1, y0 - 1, w + 2, 5); x.fillStyle = "#E8D9A8"; x.fillRect(X - w / 2, y0, w * f, 3); x.fillStyle = "#ff5a3c"; x.fillRect(X - w / 2 + w * f, y0, w * (1 - f), 3);
+      }
+      if (d.stack) txt(x, "+" + d.stack, X + w / 2 + 2, Y - h / 2 - 3, "800 9px system-ui", "#E8D9A8", "left", 3);
+      if (d.hdg != null) staff(x, X, Y, w, h, d.hdg, color(d.fac));
+      if (lab && sel.tier >= 3 && r && r.named) {
+        const tag = String(r.named.callsign || "").split(" ").pop(), star = r.named.tier && r.named.tier !== "Rookie" ? "★" : "";
+        txt(x, star + tag, X - w / 2 - 3, Y + h / 2 - 2, "700 9px system-ui", "#E8D9A8", "right", 3);
+      }
+      if (lab && sel.tier >= 3 && d.t === "sq" && !r.mut) txt(x, ABBR[d.fac] || "", X + w / 2 + 3, Y + 11, "700 8.5px system-ui", "#cfc6a8", "left", 2.5);   // APP-6 field: higher formation, lower right
+    }
+  }
+
+  /* ---------------- A9. the layer: one canvas in pane warUnits, pre-drawn margin, no DOM per unit ---------------- */
+  const UnitCanvas = L.Layer.extend({
+    onAdd(m) {
+      this._m = m; this._c = L.DomUtil.create("canvas", "wm-units", m.getPane("warUnits"));
+      m.on("zoomstart", this._hide, this).on("moveend zoomend resize", this.redrawSoon, this).on("move", this._drift, this); this.redrawSoon();
+    },
+    onRemove(m) {
+      m.off("zoomstart", this._hide, this).off("moveend zoomend resize", this.redrawSoon, this).off("move", this._drift, this);
+      L.DomUtil.remove(this._c); this._m = null; W._uDrawn = null; W._uGar = new Set(); W._uKey = null;
+    },
+    _hide() { this._c.style.visibility = "hidden"; },
+    redrawSoon() { if (!this._raf) this._raf = requestAnimationFrame(() => { this._raf = 0; this.redraw(true); }); },
+    // a continuous front sweep may never fire moveend: redraw once 60 % of the margin is used, at most every 300 ms
+    _drift() {
+      if (!this._lp0) return; const p = this._m.containerPointToLayerPoint([0, 0]);
+      if ((Math.abs(p.x - this._lp0.x) > this._mx * 0.6 || Math.abs(p.y - this._lp0.y) > this._my * 0.6) && performance.now() - (this._tLast || 0) > 300) this.redrawSoon();
+    },
+    redraw(viewChanged) {
+      const m = this._m; if (!m || !m._loaded) return;
+      if (!W.layers.units || W.replayT) { this._c.style.visibility = "hidden"; W._uDrawn = []; return; }   // squads are not stored for replay
+      // poll path: skip when nothing the layer reads has changed (snapshot mode then costs nothing)
+      const k = [W.sq && W.sq.rev, (dataObj() || {}).generated, W.battles.filter((b) => b.state === "active").length, W.thList && W.thList.length, W._sig, W.layers.fog, W.layers.unitlabels].join("|");
+      if (!viewChanged && k === W._uKey) return; W._uKey = k;
+      const t0 = performance.now(), ph = isPhone(), pad = ph ? UNIT.PAD_PHONE : UNIT.PAD_DESK, sz = m.getSize();
+      const mx = Math.round(sz.x * pad), my = Math.round(sz.y * pad), cw = sz.x + 2 * mx, ch = sz.y + 2 * my;
+      const dpr = Math.min(window.devicePixelRatio || 1, ph ? UNIT.DPR_PHONE : UNIT.DPR_DESK), c = this._c;
+      if (c.width !== Math.round(cw * dpr) || c.height !== Math.round(ch * dpr)) { c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); c.style.width = cw + "px"; c.style.height = ch + "px"; }
+      L.DomUtil.setPosition(c, m.containerPointToLayerPoint([-mx, -my]));
+      this._lp0 = m.containerPointToLayerPoint([0, 0]); this._mx = mx; this._my = my;
+      const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, cw, ch);
+      const sel = selectUnits(m, pad); drawUnits(x, sel, mx, my);
+      W._uDrawn = sel.out; W._uSel = sel; c.style.visibility = "";
+      this._tLast = performance.now(); W.perf.unitsMs = Math.round(this._tLast - t0);
+      const gk = [...W._uGar].join(); if (gk !== W._uGarK) { W._uGarK = gk; drawCamps(W.replayStates); }   // hide camp dots under counters
+    }
+  });
+
+  /* ---------------- A10. tap -> popup (the canvas is not interactive; hit-test the drawn list) ---------------- */
+  function unitAt(cp) {
+    const L0 = W.unitLayer && W.unitLayer._lp0; if (!W._uDrawn || !L0) return null;
+    const n0 = M().containerPointToLayerPoint([0, 0]), sx = n0.x - L0.x, sy = n0.y - L0.y; let best = null, bd = 18 * 18;
+    for (const d of W._uDrawn) { const dx = d.px - sx - cp.x, dy = d.py - sy - cp.y, q = dx * dx + dy * dy; if (q < bd) { bd = q; best = d; } }
+    return best;
+  }
+  function unitPopup(d) {
+    const sel = W._uSel || {}, when = sel.live ? "live" : sel.src === "tracker" ? "Zone Wanderers tracker" : "last seen " + etTime(W.sqT) + " (" + ago(now() - W.sqT) + " ago)";
+    const foot = (u, v, region, id) => `<br><span class="wm-dim">${esc(region || "")} · ${gridRef(u, v)} · ${when}${id ? " · " + esc(id) : ""}</span>`;
+    if (d.t === "gar") {
+      const c = d.camp, st = c.st;
+      return `${unitSVG(d.fac, "inst", d.n, { ex: st.observedDiffers ? c.owner0 : "" })} <b>${esc(c.name || c.region || "Camp")}</b> garrison<br>` +
+        `<b style="color:${color(d.fac)}">${esc(d.fac)}</b> ${d.n} men in ${d.g.sq.length} squad${d.g.sq.length > 1 ? "s" : ""}${st.observedDiffers ? ` · taken from <span style="color:${color(c.owner0)}">${esc(c.owner0)}</span>` : ""}` +
+        d.g.sq.slice(0, 6).map((r) => `<br>${r.n} · ${esc(r.roles || "")}${r.loss ? ` · <span style="color:#ff9a6a">lost ${r.loss.lost} of ${r.loss.of}</span>` : ""}`).join("") + foot(c.u, c.v, c.region);
+    }
+    if (d.t === "tf") return `${unitSVG(d.fac, "inf", d.n, { tf: 1 })} <b style="color:${color(d.fac)}">${esc(d.fac)}</b> ${d.n} men in ${d.sq.length} squads (${ECH_NAME[echelon(d.n)]}-size group, aggregated at this zoom)` +
+      d.sq.sort((a, b) => b.n - a.n).slice(0, 6).map((r) => `<br>${r.n} · ${esc(r.act || r.status || "")} · ${esc(r.roles || "")}`).join("") + foot(d.u, d.v, d.sq[0].region);
+    const r = d.r, actLine = r.actD ? `${esc(r.act)} <span class="wm-dim">(${esc(r.src || "")}: ${esc(r.actD)})</span>` : esc(r.act || "");
+    return `${unitSVG(r.fac, unitIcon(r), r.n, { raid: !!r.raid, dashed: !sel.live })} <b style="color:${color(r.fac)}">${esc(r.mut ? r.kind || "Mutants" : r.fac)}</b> ${r.n} ${r.mut ? "" : "men · " + ECH_NAME[echelon(r.n)]}` +
+      (r.named ? `<br>${esc(r.named.callsign)} · ${esc(r.named.tier || "")}${r.named.battles ? " · " + r.named.battles + " battles, " + r.named.kills + " kills" : ""}` : "") +
+      (r.roles ? `<br>${esc(r.roles)}` : "") + `<br>${actLine}` +
+      (r.raid ? `<br><b style="color:#ff5a3c">Capture march (${esc(r.raid.mode)})</b> on a ${esc(r.raid.target)} camp${r.raidCamp ? " → " + esc(r.raidCamp.name || r.raidCamp.region || "camp") : ""}` : "") +
+      (d.dest && d.dest.near ? `<br>Heading for ${esc(d.dest.near.name)}` : d.hdg != null ? "" : r.moving ? `<br><span class="wm-dim">moving, heading unknown (one snapshot)</span>` : "") +
+      foot(r.u, r.v, r.region, r.id);
+  }
+
+  /* ---------------- A11. assault arrows: APP-6 axis-of-advance polygons for threat links ----------------
+     main attack (primary link) = filled arrow in the attacker's colour; supporting (w >= 0.3) = open outline.
+     phase march = dashed outline + light fill (anticipated), closing = solid, assault = solid + red edge. */
+  function trimEnd(pts, cut) {   // drop `cut` (data px) of length from the end of a polyline
+    const out = pts.slice(); let rem = cut;
+    while (out.length > 1 && rem > 0) {
+      const a = out[out.length - 2], b = out[out.length - 1], d = dpx(a, b);
+      if (d > rem) { const t = (d - rem) / d; out[out.length - 1] = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; rem = 0; } else { out.pop(); rem -= d; }
+    }
+    return out;
+  }
+  function arrowPoly(pts, wTail, wBody, headL, headW) {   // pts tail -> tip in data px; widths in data px
+    const body = trimEnd(pts, headL), n = body.length, Lb = lenCells(body) || 1e-9, left = [], right = [];
+    if (n < 2) return [];
+    let acc = 0;
+    for (let i = 0; i < n; i++) {
+      if (i) acc += dpx(body[i], body[i - 1]);
+      const a = body[Math.max(0, i - 1)], b = body[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], dl = Math.hypot(dx, dy) || 1;
+      const hw = (wTail + (wBody - wTail) * (acc / Lb)) / 2;
+      left.push([body[i][0] - dy / dl * hw, body[i][1] + dx / dl * hw]); right.push([body[i][0] + dy / dl * hw, body[i][1] - dx / dl * hw]);
+    }
+    const e = body[n - 1], tip = pts[pts.length - 1], dx = tip[0] - e[0], dy = tip[1] - e[1], dl = Math.hypot(dx, dy) || 1, hx = -dy / dl * headW / 2, hy = dx / dl * headW / 2;
+    return left.concat([[e[0] + hx, e[1] + hy], tip, [e[0] - hx, e[1] - hy]], right.reverse());
+  }
+  const PH_FILL = { march: 0.35, closing: 0.72, assault: 0.9 };
+  // one link -> one polygon, added to G.thlinks (SVG renderer rnd(), pane warLines). Called from drawThreat's link loop.
+  function drawAssaultArrow(m, x, l, pts, grp) {
+    grp = grp || G.thlinks;
+    const per = Math.pow(2, m.getZoom()) * ((typeof S !== "undefined" && S.scale) || 1), px2u = (p) => p / per;   // screen px -> data px
+    const ringR = clamp(16 + 5 * Math.sqrt(x.raw), 18, 58) / 2 + 3, body = trimEnd(pts, px2u(ringR));
+    const w0 = clamp(3 + Math.sqrt(l.n) * 1.8, 4, 12) * (l.primary ? 1 : 0.65), col = color(l.fac);
+    const poly = arrowPoly(body, px2u(w0 * 0.55), px2u(w0), px2u(w0 * 1.6), px2u(w0 * 2)); if (!poly.length) return;
+    const ll_ = poly.map((p) => LLf(p[0], p[1]));
+    if (l.primary) L.polygon(ll_, { pane: "warLines", renderer: rnd(), color: l.ph === "assault" ? "#ff5a3c" : "#0b0a08", weight: l.ph === "assault" ? 1.8 : 1.2,
+      fillColor: col, fillOpacity: PH_FILL[l.ph] || 0.7, dashArray: l.ph === "march" ? "5 4" : null, interactive: false, className: "wm-arr ph-" + l.ph }).addTo(grp);
+    else L.polygon(ll_, { pane: "warLines", renderer: rnd(), color: col, weight: 1.6, fill: false, dashArray: "4 3", interactive: false, className: "wm-arr sup" }).addTo(grp);
+  }
+
+  /* ---------------- OPS layers: active units, held bases, assaults, war points of interest ----------------
+     All unit/base symbology lives in SYM (here) and the .wm-u / .wm-bl / .wm-as / .wm-poi CSS rules, so it can be restyled in one place. */
+  const abbr = (f) => ABBR[name(f)] || String(f || "?").slice(0, 3).toUpperCase();
+  const PH_RANK = { march: 0, closing: 1, assault: 2 };
+  const SYM = W.SYM = {
+    unit: { cellM: [900, 450, 220], max: { desk: 90, phone: 26 }, minMen: 3, box: [30, 18],
+      echelon: (n) => n >= 50 ? "||" : n >= 26 ? "|" : n >= 13 ? "•••" : n >= 7 ? "••" : "•" },
+    base: { minZoomBase: 1, minZoomCamp: 2, max: { desk: 60, phone: 16 } },
+    assault: { maxDistM: 2500, max: { desk: 30, phone: 10 }, label: { assault: "ASSAULT", closing: "CLOSING", march: "MARCH" },
+      col: { assault: "#ff5a3c", closing: "#ff9a6a", march: "#E8D9A8" } },
+    poi: { capture: ["⚑", "#E0B43A", "CAPTURED"], contested: ["◆", "#ff9a6a", "CONTESTED"], lair: ["✸", "#c9c2a8", "LAIR UNDER THREAT"],
+      loss: ["✚", "#C8352E", "LOSSES"], battle: ["✕", "#ff5a3c", "BATTLE"], max: { desk: 30, phone: 10 } },
+  };
+  const campName = (c) => c.name || (c.region ? c.region + " " + (c.kind === "base" ? "base" : "camp") : "Camp") + " " + gridRef(c.u, c.v);
+  const garrison = (c) => (c.st && c.st.occ || []).filter(([f]) => f === c.st.owner).reduce((a, [, n]) => a + n, 0);
+  const boxHit = (placed, b) => placed.some((q) => q[0] < b[2] && b[0] < q[2] && q[1] < b[3] && b[1] < q[3]);
+  // squads outside a camp their own faction holds (garrisons show on the base labels instead)
+  function opsUnits() {
+    const { rows, src } = thRows(), hsig = campSig();
+    if (W._opsU && W._opsU.rows === rows && W._opsU.sig === hsig && W._opsU.n === rows.length) return W._opsU;
+    const own = W.camps.filter((c) => c.kind !== "mutant" && c.st && holds(c.st)), cg = grid(own, m2px(180), (c) => c.u, (c) => c.v), list = [];
+    for (const r of rows) {
+      if (r.mut || !(r.n > 0) || r.u == null) continue;
+      let home = false; cg.each(r.u, r.v, m2px(180), (c, d) => { if (!home && c.st.owner === r.fac && d <= m2px(rOcc(c))) home = true; });
+      if (!home) list.push(r);
+    }
+    return (W._opsU = { rows, sig: hsig, n: rows.length, src, list, total: rows.filter((r) => !r.mut).length });
+  }
+  function drawBases() {   // who holds each base: faction code + garrison men under the camp marker
+    G.bases.clearLayers(); if (!W.layers.bases || !W.layers.camps || W.replayT) return;
+    const m = M(); if (!m._loaded) return;
+    const z = m.getZoom(), z0 = baseZ(), phone = !(W.view && W.view.desk), vb = m.getBounds().pad(TOUR.on ? 0.6 : 0.1), placed = [], max = SYM.base.max[phone ? "phone" : "desk"];
+    if (z < z0 + SYM.base.minZoomBase) return;   // Zone view: the coloured camp markers already show the holder
+    const list = W.camps.filter((c) => c.kind !== "mutant" && c.st && holds(c.st) && (c.kind === "base" || z >= z0 + SYM.base.minZoomCamp) && vb.contains(LLf(c.u, c.v)))
+      .sort((a, b) => (b.kind === "base") - (a.kind === "base") || garrison(b) - garrison(a));
+    for (const c of list) {
+      if (placed.length >= max) break;
+      if (W.layers.units && W._uGar && W._uGar.has(c.id)) continue;   // the garrison counter already shows holder + men
+      const g = garrison(c), txt = abbr(c.st.owner) + (g ? " " + g : ""), w = 8 + txt.length * 7;
+      const p = m.latLngToContainerPoint(LLf(c.u, c.v)), box = [p.x - w / 2, p.y + 8, p.x + w / 2, p.y + 22];
+      if (boxHit(placed, box)) continue; placed.push(box);
+      const cfg = c.st.state === "CONFIG" || !c.st.lastObs;
+      L.marker(LLf(c.u, c.v), { pane: "warCamps", interactive: false, keyboard: false, icon: L.divIcon({ className: "wm-blw", iconSize: [0, 0],
+        html: `<span class="wm-bl${cfg ? " cfg" : ""}${c.st.state === "CONTESTED" ? " con" : ""}" style="--c:${color(c.st.owner)}" title="${esc(c.st.owner)}${cfg ? " (config owner)" : ""}">${esc(txt)}</span>` }) }).addTo(G.bases);
+    }
+  }
+  function opsAssaults() {   // capture marches grouped per target camp and attacking faction, from the threat model's march links
+    if (W._opsA && W._opsA.src === W.thList) return W._opsA.list;
+    const g = new Map();
+    for (const x of W.thList || []) for (const l of x.links) {
+      if (!l.primary || l.dm > SYM.assault.maxDistM) continue;
+      const k = x.c.id + "|" + l.fac, e = g.get(k) || g.set(k, { id: k, fac: l.fac, n: 0, w: 0, su: 0, sv: 0, ph: "march", dm: 1e9, c: x.c, owner: x.owner, x, sq: 0, eta: null }).get(k);
+      const wt = l.n || 1; e.n += l.n; e.sq++; e.w += wt; e.su += l.u * wt; e.sv += l.v * wt; e.dm = Math.min(e.dm, l.dm);
+      if (l.eta != null) e.eta = e.eta == null ? l.eta : Math.min(e.eta, l.eta);
+      if (PH_RANK[l.ph] > PH_RANK[e.ph]) e.ph = l.ph;
+    }
+    const list = [...g.values()].map((e) => Object.assign(e, { u: e.su / e.w, v: e.sv / e.w })).sort((a, b) => PH_RANK[b.ph] - PH_RANK[a.ph] || b.n - a.n);
+    W._opsA = { src: W.thList, list }; return list;
+  }
+  function drawAssaults() {
+    G.assaults.clearLayers(); if (!W.layers.assaults || W.replayT) return;
+    const m = M(); if (!m._loaded) return;
+    const phone = !(W.view && W.view.desk), vb = m.getBounds().pad(TOUR.on ? 0.6 : 0.1), placed = [], max = SYM.assault.max[phone ? "phone" : "desk"];
+    let k = 0;
+    for (const a of opsAssaults()) {
+      if (k >= max) break;
+      if (!vb.contains(LLf(a.u, a.v)) && !vb.contains(LLf(a.c.u, a.c.v))) continue; k++;
+      const col = color(a.fac), sc = SYM.assault.col[a.ph];
+      if (!W.layers.thlinks) {   // the threat links already draw the march arrow; draw our own only when they are off
+        L.polyline([LLf(a.u, a.v), LLf(a.c.u, a.c.v)], { pane: "warLines", renderer: rnd(), color: "#0b0a08", weight: 6, opacity: .7, interactive: false }).addTo(G.assaults);
+        L.polyline([LLf(a.u, a.v), LLf(a.c.u, a.c.v)], { pane: "warLines", renderer: rnd(), color: col, weight: 3.5, opacity: .95, dashArray: a.ph === "march" ? "8 6" : null, interactive: false }).addTo(G.assaults);
+        const deg = Math.atan2(a.c.v - a.v, a.c.u - a.u) * 180 / Math.PI;
+        L.marker(LLf(a.c.u, a.c.v), { pane: "warThreat", interactive: false, keyboard: false, icon: L.divIcon({ className: "wm-tha", iconSize: [0, 0], html: `<i style="--c:${col};transform:rotate(${deg}deg) translate(-14px,-50%)"></i>` }) }).addTo(G.assaults);
+      }
+      const p = m.latLngToContainerPoint(LLf(a.u, a.v)), txt = `${SYM.assault.label[a.ph]} · ${abbr(a.fac)} ×${a.n} → ${abbr(a.owner)}`, w = phone ? 110 : 150;
+      const box = [p.x - w / 2, p.y - 34, p.x + w / 2, p.y - 18], lab = !boxHit(placed, box); if (lab) placed.push(box);
+      L.marker(LLf(a.u, a.v), { pane: "warForce", keyboard: false, icon: L.divIcon({ className: "wm-asw", iconSize: [22, 22], iconAnchor: [11, 11],
+        html: `${W.layers.units ? "" : `<div class="wm-asx ${a.ph}" style="--c:${col};--s:${sc}"></div>`}${lab ? `<span class="wm-as" style="--c:${col};--s:${sc}">${esc(txt)}</span>` : ""}` }) })
+        .bindPopup(() => assaultPopup(a), { maxWidth: 290 }).addTo(G.assaults);
+    }
+  }
+  function assaultPopup(a) {
+    return `<b style="color:${SYM.assault.col[a.ph]}">${SYM.assault.label[a.ph]}</b> · <b style="color:${color(a.fac)}">${esc(a.fac)}</b> ×${a.n} (${a.sq} squad${a.sq > 1 ? "s" : ""})<br>` +
+      `Target <b>${esc(campName(a.c))}</b> held by <span style="color:${color(a.owner)}">${esc(a.owner)}</span> · ${a.dm} m away${a.eta ? " · ETA " + mmss(a.eta) : ""}<br>` +
+      `<span class="wm-dim">${esc(a.c.region || "")} · ${gridRef(a.c.u, a.c.v)} · ZonePulse capture march, stage by distance (assault = inside the camp)</span>`;
+  }
+  function opsPois() {   // contested camps, captures, lairs under threat, heavy losses, live battles (battles drawn by their own layer)
+    const sig = [W.thList && W.thList.length, (W.flips || []).length, (W.captures || []).length, campSig().length, W.battles.length, (thRows().rows || []).length].join("|");
+    if (W._opsP && W._opsP.sig === sig && now() - W._opsP.t < 20) return W._opsP.list;
+    const T = feedNow(), out = [], seen = new Set();
+    for (const c of W.camps) if (c.kind !== "mutant" && c.st && (c.st.state === "CONTESTED" || c.st.underAttack)) {
+      const occ = (c.st.occ || []).slice(0, 3);
+      out.push({ k: "contested", id: "c" + c.id, u: c.u, v: c.v, title: campName(c), fac: c.st.owner, s: 60 + garrison(c),
+        sub: `${c.st.owner} hold · ${occ.map(([f, n]) => f + " " + n).join(", ") || "fighting reported"}` }); seen.add(c.id);
+    }
+    for (const e of W.captures || []) if (e.type === "captured" && T - e.t < 6 * 3600 && !seen.has(e.id)) {
+      out.push({ k: "capture", id: "e" + e.id + e.t, u: e.u, v: e.v, title: e.name, fac: e.to, s: 70 - (T - e.t) / 600, sub: `${e.from} → ${e.to} · ${ago(T - e.t)} ago` }); seen.add(e.id); }
+    for (const f of (W.flips || []).slice(0, 15)) if (!seen.has(f.id)) {
+      out.push({ k: "capture", id: "f" + f.id, u: f.u, v: f.v, title: f.name, fac: f.to, s: 25 + f.n, sub: `held by ${f.to} (${f.n} men), config owner ${Object.keys(f.froms || {}).join(" / ") || f.from}` }); seen.add(f.id); }
+    // lair under threat: human squads that are NOT sitting in their own camp, within 120 m of a lair that is not itself inside a human camp
+    const { rows } = thRows(), hum = opsUnits().list, rg = grid(hum, m2px(120), (r) => r.u, (r) => r.v);
+    const heldIdx = grid(W.camps.filter((c) => c.kind !== "mutant" && c.st && holds(c.st)), m2px(160), (c) => c.u, (c) => c.v);
+    for (const c of W.camps) if (c.kind === "mutant") {
+      let inCamp = false; heldIdx.each(c.u, c.v, m2px(160), () => { inCamp = true; }); if (inCamp) continue;
+      const by = new Map(); rg.each(c.u, c.v, m2px(120), (r) => by.set(r.fac, (by.get(r.fac) || 0) + r.n));
+      const top = [...by.entries()].sort((a, b) => b[1] - a[1]); if (!top.length || top[0][1] < 6) continue;
+      out.push({ k: "lair", id: "l" + c.id, u: c.u, v: c.v, title: (c.name || "Mutant lair") + (c.region ? " · " + c.region : ""), fac: top[0][0], s: 15 + top[0][1],
+        sub: top.slice(0, 2).map(([f, n]) => `${f} ×${n}`).join(" + ") + " within 120 m" + (c.st && c.st.mut ? " · mutants present" : "") });
+    }
+    const lr = new Map();
+    for (const r of rows) if (r.loss && !r.mut) { const k = r.fac + "|" + r.region, e = lr.get(k) || lr.set(k, { fac: r.fac, region: r.region, lost: 0, sq: 0, su: 0, sv: 0 }).get(k); e.lost += r.loss.lost; e.sq++; e.su += r.u; e.sv += r.v; }
+    for (const e of lr.values()) if (e.lost >= 5) out.push({ k: "loss", id: "x" + e.fac + e.region, u: e.su / e.sq, v: e.sv / e.sq, title: `${e.fac} losses · ${e.region || "?"}`, fac: e.fac, s: 10 + e.lost, sub: `${e.sq} squads lost ${e.lost} men recently` });
+    for (const b of W.battles) if (b.state !== "ended") out.push({ k: "battle", id: "b" + b.id, u: b.u, v: b.v, title: battleLabel(b), fac: (b.sides[0] || {}).f, s: 80 + b.lost, sub: `${b.state} · ${b.lost} lost · ${b.grid}`, noDraw: true });
+    out.sort((a, b) => b.s - a.s);
+    W._opsP = { sig, t: now(), list: out }; return out;
+  }
+  function drawPois() {
+    G.poi.clearLayers(); if (!W.layers.poi || W.replayT) return;
+    const m = M(); if (!m._loaded) return;
+    const z = m.getZoom(), z0 = baseZ(), phone = !(W.view && W.view.desk), vb = m.getBounds().pad(TOUR.on ? 0.6 : 0.1), placed = [], max = SYM.poi.max[phone ? "phone" : "desk"];
+    let k = 0;
+    for (const p of opsPois()) {
+      if (p.noDraw || k >= max || !vb.contains(LLf(p.u, p.v))) continue;
+      if (p.k === "lair" && z < z0 + 1) continue;
+      const [g, col, lab] = SYM.poi[p.k], q = m.latLngToContainerPoint(LLf(p.u, p.v)), box = [q.x - 9, q.y - 9, q.x + 9, q.y + 9];
+      if (boxHit(placed, box)) continue; placed.push(box); k++;
+      const tb = [q.x + 10, q.y - 8, q.x + 10 + (phone ? 90 : 130), q.y + 8], tag = z >= z0 + 1.5 && !boxHit(placed, tb); if (tag) placed.push(tb);
+      L.marker(LLf(p.u, p.v), { pane: "warTop", keyboard: false, icon: L.divIcon({ className: "wm-poiw", iconSize: [18, 18], iconAnchor: [9, 9],
+        html: `<div class="wm-poi" style="--c:${col}"><b>${g}</b></div>${tag ? `<span class="wm-poit" style="--c:${col}">${esc(lab)}</span>` : ""}` }) })
+        .bindPopup(`<b style="color:${col}">${g} ${esc(lab)}</b> · <b>${esc(p.title)}</b><br>${esc(p.sub)}<br><span class="wm-dim">${gridRef(p.u, p.v)}</span>`, { maxWidth: 280 }).addTo(G.poi);
+    }
+  }
+  function drawOps() { drawBases(); drawAssaults(); drawPois(); }
+  W.ops = { units: opsUnits, assaults: opsAssaults, pois: opsPois, draw: drawOps };
+  function opsSitrep() {
+    const A = opsAssaults(), P = opsPois().filter((p) => p.k !== "battle"), U = opsUnits();
+    let h = `<div class="wm-h">Active assaults (${A.length})</div>`;
+    h += A.slice(0, 6).map((a) => `<div class="wm-row"><div class="wm-main"><div class="wm-t"><span class="wm-pill" style="--c:${SYM.assault.col[a.ph]}">${SYM.assault.label[a.ph]}</span><b style="color:${color(a.fac)}">${esc(a.fac)} ×${a.n}</b> → ${esc(campName(a.c))}</div>` +
+      `<div class="wm-s"><span style="color:${color(a.owner)}">${esc(a.owner)}</span> hold · ${a.dm} m · ${esc(a.c.region || "")} ${gridRef(a.c.u, a.c.v)}</div></div><button class="wm-go" data-go="p:${a.c.u},${a.c.v}">Go</button></div>`).join("") ||
+      `<div class="wm-dim">${U.src === "tracker" || U.src === "none" ? "Assaults need the home squad feed; this copy doesn't have it." : "No capture marches in the squad data."}</div>`;
+    h += `<div class="wm-h">War points of interest (${P.length})</div>` + P.slice(0, 6).map((p) => { const [g, col, lab] = SYM.poi[p.k];
+      return `<div class="wm-row"><div class="wm-main"><div class="wm-t"><span class="wm-pill" style="--c:${col}">${g} ${lab}</span>${esc(p.title)}</div><div class="wm-s">${esc(p.sub)}</div></div><button class="wm-go" data-go="p:${p.u},${p.v}">Go</button></div>`; }).join("");
+    h += `<div class="wm-dim" style="margin-top:4px">Units: ${U.list.length} squads outside their own camps of ${U.total} (${U.src === "live" ? "live" : U.src === "snapshot" ? "last snapshot" : U.src === "tracker" ? "tracker squads only" : "no squad feed"}). Garrisons are counted on base labels.</div>`;
+    return h;
+  }
+
+  /* ---------------- OPS tour: assaults first, then threatened / contested places, then held bases ---------------- */
+  function opsStops() {
+    const R = tourRegion(), ok = (u, v) => inRegion(u, v, R), out = [];
+    const add = (s) => { if (!out.some((o) => dpx([o.u, o.v], [s.u, s.v]) < m2px(250))) out.push(s); };
+    opsAssaults().filter((a) => ok(a.c.u, a.c.v)).slice(0, 8).forEach((a) => add({ k: "assault", a, u: 0.6 * a.c.u + 0.4 * a.u, v: 0.6 * a.c.v + 0.4 * a.v, id: "a" + a.id }));
+    const th = tourClusters().slice(0, 6).map((g) => ({ k: "threat", g, u: g.cu, v: g.cv, id: "t" + g.id, s: g.s }));
+    const po = opsPois().filter((p) => ok(p.u, p.v) && p.k !== "battle").slice(0, 8).map((p) => ({ k: "poi", p, u: p.u, v: p.v, id: "p" + p.id, s: p.s }));
+    th.concat(po).sort((a, b) => b.s - a.s).forEach(add);
+    W.camps.filter((c) => c.kind === "base" && c.st && holds(c.st) && ok(c.u, c.v)).sort((a, b) => garrison(b) - garrison(a)).slice(0, 6)
+      .forEach((c) => add({ k: "base", c, u: c.u, v: c.v, id: "b" + c.id }));
+    return out;
+  }
+  W.opsStops = opsStops;
+  function goOps(i) {
+    clearTimers(); TOUR.paused = false;
+    if (!TOUR.olist || !TOUR.olist.length || i >= TOUR.olist.length) { TOUR.olist = opsStops(); i = 0; }
+    if (!TOUR.olist.length) { TOUR.mode = null; return renderCard(); }
+    const n = TOUR.olist.length; TOUR.oi = ((i % n) + n) % n;
+    const s = TOUR.olist[TOUR.oi], S_ = SP(), dwell = clamp(S_.dwell * ({ assault: 0.8, threat: 0.8, poi: 0.55, base: 0.4 }[s.k] || 0.5), 10, 60);
+    TOUR.mode = "ops"; TOUR.cur = s; TOUR.since = now();
+    phase("glide", S_.glide); renderCard(); moveTo(s.u, s.v, S_.glide);
+    later(() => { phase("dwell", dwell); later(() => goOps(TOUR.oi + 1), dwell); }, S_.glide + 0.1);
+  }
+  function opsCard(s, T) {
+    let pill = "", title = "", h = "";
+    if (s.k === "assault") { const a = s.a, sc = SYM.assault.col[a.ph];
+      pill = `<span class="wm-pill" style="--c:${sc}">${SYM.assault.label[a.ph]}</span>`;
+      title = `<span style="color:${color(a.fac)}">${esc(a.fac)} ×${a.n}</span> → ${esc(campName(a.c))}`;
+      h = `<div class="wc-s">Target held by <b style="color:${color(a.owner)}">${esc(a.owner)}</b>${garrison(a.c) ? " (" + garrison(a.c) + " men inside)" : ""} · ${a.sq} squad${a.sq > 1 ? "s" : ""} · nearest ${a.dm} m${a.eta ? " · ETA " + mmss(a.eta) : ""}</div>` +
+        `<div class="wc-s wm-dim">${esc(a.c.region || "")} · ${gridRef(a.c.u, a.c.v)} · camp pressure ${a.x.s}</div>`; }
+    else if (s.k === "threat") { const g = s.g;
+      pill = `<span class="wm-pill" style="--c:${TH_COL[g.lvl]}">PRESSURE ${g.s}</span>`; title = `${esc(g.name)} <span class="wm-dim">${g.grid}</span>`; h = thCardHtml(g, T); }
+    else if (s.k === "poi") { const p = s.p, [g, col, lab] = SYM.poi[p.k];
+      pill = `<span class="wm-pill" style="--c:${col}">${g} ${lab}</span>`; title = esc(p.title); h = `<div class="wc-s">${esc(p.sub)}</div><div class="wc-s wm-dim">${gridRef(p.u, p.v)}</div>`; }
+    else { const c = s.c, st = c.st, g = garrison(c);
+      pill = `<span class="wm-pill" style="--c:${color(st.owner)}">BASE</span>`; title = `${esc(campName(c))} <span class="wm-dim">${gridRef(c.u, c.v)}</span>`;
+      h = `<div class="wc-s">Held by <b style="color:${color(st.owner)}">${esc(st.owner)}</b>${g ? " · " + g + " men inside" : ""} · ${st.state}${c.size ? " · max " + c.size : ""}${!st.lastObs ? " · config owner (not observed)" : ""}</div>` +
+        `${st.occ && st.occ.length ? `<div class="wc-s">Here: ${st.occ.slice(0, 4).map(([f, n]) => `<span style="color:${color(f)}">${esc(f)} ${n}</span>`).join(" · ")}</div>` : ""}<div class="wc-s wm-dim">${esc(c.region || "")}</div>`; }
+    h += `<div class="wc-s wm-dim">Ops stop ${TOUR.oi + 1}/${TOUR.olist.length} · assaults → threatened / contested → bases${TOUR.paused ? " · <b>paused</b>" : ""}</div>`;
+    return { pill, title, h };
+  }
+
+  /* ---------------- FRONT SWEEP: one continuous camera pass along every front line, ordered to minimise jumps ---------------- */
+  function sweepPlan() {
+    const R = tourRegion(), fr = (W.fronts || []).filter((f) => f.pts && f.pts.length > 1 && frontInRegion(f, R));
+    if (!fr.length) return null;
+    const S_ = SP(), vF = 1000 / S_.perKm, vC = vF * 2.5, order = [], left = new Set(fr);
+    let cur = (W.frontOrder || []).find((f) => left.has(f)) || fr[0], rev = false;
+    // start from the hottest front's nearer end to the map centre of the others; then nearest unvisited endpoint each time
+    order.push([cur, rev]); left.delete(cur);
+    while (left.size) {
+      const end = rev ? cur.pts[0] : cur.pts[cur.pts.length - 1]; let best = null, bd = 1e12, br = false;
+      for (const f of left) { const a = dpx(end, f.pts[0]), b = dpx(end, f.pts[f.pts.length - 1]); if (a < bd) { bd = a; best = f; br = false; } if (b < bd) { bd = b; best = f; br = true; } }
+      cur = best; rev = br; order.push([cur, rev]); left.delete(cur);
+    }
+    const pts = [], stepPx = m2px(220);
+    order.forEach(([f, r], fi) => {
+      const raw = r ? f.pts.slice().reverse() : f.pts, n = Math.max(2, Math.ceil((f.lenM || 500) / 220) + 1), path = samplePath(raw, n);
+      if (pts.length) {   // straight connector from the last front's end, flown faster
+        const a = pts[pts.length - 1], b = path[0], d = dpx([a.u, a.v], b), k = Math.max(1, Math.ceil(d / (stepPx * 3)));
+        for (let j = 1; j <= k; j++) { const t = j / k; pts.push({ u: a.u + (b[0] - a.u) * t, v: a.v + (b[1] - a.v) * t, fi, conn: true, dur: Math.max(0.5, d / k / PPM / vC) }); }
+      }
+      const hadConn = pts.length > 0;
+      path.forEach((p, j) => { if (j === 0 && hadConn) return; const prev = j ? path[j - 1] : p; pts.push({ u: p[0], v: p[1], fi, conn: false, dur: j ? Math.max(0.5, dpx(prev, p) / PPM / vF) : 0.5 }); });
+    });
+    let t = 0; const at = pts.map((p) => (t += p.dur));
+    const lenKm = order.reduce((a, [f]) => a + (f.lenM || 0), 0) / 1000;
+    return { order, pts, at, total: t, lenKm, region: R };
+  }
+  W.sweepPlan = sweepPlan;
+  function goSweep(k) {
+    clearTimers(); TOUR.paused = false;
+    if (!TOUR.sw || k == null || k >= TOUR.sw.pts.length) { TOUR.sw = sweepPlan(); k = 0; }
+    if (!TOUR.sw) { TOUR.mode = null; return renderCard(); }
+    TOUR.mode = "sweep"; const P = TOUR.sw, S_ = SP();
+    if (k === 0) {
+      TOUR.si = 0; TOUR.cur = P.order[0][0]; TOUR.since = now(); phase("glide", S_.glide); renderCard();
+      // start the pass only once the glide has really landed (a pan issued while flyTo is still animating is lost)
+      const t0 = performance.now(), tok = (TOUR.swTok = (TOUR.swTok || 0) + 1), go = () => { if (TOUR.swTok === tok && TOUR.mode === "sweep" && TOUR.si === 0 && !TOUR.paused) { TOUR.swTok++; sweepLeg(1); } };
+      M().once("moveend", () => { TOUR.jumps.push({ ms: Math.round(performance.now() - t0), glide: S_.glide, sweep: true }); later(go, 0.1); });
+      moveTo(P.pts[0].u, P.pts[0].v, S_.glide); return later(go, S_.glide + 2);
+    }
+    sweepLeg(k);
+  }
+  function sweepLeg(k) {
+    const P = TOUR.sw; if (!P || TOUR.mode !== "sweep") return;
+    if (k >= P.pts.length) return goSweep(null);   // full loop done: re-plan with the newest fronts and go again
+    const p = P.pts[k], f = P.order[p.fi][0];
+    if (Math.abs(M().getZoom() - TOUR.z) < 0.6) TOUR.z = M().getZoom();   // hold whatever zoom the glide landed on
+    const changed = TOUR.cur !== f; TOUR.si = k; TOUR.cur = f;
+    TOUR.phase = "sweep"; TOUR.phaseT0 = now() - (P.at[k - 1] || 0); TOUR.phaseLen = P.total;
+    moveTo(p.u, p.v, p.dur, 0, 0, true);
+    if (changed) renderCard();
+    later(() => sweepLeg(k + 1), p.dur);
+  }
+  function sweepStepFront(dir) {
+    const P = TOUR.sw; if (!P) return goSweep(null);
+    const fi = P.pts[TOUR.si || 0].fi, target = clamp(fi + dir, 0, P.order.length - 1);
+    let k = P.pts.findIndex((p) => p.fi === target && !p.conn); if (k < 0) k = 0;
+    clearTimers(); TOUR.paused = false; TOUR.mode = "sweep"; TOUR.cur = P.order[target][0]; TOUR.si = k;
+    const S_ = SP(); phase("glide", S_.glide); renderCard(); moveTo(P.pts[k].u, P.pts[k].v, S_.glide); later(() => sweepLeg(k + 1), S_.glide + 0.1);
+  }
+  function sweepCard(T) {
+    const P = TOUR.sw, f = TOUR.cur, fi = P ? P.pts[TOUR.si || 0].fi : 0, done = P ? (P.at[(TOUR.si || 1) - 1] || 0) / P.total : 0;
+    const pill = `<span class="wm-pill" style="--c:#E0B43A">FRONT SWEEP</span>`;
+    const title = f ? `<span style="color:${color(f.a)}">${esc(f.a)}</span> ✕ <span style="color:${color(f.b)}">${esc(f.b)}</span>` : "Front sweep";
+    const h = `<div class="wc-s">Front ${fi + 1}/${P ? P.order.length : 0} · ${f ? (f.lenM / 1000).toFixed(1) + " km" : ""}${f && f.gain ? " · <b>" + esc(f.gain) + "</b> gaining" : ""} · ${f ? gridRef(...f.mid) : ""}</div>` +
+      `<div class="wc-s wm-dim">One continuous pass over ${P ? P.lenKm.toFixed(1) : 0} km of front${P && P.region ? " in " + esc(P.region) : " across the Zone"} · ${Math.round(done * 100)}% · loop ${P ? mmss(P.total) : ""}${TOUR.paused ? " · <b>paused</b>" : ""} · no battle cut-ins</div>`;
+    return { pill, title, h };
+  }
   function renderAll(full) {   // territory + lines only when they changed (the territory PNG is the expensive part)
     const T = W.replayT || now();
     const lsig = W.fronts.map((f) => f.key + (f.gain || "") + (f.battles.some((b) => b.state === "active") ? "!" : "")).join(",") + "|" + W.borders.length + JSON.stringify(W.layers);
     if (full || W._terrDrawn !== W.terr || W._terrLayers !== W.layers.territory + "" + W.layers.contested) { drawTerritory(W.terr); W._terrDrawn = W.terr; W._terrLayers = W.layers.territory + "" + W.layers.contested; }
     if (full || W._lsig !== lsig) { drawLines(); W._lsig = lsig; }
-    drawCamps(W.replayStates); drawBattles(T); drawForces(); drawRing(); drawThreat(); drawThreatZones(full);
+    if (W.unitLayer && W.unitLayer._m) W.unitLayer.redraw(!!full);
+    drawCamps(W.replayStates); drawBattles(T); drawForces(); drawRing(); drawThreat(); drawThreatZones(full); drawOps();
   }
 
   /* ---------------- THREAT rendering: rings, links, pressure zones ---------------- */
@@ -986,7 +1585,7 @@
   }
   function thTagHtml(x, phone) {
     const att = x.by.length ? x.by : x.near.slice(0, 1), ar = trendArrow(x.trend);
-    const who = att.slice(0, phone ? 1 : 2).map(([f, n]) => `${esc(phone ? f.slice(0, 3).toUpperCase() : f)} ×${n}`).join(" + ");
+    const who = att.slice(0, phone ? 1 : 2).map(([f, n]) => `${esc(phone ? (ABBR[f] || f.slice(0, 3).toUpperCase()) : f)} ×${n}`).join(" + ");
     return `<span class="wm-tag th${x.lvl}">⚠ ${x.s}${ar ? " " + ar : ""}${who ? " · " + who : ""}${x.tier === "inferred" ? " ?" : ""}</span>`;
   }
   function quad(a, b, bend, n) {   // quadratic curve a->b bowed to the left of travel
@@ -996,7 +1595,9 @@
   }
   const thRingMk = new Map();
   function drawThreat() {
-    const m = M(), z = m.getZoom(), z0 = baseZ(), phone = !(W.view && W.view.desk), list = W.replayT ? (W.replayTh || []) : (W.thList || []);
+    const m = M();
+    if (!m._loaded) { if (!W._thWait) { W._thWait = true; m.whenReady(() => { W._thWait = false; drawThreat(); }); } return; }   // war mode restored before the map has a view
+    const z = m.getZoom(), z0 = baseZ(), phone = !(W.view && W.view.desk), list = W.replayT ? (W.replayTh || []) : (W.thList || []);
     const keep = new Set(), placed = [], vb = m.getBounds().pad(TOUR.on ? 0.8 : 0.15), mb = m.getBounds();
     // rings (+ tag on the ring marker, collision-culled in screen space, best score first)
     if (W.layers.threat) for (const x of list) {
@@ -1013,18 +1614,15 @@
       if (!G.threat.hasLayer(mk)) mk.addTo(G.threat); keep.add(x.c.id);
     }
     for (const [id, mk] of thRingMk) if (!keep.has(id)) { G.threat.removeLayer(mk); thRingMk.delete(id); }
+    W._thPlaced = placed;   // threat tag boxes: unit counters keep out of them
     // links: raider -> target camp (attacker colour, animated dash), inferred origin camp -> raider (dotted, zoomed in)
     const lsig = W.layers.thlinks && !W.replayT ? list.map((x) => x.links.filter((l) => l.primary).map((l) => l.id + l.ph + l.n).join()).join(";") + z.toFixed(1) : "off";
     if (lsig === W._thLsig) return; W._thLsig = lsig; G.thlinks.clearLayers(); if (lsig === "off") return;
     const links = []; for (const x of list) for (const l of x.links) if (l.primary || l.w >= 0.3) links.push([x, l]);
     links.sort((a, b) => b[1].n * b[1].w - a[1].n * a[1].w);
     for (const [x, l] of links.slice(0, z >= z0 + 2 ? 200 : phone ? 12 : 40)) {
-      const col = color(l.fac), pts = quad([l.u, l.v], [x.c.u, x.c.v], 0.18, 14), ll_ = pts.map((p) => LLf(...p));
-      const wt = (1.5 + Math.sqrt(l.n) * 0.9) * (l.primary ? 1 : 0.6);
-      L.polyline(ll_, { pane: "warLines", renderer: rnd(), color: "#0b0a08", weight: wt + 2.5, opacity: 0.7, interactive: false }).addTo(G.thlinks);
-      L.polyline(ll_, { pane: "warLines", renderer: rnd(), color: col, weight: wt, opacity: l.primary ? 0.95 : 0.5, interactive: false, className: "wm-thl ph-" + l.ph }).addTo(G.thlinks);
-      const a = pts[pts.length - 2], b = pts[pts.length - 1], deg = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
-      L.marker(LLf(...b), { pane: "warThreat", interactive: false, keyboard: false, icon: L.divIcon({ className: "wm-tha", iconSize: [0, 0], html: `<i style="--c:${col};transform:rotate(${deg}deg) translate(-${Math.round(clamp(16 + 5 * Math.sqrt(x.raw), 18, 58) / 2 + 12)}px,-6px)"></i>` }) }).addTo(G.thlinks);
+      const col = color(l.fac), pts = quad([l.u, l.v], [x.c.u, x.c.v], 0.18, 14);
+      drawAssaultArrow(m, x, l, pts);   // tapered APP-6 axis of advance (march dashed, closing solid, assault red edge)
       if (z >= z0 + 2 && l.primary) {   // inferred origin: nearest camp the raider's faction holds
         const o = nearestCamp(l.u, l.v, 1200, (c) => c.kind !== "mutant" && c.st && c.st.owner === l.fac && holds(c.st));
         if (o) L.polyline([LLf(o.u, o.v), LLf(l.u, l.v)], { pane: "warLines", renderer: rnd(), color: col, weight: 1.2, opacity: 0.55, dashArray: "1 5", interactive: false }).addTo(G.thlinks);
@@ -1106,7 +1704,7 @@
     clearTimers(); TOUR.paused = false;
     if (!TOUR.torder || !TOUR.torder.length || i >= TOUR.torder.length) {
       if (TOUR.torder && TOUR.torder.length && i >= TOUR.torder.length && W.tourMix !== "threat") { TOUR.torder = []; return goFront(TOUR.fi < 0 ? 0 : TOUR.fi + 1, true); }
-      TOUR.torder = (W.thClusters || []).filter((g) => g.s >= TH.TOUR_MIN).slice(0, 10); i = Math.max(0, i % Math.max(1, TOUR.torder.length));
+      TOUR.torder = tourClusters().slice(0, 10); i = Math.max(0, i % Math.max(1, TOUR.torder.length));
     } else TOUR.torder = TOUR.torder.map((o) => (W.thClusters || []).find((g) => g.id === o.id) || o);
     if (!TOUR.torder.length) return goFront(TOUR.fi < 0 ? 0 : TOUR.fi, true);
     TOUR.ti = ((i % TOUR.torder.length) + TOUR.torder.length) % TOUR.torder.length;
@@ -1162,6 +1760,25 @@ html.wm-open.wm-phone .wm-card{display:none!important}
 html.wm-open.wm-phone #fabs,html.wm-open.wm-phone .wm-status{visibility:hidden!important}
 .wc-spd{display:flex;align-items:center;gap:4px;margin-top:6px;font:700 12px system-ui;color:#9c8a55}.wc-spd button{min-height:36px;min-width:58px;border-radius:8px;border:1px solid #3b382e;background:#1d1b16;color:#e9e1c8;font:700 12.5px system-ui}
 .wc-spd button.on{border-color:#E0B43A;color:#141208;background:#E0B43A}
+.wc-spd.wc-mix{flex-wrap:wrap}
+.wm-units{position:absolute;left:0;top:0;pointer-events:none}
+.wm-camp.hasCtr{opacity:0!important}
+.wm-usvg{vertical-align:middle;margin:0 6px 0 0}
+html:not(.wm-phone) .wm-arr.ph-assault{filter:drop-shadow(0 0 2px #ff5a3c)}
+.wm-u{pointer-events:auto}.wm-u .bx{position:absolute;left:2px;top:8px;width:30px;height:18px;box-sizing:border-box;border:2px solid var(--c);background:rgba(14,13,9,.86);border-radius:2px;display:flex;align-items:center;justify-content:center;font:800 9.5px/1 system-ui;color:var(--c);letter-spacing:.3px;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+.wm-u .bx.mv::after{content:"";position:absolute;right:-9px;top:2px;border:5px solid transparent;border-left:6px solid var(--c)}
+.wm-u .bx.atk{background:var(--c);color:#12100b}
+.wm-u .ech{position:absolute;top:-1px;left:0;right:0;text-align:center;font:900 9px/9px system-ui;letter-spacing:1px;text-shadow:0 0 2px #000,0 0 2px #000}
+.wm-u .n{position:absolute;top:26px;left:-6px;right:-6px;text-align:center;font:800 9.5px/1 system-ui;color:#efe6cc;text-shadow:0 0 3px #000,0 0 2px #000}
+.wm-blw{pointer-events:none}.wm-bl{position:absolute;left:0;top:9px;transform:translateX(-50%);white-space:nowrap;padding:0 4px;border-radius:3px;border-left:3px solid var(--c);background:rgba(14,13,9,.82);color:#efe6cc;font:800 9.5px/13px system-ui;letter-spacing:.3px}
+.wm-camp.s-CONTESTED{background-image:repeating-linear-gradient(45deg,transparent 0 2px,rgba(255,90,60,.45) 2px 3px)}
+.wm-bl.cfg{font-style:italic;opacity:.7}.wm-bl.con{border-color:#ff9a6a;color:#ffd0b8}
+.wm-asx{width:14px;height:14px;margin:4px;transform:rotate(45deg);border:2px solid var(--s);background:var(--c);box-shadow:0 0 0 1px #000}.wm-asx.assault{animation:wmPulse 1.4s ease-in-out infinite}
+@keyframes wmPulse{50%{box-shadow:0 0 0 5px rgba(255,90,60,.35)}}
+.wm-as{position:absolute;left:11px;top:-24px;transform:translateX(-50%);white-space:nowrap;padding:1px 5px;border-radius:3px;background:rgba(14,13,9,.88);border:1px solid var(--s);color:var(--s);font:800 9.5px/12px system-ui;letter-spacing:.3px}
+.wm-poi{width:16px;height:16px;transform:rotate(45deg);border:2px solid var(--c);background:rgba(14,13,9,.88);display:flex;align-items:center;justify-content:center;box-sizing:border-box}.wm-poi b{transform:rotate(-45deg);color:var(--c);font:900 10px/1 system-ui}
+.wm-poit{position:absolute;left:21px;top:1px;white-space:nowrap;padding:0 4px;border-radius:3px;background:rgba(14,13,9,.82);color:var(--c);font:800 9px/14px system-ui;letter-spacing:.4px}
+.wc-spd button.wc-rgnb{margin-left:6px;min-width:0;padding:0 10px}.wc-rgn{margin-top:4px;font:600 12px system-ui}.wc-rgnp{font-size:11px;margin-left:6px;vertical-align:middle}
 .wc-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin-top:5px;font:13px/1.35 system-ui}.wc-grid b{font-weight:800}
 .wc-k{color:#9c8a55;font:700 11px system-ui;letter-spacing:.06em;text-transform:uppercase;margin-top:6px}
 .wm-note{font:12px/1.35 system-ui;color:#E0B43A;background:rgba(224,180,58,.08);border:1px solid rgba(224,180,58,.3);border-radius:8px;padding:6px 8px;margin:4px 0}
@@ -1304,6 +1921,7 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
       const g = e.target.closest("[data-go]"); if (g) { const i = g.dataset.go.indexOf(":"); goTo(g.dataset.go.slice(0, i), g.dataset.go.slice(i + 1)); return; }
       const sp = e.target.closest("[data-spd]"); if (sp) { setSpeed(sp.dataset.spd); return; }
       const mx = e.target.closest("[data-mix]"); if (mx) { setMix(mx.dataset.mix); return; }
+      const rg = e.target.closest("[data-rgn]"); if (rg) { setRegionOnly(!W.regionOnly); return; }
       const tb = e.target.closest("[data-tab]"); if (tb) { const t = s.querySelector(`.wm-tab[data-t="${tb.dataset.tab}"]`); if (t) t.click(); return; }
       const a = e.target.closest("[data-act]"); if (!a) return;
       const act = a.dataset.act;
@@ -1323,16 +1941,19 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
     c.addEventListener("click", (e) => {
       const sp = e.target.closest("[data-spd]"); if (sp) { setSpeed(sp.dataset.spd); return; }
       const mx = e.target.closest("[data-mix]"); if (mx) { setMix(mx.dataset.mix); return; }
+      const rg = e.target.closest("[data-rgn]"); if (rg) { setRegionOnly(!W.regionOnly); return; }
       const k = e.target.closest("[data-k]"); if (!k) return; const kk = k.dataset.k;
       if (kk === "x") tourStop("off"); else if (kk === "p") tourPause(!TOUR.paused); else if (kk === "m") openSheet(true); else tourStepKey(+kk);
     });
+    M().on("click", (e) => { if (!W.on || !W.layers.units) return; const d = unitAt(e.containerPoint);
+      if (d) L.popup({ maxWidth: 300, className: "wm-upop" }).setLatLng(LLf(d.u, d.v)).setContent(unitPopup(d)).openOn(M()); });
     const m = M(), el = m.getContainer();
     const stop = () => { if (TOUR.on && now() - TOUR.startedAt > 0.6) tourStop("you moved the map"); };
     ["pointerdown", "touchstart", "wheel"].forEach((ev) => el.addEventListener(ev, stop, { passive: true }));
     m.on("dragstart", stop);
     let zl = 0; m.on("zoomend", () => { if (!W.on) return; drawCamps(W.replayStates); if (W._terrOv) W._terrOv.setOpacity(terrOpacity());
       const zi = m.getZoom() >= baseZ() + 1.5; if (zi !== zl) { zl = zi; drawLines(); } drawThreat(); });
-    m.on("moveend", () => { if (W.on) drawThreat(); });   // also during the tour, so rings are there when a glide lands
+    m.on("moveend", () => { if (W.on) { drawThreat(); drawOps(); } });   // also during the tour, so rings are there when a glide lands
     document.addEventListener("keydown", (e) => {
       if (/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || "")) return;
       if (e.key === "PageDown" || e.key === "PageUp") { e.preventDefault(); if (!W.on) setMode(true); tourStepKey(e.key === "PageDown" ? 1 : -1); }
@@ -1390,10 +2011,10 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
     if (fromPoll && Date.now() - (W._sheetTouch || 0) < 1500) return;   // a press is in progress: don't swap its button out
     const mode = feedMode(), snapRows = (W.rowsAny || []).length > 0;
     const T = W.replayT || now(); let h = "";
-    const tourBtn = `<div style="display:flex;gap:6px;margin:4px 0 2px"><button class="wm-btn${TOUR.on ? " on" : ""}" data-act="tour" style="flex:1">${TOUR.on ? "■ Stop war tour" : "▶ War tour (threat + fronts + fights)"}</button><button class="wm-btn" data-act="exit">Exit war map</button></div>`;
+    const tourBtn = `<div style="display:flex;gap:6px;margin:4px 0 2px"><button class="wm-btn${TOUR.on ? " on" : ""}" data-act="tour" style="flex:1">${TOUR.on ? "■ Stop war tour" : `▶ War tour (${({ mixed: "threat + fronts + fights", ops: "assaults, threats, bases", threat: "threat", fronts: "fronts", sweep: "front sweep" })[W.tourMix] || "mixed"})`}</button><button class="wm-btn" data-act="exit">Exit war map</button></div>`;
     if (W.tab === "sitrep") {
       const alive = census(), sat = alive && alive >= POP_CAP * SAT_FRAC, DT = dataTime(), stale = now() - DT > 900;
-      h += tourBtn + speedRow();
+      h += tourBtn + speedRow() + regionNote() + opsSitrep();
       const thHtml = thSitrep(mode);
       if (stale) h += `<div class="wm-note">Game not running: newest data is from <b>${etTime(DT)}</b> (${ago(now() - DT)} ago). Everything below is as of then; it goes live again when the logger sees a session.</div>`;
       h += `<div class="wm-s">${alive ? `Census <b>${alive.toLocaleString()}</b> / ${POP_CAP.toLocaleString()} cap${sat ? ` · <b style="color:#ff5a3c">SATURATED</b>: refills and attacks can stall, so a still front may be frozen, not a stalemate` : ""}` : "Census not in feed"} · ${W.hostile.size} hostile pairs${W.warEvidence && W.warEvidence.length ? " (" + W.warEvidence.length + " from war deaths)" : ""}</div>`;
@@ -1448,7 +2069,7 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
       h += `<div class="wm-dim">Agents and 6 h trend: census from the logger's data.json snapshots (${hs.length} in the last 6 h of data).</div>`;
       h += `<div class="wm-h">Radio</div><div class="wm-tick">${ticker().map((t) => `<div><span class="wm-dim">${ago(now() - t.t)}</span> ${esc(t.text)}</div>`).join("") || `<div class="wm-dim">No radio lines in the feed.</div>`}</div>`;
     } else if (W.tab === "threat") {
-      h += tourBtn + speedRow() + thTab();
+      h += tourBtn + speedRow() + regionNote() + thTab();
     } else if (W.tab === "fronts") {
       h += tourBtn;
       h += `<div class="wm-h">Hostile fronts (computed from territory)</div>`;
@@ -1465,7 +2086,7 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
       h += `<div class="wm-h">Battles (${list.length} live, ${scars.length} scars)</div>`;
       h += list.concat(scars.slice(0, 10)).map((b) => `<div class="wm-row"><div class="wm-main"><div class="wm-t">${esc(battleLabel(b))}</div><div class="wm-s"><span class="wm-pill" style="--c:${b.state === "active" ? "#ff5a3c" : b.state === "cooling" ? "#E0B43A" : "#8f8770"}">${b.state.toUpperCase()}</span>${b.lost} lost · ${b.pins} reports · ${b.grid}${b.camp && b.camp.name ? " · " + esc(b.camp.name) : ""} · ${ago(T - b.last)} ago</div></div><button class="wm-go" data-go="b:${esc(b.id)}">Go</button></div>`).join("") || `<div class="wm-dim">No placed battles in the last 24 h of stored reports${mode === "live" ? "" : " (as of " + etTime(feedNow()) + ")"}. Region-level fights are in SITREP.</div>`;
     } else {
-      const L_ = [["territory", "Territory (influence)"], ["contested", "Contested hatching"], ["fronts", "Front lines + pressure barbs"], ["borders", "Allied / neutral borders (dotted)"], ["camps", "Camps"], ["mutants", "Mutant lairs (grey hatched)"], ["battles", "Battles"], ["scars", "Battle scars (history)"], ["threat", "Threat rings + tags (pressure per camp)"], ["thlinks", "Threat links (marches, pressure axes)"], ["thzones", "Pressure zones (isolines 15 / 35 / 60)"], ["forces", GH_PAGES ? "Forces (live feed only; not on this copy)" : "Forces (big moving squads + capture marches)"], ["grid", "Lettered 1 km grid"], ["ring", "Online radius ring"], ["ral", "Real A-Life front areas"], ["look", "War look: desaturated map, page layers hidden"]];
+      const L_ = [["territory", "Territory (influence)"], ["contested", "Contested hatching"], ["fronts", "Front lines + pressure barbs"], ["borders", "Allied / neutral borders (dotted)"], ["camps", "Camps"], ["mutants", "Mutant lairs (grey hatched)"], ["battles", "Battles"], ["scars", "Battle scars (history)"], ["threat", "Threat rings + tags (pressure per camp)"], ["thlinks", "Threat links (marches, pressure axes)"], ["thzones", "Pressure zones (isolines 15 / 35 / 60)"], ["units", GH_PAGES ? "Units (tracker squads only on this copy)" : "Units: squad counters, garrisons, task forces"], ["unitlabels", "Unit labels: strength, callsigns"], ["fog", "No-spoiler bubble: hide live units within 400 m of you"], ["bases", "Base holders (faction + garrison under each base)"], ["assaults", GH_PAGES ? "Active assaults (live feed only; not on this copy)" : "Active assaults (capture marches → target camp)"], ["poi", "War points of interest (contested, captures, lairs, losses)"], ["forces", GH_PAGES ? "Forces (live feed only; not on this copy)" : "Forces (big moving squads + capture marches)"], ["grid", "Lettered 1 km grid"], ["ring", "Online radius ring"], ["ral", "Real A-Life front areas"], ["look", "War look: desaturated map, page layers hidden"]];
       h += L_.map(([k, t]) => `<label class="wm-tg"><span>${t}</span><input type="checkbox" data-layer="${k}"${W.layers[k] ? " checked" : ""}></label>`).join("");
       h += `<div class="wm-dim" style="margin-top:8px">Territory: 50 m grid, Gaussian influence per camp (σ 350 m camps, 500 m bases), weighted by camp type, garrison and confidence. Fronts: zero line between hostile pairs (RAL doctrine + live war deaths). All worked out in this browser from the logger's existing feeds.</div>`;
     }
@@ -1527,17 +2148,74 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
     if (!SPEEDS[k]) return; W.speed = k; store.set("speed", k);
     document.querySelectorAll("[data-spd]").forEach((b) => b.classList.toggle("on", b.dataset.spd === k));
     if (TOUR.on && !TOUR.paused && TOUR.mode === "front") goFront(TOUR.fi);   // restart this front at the new pace
+    if (TOUR.on && !TOUR.paused && TOUR.mode === "sweep") { const fi = TOUR.sw ? TOUR.sw.pts[TOUR.si || 0].fi : 0; TOUR.sw = sweepPlan(); TOUR.si = 0; if (TOUR.sw) sweepStepFront(Math.min(fi, TOUR.sw.order.length - 1)); }
     renderStatus();
   }
-  W.tourMix = ["mixed", "threat", "fronts"].includes(store.get("mix", "mixed")) ? store.get("mix", "mixed") : "mixed";
-  function setMix(k) { W.tourMix = k; store.set("mix", k); document.querySelectorAll("[data-mix]").forEach((b) => b.classList.toggle("on", b.dataset.mix === k)); if (TOUR.on && !TOUR.paused && TOUR.mode !== "fight") { TOUR.order = []; TOUR.torder = []; k === "fronts" ? goFront(0, true) : goThreat(0); } }
+  W.tourMix = ["mixed", "ops", "threat", "fronts", "sweep"].includes(store.get("mix", "mixed")) ? store.get("mix", "mixed") : "mixed";
+  /* ---------------- "This region only": restrict tour stops to the player's current region ---------------- */
+  W.regionOnly = store.get("rgn", false) === true;
+  // region of a map point = weighted vote of the nearest named camps (camp regions are what every stop is labelled with)
+  function regionAt(u, v) {
+    const best = [];
+    for (const c of W.camps || []) {
+      if (!c.region || c.region === "Somewhere in the Zone") continue;
+      const d = (c.u - u) * (c.u - u) + (c.v - v) * (c.v - v);
+      if (best.length < 5) { best.push([d, c.region]); best.sort((a, b) => a[0] - b[0]); }
+      else if (d < best[4][0]) { best[4] = [d, c.region]; best.sort((a, b) => a[0] - b[0]); }
+    }
+    if (!best.length || Math.sqrt(best[0][0]) > m2px(2500)) return null;
+    const w = new Map(); for (const [d, r] of best) w.set(r, (w.get(r) || 0) + 1 / (Math.sqrt(d) + m2px(50)));
+    return [...w.entries()].sort((a, b) => b[1] - a[1])[0][0];
+  }
+  W.regionAt = regionAt;
+  function playerRegion() {
+    const D = dataObj(), p = D && D.player;
+    if (!p || p.u == null || p.v == null) return null;
+    const k = p.u + "," + p.v + "," + (W.camps || []).length;
+    if (W._prK !== k) { W._prK = k; W._pr = regionAt(p.u, p.v); }
+    return W._pr;
+  }
+  W.playerRegion = playerRegion;
+  W.tourStops = (R) => { R = R === undefined ? tourRegion() : R; return { region: R, fronts: (W.frontOrder || []).filter((f) => frontInRegion(f, R)).length, clusters: (W.thClusters || []).filter((g) => g.s >= TH.TOUR_MIN && clusterInRegion(g, R)).length, fights: fcRanked().filter((b) => inRegion(b.u, b.v, R)).length }; };
+  const tourRegion = () => W.regionOnly ? playerRegion() : null;   // null = whole Zone
+  const inRegion = (u, v, R) => !R || regionAt(u, v) === R;
+  function frontInRegion(f, R) {
+    if (!R) return true;
+    if (f._rgK !== R + "|" + f.pts.length) { f._rgK = R + "|" + f.pts.length; const st = Math.max(1, Math.floor(f.pts.length / 8)); f._rgIn = inRegion(f.mid[0], f.mid[1], R) || f.pts.some((p, i) => i % st === 0 && regionAt(p[0], p[1]) === R); }
+    return f._rgIn;
+  }
+  const clusterInRegion = (g, R) => !R || g.region === R || g.items.some((x) => x.c && x.c.region === R) || inRegion(g.cu, g.cv, R);
+  const tourClusters = () => { const R = tourRegion(); return (W.thClusters || []).filter((g) => g.s >= TH.TOUR_MIN && clusterInRegion(g, R)); };
+  const tourFights = () => { const R = tourRegion(), r = fcRanked(); return R ? r.filter((b) => inRegion(b.u, b.v, R)) : r; };
+  function regionNote() {
+    if (!W.regionOnly) return "";
+    const R = playerRegion();
+    return R ? `<div class="wm-dim wc-rgn">Touring <b>${esc(R)}</b> only (player's ${feedMode() === "live" ? "current" : "last known"} region)</div>`
+      : `<div class="wm-dim wc-rgn">Player region unknown, so touring the whole Zone</div>`;
+  }
+  function setRegionOnly(on) {
+    W.regionOnly = !!on; store.set("rgn", W.regionOnly);
+    if (TOUR.on && !TOUR.paused) startMix(W.tourMix !== "sweep");
+    renderSheet(); renderCard();
+  }
+  function startMix(withFights) {   // (re)start the tour in the selected mode
+    TOUR.order = []; TOUR.torder = []; TOUR.olist = []; TOUR.sw = null;
+    if (W.tourMix === "sweep") return goSweep(null);
+    const r = withFights ? tourFights() : [];
+    if (r.length) { TOUR.list = r; return goFight(0); }
+    if (W.tourMix === "ops") return goOps(0);
+    if (W.tourMix !== "fronts" && tourClusters().length) return goThreat(0);
+    goFront(0, true);
+  }
+  function setMix(k) { W.tourMix = k; store.set("mix", k); document.querySelectorAll("[data-mix]").forEach((b) => b.classList.toggle("on", b.dataset.mix === k)); if (TOUR.on && !TOUR.paused && (TOUR.mode !== "fight" || k === "sweep")) startMix(false); renderCard(); }
   const speedRow = () => `<div class="wc-spd">Tour speed ${["slow", "normal", "fast"].map((k) => `<button data-spd="${k}" class="${W.speed === k ? "on" : ""}">${SPEED_LABEL[k]}</button>`).join("")}</div>` +
-    `<div class="wc-spd">Tour ${[["mixed", "Mixed"], ["threat", "Threat"], ["fronts", "Fronts"]].map(([k, t]) => `<button data-mix="${k}" class="${W.tourMix === k ? "on" : ""}">${t}</button>`).join("")}</div>`;
+    `<div class="wc-spd wc-mix">Tour ${[["mixed", "Mixed"], ["ops", "Ops"], ["threat", "Threat"], ["fronts", "Fronts"], ["sweep", "Front sweep"]].map(([k, t]) => `<button data-mix="${k}" class="${W.tourMix === k ? "on" : ""}">${t}</button>`).join("")}<button data-rgn="1" class="wc-rgnb${W.regionOnly ? " on" : ""}" aria-pressed="${W.regionOnly}" title="Only tour fronts, threatened camps and fights in the region the player is in">This region</button></div>`;
   function tourPause(on) {
     if (!TOUR.on) return;
     TOUR.paused = !!on;
     if (on) { clearTimers(); TOUR.pausedPhase = TOUR.phase; phase("paused", 1); }
-    else if (TOUR.mode === "fight") goFight(TOUR.xi, TOUR.manual); else if (TOUR.mode === "threat") goThreat(TOUR.ti || 0); else goFront(TOUR.fi < 0 ? 0 : TOUR.fi);
+    else if (TOUR.mode === "fight") goFight(TOUR.xi, TOUR.manual); else if (TOUR.mode === "threat") goThreat(TOUR.ti || 0);
+    else if (TOUR.mode === "ops") goOps(TOUR.oi || 0); else if (TOUR.mode === "sweep") goSweep(TOUR.si || 0); else if (!TOUR.mode) startMix(false); else goFront(TOUR.fi < 0 ? 0 : TOUR.fi);
     renderCard(); renderStatus();
   }
   const fcSides = (b) => b.sides.filter((s) => s.f && s.f !== "Unknown" && s.f !== "?").length;
@@ -1583,9 +2261,9 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
     return out;
   }
   // one zoom for the whole tour: moving between fronts is a pure pan (no zoom-out/in, no re-render of the page layers)
-  function moveTo(u, v, dur, ox, oy) {
+  function moveTo(u, v, dur, ox, oy, linear) {
     const m = M(), tgt = viewCenter(u, v, TOUR.z, ox, oy);
-    if (Math.abs(m.getZoom() - TOUR.z) < 0.01) m.panTo(tgt, { animate: true, duration: dur, easeLinearity: 0.3, noMoveStart: true });
+    if (linear || Math.abs(m.getZoom() - TOUR.z) < 0.01) m.panTo(tgt, { animate: true, duration: dur, easeLinearity: linear ? 1 : 0.3, noMoveStart: true });   // sweep legs: always a pure pan at the current zoom
     else m.flyTo(tgt, TOUR.z, { duration: Math.max(dur, 2.5) });
   }
   function frontPlan(f) {   // cached path + timing per front and speed
@@ -1597,11 +2275,11 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
   function goFront(i, fromThreat) {
     clearTimers(); TOUR.paused = false;
     // Mixed: after the last front, hand over to the pressure clusters (and they hand back)
-    if (!fromThreat && W.tourMix !== "fronts" && TOUR.order.length && i >= TOUR.order.length && (W.thClusters || []).some((g) => g.s >= TH.TOUR_MIN)) { TOUR.order = []; TOUR.torder = []; return goThreat(0); }
+    if (!fromThreat && W.tourMix !== "fronts" && TOUR.order.length && i >= TOUR.order.length && tourClusters().length) { TOUR.order = []; TOUR.torder = []; return goThreat(0); }
     // the order is ranked once per loop (re-ranking mid-loop skipped or repeated fronts); fresh front objects are matched by pair + place
-    if (!TOUR.order.length || i >= TOUR.order.length) { TOUR.order = (W.frontOrder && W.frontOrder.length ? W.frontOrder : frontOrder()).slice(); if (i >= 0) i = 0; }
+    if (!TOUR.order.length || i >= TOUR.order.length) { const R = tourRegion(); TOUR.order = (W.frontOrder && W.frontOrder.length ? W.frontOrder : frontOrder()).filter((f) => frontInRegion(f, R)); if (i >= 0) i = 0; }
     else TOUR.order = TOUR.order.map((o) => W.fronts.find((f) => f.key === o.key && dpx(f.mid, o.mid) < m2px(400)) || o);
-    if (!TOUR.order.length) { TOUR.mode = null; return renderCard(); }
+    if (!TOUR.order.length) { if (W.tourMix !== "fronts" && tourClusters().length) { TOUR.torder = []; return goThreat(0); } TOUR.mode = null; return renderCard(); }
     TOUR.fi = ((i % TOUR.order.length) + TOUR.order.length) % TOUR.order.length;
     const f = TOUR.order[TOUR.fi], S_ = SP(), pl = frontPlan(f), m = M();
     TOUR.mode = "front"; TOUR.cur = f; TOUR.since = now();
@@ -1633,15 +2311,15 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
     moveTo(b.u, b.v, 3, Math.cos(a) * r, Math.sin(a) * r * 0.5);
     later(orbit, 3);
   }
-  function backToFronts() { TOUR.cooldownUntil = now() + 60; TOUR.seen = new Set(); if (TOUR.resume === "threat" && W.tourMix !== "fronts") return goThreat(TOUR.ti || 0); goFront(TOUR.fi < 0 ? 0 : TOUR.fi + (TOUR.mode === "front" ? 0 : 1)); }
+  function backToFronts() { TOUR.cooldownUntil = now() + 60; TOUR.seen = new Set(); if (TOUR.resume === "ops" && W.tourMix === "ops") return goOps((TOUR.oi || 0) + 1); if (TOUR.resume === "threat" && W.tourMix !== "fronts") return goThreat(TOUR.ti || 0); goFront(TOUR.fi < 0 ? 0 : TOUR.fi + (TOUR.mode === "front" ? 0 : 1)); }
   function tourOnData() {
     if (!TOUR.on) return;
-    const T = now(), ranked = fcRanked(), S_ = SP();
+    const T = now(), ranked = tourFights(), S_ = SP();
     if (TOUR.mode !== "fight") {
       if (TOUR.paused) return renderCard();
       // cut to a battle only between legs (glide) or for a big fight; never mid-pan for a middling score
-      if (ranked.length && T >= TOUR.cooldownUntil && ((TOUR.phase !== "pan" && TOUR.phase !== "dwell") || ranked[0].fc >= 8)) { TOUR.list = ranked; TOUR.seen = new Set(); return goFight(0); }
-      if (!TOUR.mode) goFront(0);
+      if (W.tourMix !== "sweep" && ranked.length && T >= TOUR.cooldownUntil && ((TOUR.phase !== "pan" && TOUR.phase !== "dwell") || ranked[0].fc >= 8)) { TOUR.list = ranked; TOUR.seen = new Set(); return goFight(0); }
+      if (!TOUR.mode) startMix(false);
       return renderCard();
     }
     if (TOUR.paused) return renderCard();
@@ -1662,9 +2340,7 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
     TOUR.on = true; TOUR.paused = false; TOUR.order = []; TOUR.startedAt = now(); TOUR.cooldownUntil = 0; TOUR.seen = new Set();
     if (!(W.view && W.view.desk)) openSheet(false);
     document.getElementById("wm-card").style.display = "block"; layout();
-    const ranked = fcRanked();
-    if (ranked.length) { TOUR.list = ranked; goFight(0); }
-    else if (W.tourMix !== "fronts" && (W.thClusters || []).some((g) => g.s >= TH.TOUR_MIN)) goThreat(0); else goFront(0, true);
+    startMix(true);
     clearInterval(TOUR.tick); TOUR.tick = setInterval(tourOnData, 1000);
     renderSheet();
   }
@@ -1674,8 +2350,10 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
     renderSheet(); renderStatus();
   }
   function tourStepKey(dir) {
-    const ranked = fcRanked();
+    const ranked = tourFights();
     if (!TOUR.on) { tourStart(); if (!ranked.length) return; }
+    if (TOUR.mode === "sweep") return sweepStepFront(dir);
+    if (TOUR.mode === "ops") return goOps((TOUR.oi || 0) + dir);
     if (ranked.length && TOUR.mode === "fight") { TOUR.list = ranked; return goFight(TOUR.xi + dir, true); }
     if (TOUR.mode === "threat") return goThreat(TOUR.ti + dir);
     goFront(TOUR.mode === "front" ? TOUR.fi + dir : 0);
@@ -1752,7 +2430,10 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
       pill = `<span class="wm-pill" style="--c:${TH_COL[g.lvl]}">PRESSURE ${g.s}${g.trend != null ? " " + trendArrow(g.trend) : ""}</span>`;
       title = `${esc(g.name)} <span class="wm-dim">${g.grid}${g.items.length > 1 ? " · " + g.items.length + " camps" : ""}</span>`;
       h = thCardHtml(g, T);
-    } else { title = "No hostile fronts or battles to show"; h = ""; }
+    } else if (TOUR.mode === "ops" && TOUR.cur) { ({ pill, title, h } = opsCard(TOUR.cur, T));
+    } else if (TOUR.mode === "sweep") { ({ pill, title, h } = sweepCard(T));
+    } else { const R = tourRegion(); title = R ? `Nothing to tour in ${esc(R)}` : "No hostile fronts or battles to show"; h = R ? `<div class="wc-s">No fronts, threatened camps or fights in ${esc(R)} right now. Turn off <b>This region</b> to tour the whole Zone.</div>` : ""; }
+    { const R = tourRegion(); if (TOUR.mode && R) pill += `<span class="wm-pill wc-rgnp" style="--c:#b8a874">${esc(R)} only</span>`; else if (TOUR.mode && W.regionOnly && !R) pill += `<span class="wm-pill wc-rgnp" style="--c:#8f8770">Region ? · whole Zone</span>`; }
     setH(document.getElementById("wc-pill"), pill); setH(document.getElementById("wc-t"), title); setH(document.getElementById("wc-body"), h);
     setH(document.getElementById("wc-spdrow"), speedRow());
     const pp = document.getElementById("wc-pp"); if (pp) { const t = TOUR.paused ? "▶" : "❚❚"; if (pp.textContent !== t) { pp.textContent = t; pp.setAttribute("aria-label", TOUR.paused ? "Resume" : "Pause"); } }
@@ -1828,12 +2509,14 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
   async function init() {
     const m = M(); if (!m || typeof L === "undefined") return setTimeout(init, 500);
     css(); panes();
-    for (const k of ["terr", "lines", "camps", "scars", "battles", "forces", "grid", "ring", "ral", "threat", "thlinks", "thzones"]) G[k] = L.layerGroup();
+    for (const k of ["terr", "lines", "camps", "scars", "battles", "forces", "grid", "ring", "ral", "threat", "thlinks", "thzones", "units", "bases", "assaults", "poi"]) G[k] = L.layerGroup();
+    W.unitLayer = new UnitCanvas(); G.units.addLayer(W.unitLayer);   // one canvas for every unit counter (Claude A9)
     await Promise.all([
       getJSON("camps_static.json").then(initCamps).catch((e) => console.warn("war map: no camps_static.json", e)),
       getJSON("ral_fronts.json").then((j) => { W.ralFronts = j.fronts || []; }).catch(() => { W.ralFronts = []; }),
       loadHist()]);
     ui();
+    for (const e of W.captures.concat(W.found || [])) { if (e.from) e.from = name(e.from); if (e.to) e.to = name(e.to); }   // Noontide -> Noon in saved logs
     document.addEventListener("visibilitychange", () => { if (document.hidden) saveCamps(true); });
     if (store.get("on", false)) setMode(true);
     poll();
