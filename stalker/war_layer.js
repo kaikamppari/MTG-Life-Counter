@@ -17,7 +17,7 @@
   const POLL_MS = 5000, TERR_MS = 30000;
   const SIGMA_CAMP_M = 350, SIGMA_BASE_M = 500, EPS = 0.15, CONTEST_MARGIN = 0.2, FLIP_MARGIN = 1.10;
   const W_KIND = { base: 3, camp: 1, hub: 0.6 };
-  const R_OCC_M = 75, R_CAMP_M = 200, HOLD_S = 120, VACANT_S = 1200, CONF_TAU_S = 1800;
+  const R_OCC_M = 75, R_CAMP_M = 200, HOLD_S = 60, HOLD_THREAT_S = 45, VACANT_S = 1200, CONF_TAU_S = 1800;
   const B_R_M = 150, B_GAP_S = 180, B_ACTIVE_S = 120, B_COOL_S = 600, SCAR_KEEP_S = 86400;
   const F_MIN_N = 8, F_MIN_SPEED = 1.0, F_TELEPORT = 10, F_TRAIL_S = 300, F_CONE = 30, F_AXIS_M = 2000;
   const POP_CAP = 5500, SAT_FRAC = 0.95, ONLINE_R_M = 250;
@@ -38,7 +38,14 @@
   /* ---------------- helpers ---------------- */
   const M = () => (typeof map !== "undefined" ? map : window.map);
   const LLf = (u, v) => (typeof ll === "function" ? ll(u, v) : L.latLng(-v, u));
-  const name = (f) => { if (!f) return "Unknown"; f = String(f); return EN[f] || f; };
+  const MUT = new Set(["Blinddog", "MoldyBlinddog", "Boar", "Flesh", "Snork", "Bloodsucker", "Pseudodog", "Controller", "Pseudogiant", "Burer",
+    "Chimera", "Poltergeist", "Tushkan", "Rat", "Zombie", "Bayun", "Deer"]);
+  Object.assign(EN, { "Stalkers (unknown faction)": "Unknown" });
+  const name = (f) => { if (!f) return "Unknown"; f = String(f).replace(/\?+$/, "").trim(); return EN[f] || (MUT.has(f) ? "Mutants" : f); };
+  // GitHub Pages copy never has the home-only feeds (squads_live.json, live.json, zonepulse.json are not published)
+  const GH_PAGES = /\.github\.io$/i.test(location.hostname) || /[?&]gh=1\b/.test(location.search);
+  // capture radius scales with camp size (a size-20 base spreads past 100 m)
+  const rOcc = (c) => clamp(40 + 5 * (c.size || c.garrison || 8), 60, 180);
   const color = (f) => PAL[name(f)] || "#9a9a90";
   const now = () => Date.now() / 1000;
   const dpx = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -55,7 +62,7 @@
 
   const W = window.WarLayer = {
     camps: [], byId: new Map(), raf: [], fronts: [], battles: [], forces: new Map(), tracks: new Map(),
-    sq: null, live: null, data: null, rows: [], status: {}, fails: {}, hostile: new Set(), captures: store.get("captures", []),
+    sq: null, live: null, data: null, rows: [], status: {}, fails: {}, hostile: new Set(), captures: store.get("captures", []), found: store.get("found", []),
     pins: store.get("pins", []), pinKeys: new Set(), snaps: store.get("snaps", []), terr: null, lines: [], borders: [],
     dHist: [], replayT: null, layers: Object.assign({ territory: true, contested: true, fronts: true, borders: true, camps: true,
       mutants: true, battles: true, scars: true, forces: true, grid: false, ring: true, look: true, ral: false }, store.get("layers", {})),
@@ -65,16 +72,34 @@
   const isHostile = (a, b) => a !== b && a !== "Mutants" && b !== "Mutants" && W.hostile.has(keyPair(a, b));
 
   /* ---------------- live data -> rows ---------------- */
+  // Black Box acts carry the real fight evidence: "capture march (Expansion) against a Ward camp" (raiding) and
+  // "resting after losing 2 of 14". There is no "fighting" act. Key on the text, never on the acts[] index.
+  const RAID_RE = /capture march \(([^)]+)\) against an? (.+?) camp/i, LOSS_RE = /after losing (\d+) of (\d+)/i, TREK_RE = /trek\s*,\s*(\d+) m left/i;
+  const SETTLED = { camped: 1, resting: 1, hunting: 1, sheltering: 1, "": 1 };
   function bbRows() {
     const d = W.sq; if (!d || !Array.isArray(d.squads)) return [];
-    const ci = (k) => d.cols.indexOf(k), I = { id: ci("id"), u: ci("u"), v: ci("v"), fac: ci("fac"), n: ci("n"), reg: ci("region"), act: ci("act"), mv: ci("moving") };
+    const ci = (k) => d.cols.indexOf(k), I = { id: ci("id"), u: ci("u"), v: ci("v"), fac: ci("fac"), n: ci("n"), reg: ci("region"), act: ci("act"), mv: ci("moving"), roles: ci("roles") };
     return d.squads.map((r) => {
-      const fa = (d.facs || [])[r[I.fac]] || {}, ac = (d.acts || [])[r[I.act]] || null;
+      const fa = (d.facs || [])[r[I.fac]] || {}, ac = (d.acts || [])[r[I.act]] || null, dd = (ac && ac.d) || "";
+      const rm = RAID_RE.exec(dd), lm = LOSS_RE.exec(dd), tm = TREK_RE.exec(dd), act = ac ? ac.a : "", moving = !!r[I.mv];
       return { id: String(r[I.id]), u: r[I.u], v: r[I.v], n: r[I.n] || 0, fac: fa.m ? "Mutants" : name(fa.f), mut: !!fa.m, kind: fa.kind || "",
-        region: (d.regions || {})[String(r[I.reg])] || "", act: ac ? ac.a : "", moving: !!r[I.mv] };
+        region: (d.regions || {})[String(r[I.reg])] || "", act, actD: dd, moving, roles: I.roles >= 0 ? r[I.roles] || "" : "",
+        raid: rm ? { mode: rm[1], target: name(rm[2]) } : null, loss: lm ? { lost: +lm[1], of: +lm[2] } : null, trekM: tm ? +tm[1] : null,
+        settled: !moving && !!SETTLED[act] && !tm };
     });
   }
   const sqFresh = () => W.sq && W.status.sq && W.status.sq.ok && (now() - (W.sq.wall_epoch || W.sq.now || 0)) < 180;
+  // the "now" battle ages are measured against: wall clock when the squad feed is live, else the newest data we have
+  function feedMode() { return sqFresh() ? "live" : (W.status.live && W.status.live.ok && W.live && W.live.game_active) ? "partial" : "snapshot"; }
+  function feedNow() { return feedMode() === "live" ? now() : Math.min(now(), dataTime()); }
+  // logger wall-time strings (last_fight, first_seen) are PC-local; derive the offset from a feed instead of hard-coding it
+  function wallOffset() {
+    const q = W.sq, c = (dataObj() || {}).census;
+    if (q && q.wall_time && q.wall_epoch) return Date.parse(q.wall_time.replace(" ", "T") + "Z") / 1000 - q.wall_epoch;
+    if (c && c.wall_time && c.updated_utc) return (Date.parse(c.wall_time.replace(" ", "T") + "Z") - Date.parse(c.updated_utc)) / 1000;
+    return -9 * 3600;
+  }
+  const wallEpoch = (x) => (x ? Date.parse(String(x).replace(" ", "T") + "Z") / 1000 - wallOffset() : null);
   function dataObj() { return (typeof S !== "undefined" && S.data) ? S.data : W.data; }
 
   /* ---------------- hostility: RAL doctrine + live war evidence ---------------- */
@@ -102,19 +127,40 @@
       if (c.u == null || c.kind === "chronicle" || T - c.t > SCAR_KEEP_S) continue;
       addPin({ k: "c:" + (c.id || (c.t + ":" + c.u)), t: c.t, u: c.u, v: c.v, f: (c.factions || []).map(name), lost: c.dead || 0, src: c.source || "report" });
     }
-    // 2) Zone Wanderers live fights (home): one pin per change in losses
-    for (const f of (W.live && W.live.fights) || []) {
+    // 2) Zone Wanderers live fights (home): credit loss DELTAS, keep active fights warm, carry per-side numbers
+    W._fl = W._fl || new Map();
+    const LV = W.live || {}, rl = (LV.messages_info || {}).reloads || 0;
+    for (const f of LV.fights || []) {
       if (f.u == null) continue;
-      addPin({ k: "z:" + f.id + ":" + (f.lost || 0) + ":" + Math.round(f.last || 0), t: f.last, u: f.u, v: f.v,
-        f: (f.sides || []).map((s) => name(s.faction)), lost: 0, src: "Zone Wanderers", n: f.fielded || 0 });
+      const lost = f.lost || 0, dl = Math.max(0, lost - (W._fl.has(f.id) ? W._fl.get(f.id) : 0)); W._fl.set(f.id, lost);
+      const t = f.active ? Math.max(f.last || 0, (LV.now || T) - 5) : (f.last || f.start);
+      addPin({ k: "z:" + f.id + ":" + lost + ":" + Math.floor(t / 60), t, u: f.u, v: f.v, f: (f.sides || []).map((x) => name(x.faction)),
+        lost: dl, sides: f.sides, near: f.near && f.near.name, src: f.source === "radio" ? "Radio" : "Zone Wanderers", n: f.fielded || 0 });
     }
-    // 3) Black Box: member drops between ticks (people only) and squads marked fighting
+    // radio deaths / distress with a position and no fight id (fights[] covers the rest); ids restart per save, so key on reloads
+    const MSG_PIN = { todnetz: 1, notruf: 0, gefecht: 0 };
+    for (const m of LV.messages || []) if (m.u != null && m.kind in MSG_PIN && !m.fight_id)
+      addPin({ k: "m:" + rl + ":" + m.id, t: m.t, u: m.u, v: m.v, f: (m.factions || []).map(name), lost: MSG_PIN[m.kind], src: "Radio " + m.kind });
+    // 3) Black Box: member drops and ZonePulse loss acts seen while the page runs (tickRows), 4) data.json squad tracker
     for (const x of W.lossesQ) addPin(x);
     W.lossesQ = [];
-    const minute = Math.floor(T / 60);
-    for (const r of W.rows) if (r.act === "fighting" && !r.mut) addPin({ k: "f:" + r.id + ":" + minute, t: T, u: r.u, v: r.v, f: [r.fac], lost: 0, src: "Black Box", n: r.n });
+    dataSquadPins(D);
     W.pins = W.pins.filter((p) => T - p.t < SCAR_KEEP_S).slice(-4000);
     if (W.pins.length < W.pinKeys.size - 500) { W.pinKeys = new Set(W.pins.map((p) => p.k)); }
+  }
+  // data.json squads[] (published on GitHub too): fights and loss deltas per tracked squad, timed by last_fight
+  function dataSquadPins(D) {
+    if (!D || !D.squads || D.generated === W._dsGen) return; W._dsGen = D.generated;
+    const prev = W._ds, cur = new Map();
+    for (const s of D.squads) {
+      if (s.u == null || s.alive === false || s.mutant) continue;
+      const fac = name(s.faction), lf = wallEpoch(s.last_fight); cur.set(s.id, s);
+      if ((s.status === "fighting" || s.activity === "battle") && lf && (D.generated || now()) - lf < 3600)
+        addPin({ k: "ds:" + s.id + ":" + s.battles, t: lf, u: s.u, v: s.v, f: [fac], lost: 0, src: "Squad tracker", n: s.n });
+      const p = prev && prev.get(s.id);
+      if (p && s.lost > p.lost) addPin({ k: "dl:" + s.id + ":" + s.lost, t: lf || D.generated, u: s.u, v: s.v, f: [fac], lost: s.lost - p.lost, src: "Squad tracker losses" });
+    }
+    W._ds = cur;
   }
   function tickRows() {
     const rows = sqFresh() ? bbRows() : [], t = (W.sq && (W.sq.wall_epoch || W.sq.now)) || now(), cur = new Map();
@@ -126,12 +172,23 @@
         W.lossesQ.push({ k: "l:" + r.id + ":" + Math.round(t), t, u: r.u, v: r.v, f: [r.fac], lost: p.n - r.n, src: "Black Box losses" });
     }
     if (rows.length) { W.prevRows = cur; W.rows = rows; } else W.rows = [];
+    // ZonePulse acts: a NEW "resting after losing N of M" or capture march seen while the page runs is evidence now;
+    // the backlog present at page-open is shown as a snapshot (SITREP), not turned into a fake burst of battles
+    const firstTick = !W._actSeen; W._actSeen = W._actSeen || new Set();
+    for (const r of rows) {
+      if (r.mut || !r.actD) continue;
+      const k = r.id + "|" + r.actD; if (W._actSeen.has(k)) continue; W._actSeen.add(k);
+      if (firstTick) continue;
+      if (r.loss) W.lossesQ.push({ k: "zp:" + k, t, u: r.u, v: r.v, f: [r.fac], lost: r.loss.lost, src: "ZonePulse losses", n: r.loss.of });
+    }
+    if (W._actSeen.size > 20000) W._actSeen = new Set([...W._actSeen].slice(-5000));
+    W.rowsAny = rows.length ? rows : bbRows(); W.sqT = (W.sq && (W.sq.wall_epoch || W.sq.now)) || 0;   // last snapshot, even when the game is closed
     trackForces(rows, t);
   }
 
   /* ---------------- battles: 150 m / 3 min clusters with a lifecycle ---------------- */
   function buildBattles(upto) {
-    const T = upto || now(), pins = W.pins.filter((p) => p.t <= T).sort((a, b) => a.t - b.t), R = m2px(B_R_M), out = [];
+    const T = upto || feedNow(), pins = W.pins.filter((p) => p.t <= T).sort((a, b) => a.t - b.t), R = m2px(B_R_M), out = [];
     for (const p of pins) {
       let b = null, bd = 1e9;
       for (let i = out.length - 1; i >= 0; i--) {
@@ -142,6 +199,7 @@
       b.pins++; b.u += (p.u - b.u) / b.pins; b.v += (p.v - b.v) / b.pins; b.last = Math.max(b.last, p.t); b.lost += p.lost || 0; b.src.add(p.src); b.times.push(p.t);
       if (p.lost) b.deaths.push([p.t, p.lost]);
       for (const f of p.f || []) { const e = b.fs.get(f) || { f, lost: 0, n: 0 }; if (p.f.length === 1) e.lost += p.lost || 0; e.n = Math.max(e.n, p.n || 0); b.fs.set(f, e); }
+      for (const x of p.sides || []) { const f = name(x.faction), e = b.fs.get(f) || { f, lost: 0, n: 0 }; e.lost = Math.max(e.lost, x.lost || 0); e.n = Math.max(e.n, x.fielded || 0); b.fs.set(f, e); }
       b.men = Math.max(b.men, [...b.fs.values()].reduce((a, s) => a + s.n, 0));
     }
     for (const b of out) {
@@ -205,11 +263,61 @@
     return best;
   }
 
+  /* ---------------- stored history: census + war deaths per 10-min logger snapshot ---------------- */
+  // war_history.json is built from the git history of data.json (the logger's own commits); the page appends each new
+  // data.json census it sees, so sparklines and the census pressure trend show something the moment the map opens.
+  W.hist = { snaps: [] };
+  function histAdd(s) { const a = W.hist.snaps; if (!s || !s.t || (a.length && a[a.length - 1].t >= s.t)) return; a.push(s); }
+  function censusSnap(D) {
+    const c = D && D.census; if (!c || !c.regions) return null;
+    const fac = {}, reg = {}, wars = {};
+    for (const r of c.regions) { const rr = {}; for (const f of r.factions || []) { const n = name(f.name); rr[n] = (rr[n] || 0) + f.count; fac[n] = (fac[n] || 0) + f.count; } reg[r.region] = rr; }
+    for (const w of D.wars || []) { const p = String(w.pair || "").split(/\s+vs\s+/i).map(name); if (p.length === 2) wars[p.slice().sort().join("|")] = w.dead || 0; }
+    return { t: (c.updated_ms || 0) / 1000 || D.generated, alive: c.totals && c.totals.alive, fac, reg, wars };
+  }
+  function mergeCensusHist() {
+    const s = censusSnap(dataObj()); if (!s) return;
+    const last = W.hist.snaps[W.hist.snaps.length - 1];
+    if (!last || s.t > last.t + 60) { histAdd(s); const keep = store.get("chist", []); keep.push(s); store.set("chist", keep.filter((x) => s.t - x.t < 48 * 3600).slice(-300)); }
+  }
+  async function loadHist() {
+    try { const h = await getJSON("war_history.json"); for (const s of h.snaps || []) histAdd(s); } catch (e) { /* optional */ }
+    const mine = store.get("chist", []).filter((s) => !W.hist.snaps.length || s.t > W.hist.snaps[W.hist.snaps.length - 1].t);
+    for (const s of mine) histAdd(s);
+  }
+  const histLast = () => W.hist.snaps[W.hist.snaps.length - 1] || null;
+  function histAt(t) { let best = null; for (const s of W.hist.snaps) { if (s.t <= t) best = s; else break; } return best; }
+  // newest time any feed has: squads snapshot, census, newest fight report
+  function dataTime() {
+    const D = dataObj(), c = D && D.census; let t = W.sqT || 0;
+    if (c && c.updated_ms) t = Math.max(t, c.updated_ms / 1000);
+    for (const x of ((D && D.conflicts) || []).slice(-50)) t = Math.max(t, x.t || 0);
+    return t || now();
+  }
+  const etTime = (t) => { try { return new Date(t * 1000).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" }) + " ET"; } catch (e) { return new Date(t * 1000).toLocaleTimeString(); } };
+  function regName(loc) {
+    const m = /Region\s+(\d+)/i.exec(loc || ""), D = dataObj(), rs = (D && D.census && D.census.regions) || [];
+    if (!m) return loc || ""; const r = rs.find((x) => String(x.region_id) === m[1]); return r ? r.region : loc;
+  }
+  // recent fights from data.json: exact fights + region-level chronicle incidents, last `hrs` of DATA time (not wall time)
+  function recentFights(hrs, u, v, rM) {
+    const D = dataObj(), T = dataTime(), out = new Map();
+    for (const c of (D && D.conflicts) || []) {
+      if (T - c.t > hrs * 3600 || c.u == null) continue;
+      if (u != null && dpx([c.u, c.v], [u, v]) > m2px(rM)) continue;
+      const fs = (c.factions || []).map(name), approx = c.kind === "chronicle";
+      const k = approx ? (c.location || "") + "|" + fs.slice().sort().join("|") : "f" + c.t + c.u;
+      const e = out.get(k) || { fs, approx, dead: 0, n: 0, t: 0, u: c.u, v: c.v, where: regName(c.location), text: c.text };
+      e.dead += c.dead || 0; e.n++; e.t = Math.max(e.t, c.t); out.set(k, e);
+    }
+    return [...out.values()].sort((a, b) => b.dead - a.dead || b.t - a.t);
+  }
+
   /* ---------------- camps: state machine with hysteresis ---------------- */
   const FACS = Object.keys(PAL), STATES = ["HELD", "CONTESTED", "VACANT", "STALE", "OFF", "CONFIG"];
   function initCamps(js) {
     const saved = store.get("campState", {});
-    W.camps = (js.camps || []).filter((c) => c.u != null);
+    W.camps = (js.camps || []).filter((c) => c.u != null); W.campsMeta = { expansion_radius_m: js.expansion_radius_m || 5000 };
     for (const c of W.camps) {
       c.owner0 = name(c.owner);
       const s = saved[c.id];
@@ -228,18 +336,38 @@
   }
   function event(type, c, from, to, extra) {
     const e = Object.assign({ t: now(), type, id: c.id, name: c.name || c.region || gridRef(c.u, c.v), from, to, grid: gridRef(c.u, c.v), u: c.u, v: c.v }, extra || {});
+    if (type === "found") { W.found = (W.found || []).filter((x) => x.id !== c.id); W.found.unshift(e); W.found = W.found.slice(0, 200); return; }   // first-look differences: own list, never pushes out real captures
     W.captures.unshift(e); W.captures = W.captures.slice(0, 80); store.set("captures", W.captures);
   }
+  // THREATENED: a squad on a capture march against faction X marks the nearest camp X holds (within the expansion radius)
+  function markThreats(rows, T, live) {
+    for (const c of W.camps) if (c.st && c.st.threat && (live ? T - c.st.threat.t > 300 : c.st.threat.snap !== W._seedRev)) c.st.threat = null;
+    const R = Math.min(2500, (W.campsMeta && W.campsMeta.expansion_radius_m) || 2500), raids = [];
+    for (const r of rows || []) {
+      if (!r.raid || r.mut) continue;
+      const c = nearestCamp(r.u, r.v, R, (x) => x.kind !== "mutant" && x.st && holds(x.st) && x.st.owner === r.raid.target);
+      if (!c) continue;
+      const th = c.st.threat && c.st.threat.by === r.fac && c.st.threat.t === T ? c.st.threat : { by: r.fac, n: 0, t: T, ids: [], snap: live ? null : W._seedRev };
+      if (!th.ids.includes(r.id)) { th.ids.push(r.id); th.n += r.n; } c.st.threat = th; r.raidCamp = c;
+      raids.push({ id: r.id, fac: r.fac, n: r.n, u: r.u, v: r.v, region: r.region, pts: [], speed: 0, raid: r.raid, hdg: Math.atan2(c.v - r.v, c.u - r.u), target: c });
+    }
+    W.raids = raids;
+    if (live) W.forceList = (W.forceList || []).filter((f) => !f.raid).concat(raids);
+  }
+  // who counts toward holding/capturing a camp: settled squads (camped / resting / not travelling), plus raiders whose
+  // march targets the current owner (they are the capturers). Passers-by and treks don't count.
+  const counts = (r, owner) => !r.mut && (r.settled || (r.raid && r.raid.target === owner));
   function updateCamps() {
-    const T = now(), live = sqFresh(), idx = live ? spatial(W.rows, m2px(R_OCC_M)) : null;
+    const T = now(), live = sqFresh(), idx = live ? spatial(W.rows, m2px(90)) : null;
+    if (live) markThreats(W.rows, T, true);
     const active = W.battles.filter((b) => b.state === "active");
     for (const c of W.camps) {
-      const st = c.st;
+      const st = c.st, R = m2px(rOcc(c));
       // under attack: an active battle within R_camp
       const bt = active.find((b) => dpx([b.u, b.v], [c.u, c.v]) <= m2px(R_CAMP_M));
       st.underAttack = !!bt; st.battle = bt ? bt.id : null;
       if (c.kind === "mutant") {
-        if (live) { const occ = idx.near(c.u, c.v, m2px(R_OCC_M)); st.mut = occ.filter((r) => r.mut).reduce((a, r) => a + r.n, 0); st.lastObs = T; st.state = st.mut ? "HELD" : "VACANT"; st.conf = 1; }
+        if (live) { const occ = idx.near(c.u, c.v, R); st.mut = occ.filter((r) => r.mut).reduce((a, r) => a + r.n, 0); st.lastObs = T; st.state = st.mut ? "HELD" : "VACANT"; st.conf = 1; }
         continue;
       }
       if (!live) {   // GitHub copy or feed down: keep last owner, fade
@@ -248,14 +376,15 @@
         else if (st.state === "CONTESTED" && T - (st.lastPin || 0) > B_GAP_S) st.state = st.lastObs ? "STALE" : (st.prevState && st.prevState !== "CONTESTED" ? st.prevState : "CONFIG");   // quiet for 3 min: revert
         continue;
       }
-      const occ = new Map();
-      for (const r of idx.near(c.u, c.v, m2px(R_OCC_M))) if (!r.mut) occ.set(r.fac, (occ.get(r.fac) || 0) + r.n);
+      const occ = new Map(), near = idx.near(c.u, c.v, R);
+      for (const r of near) if (counts(r, st.owner)) occ.set(r.fac, (occ.get(r.fac) || 0) + r.n);
       st.occ = [...occ.entries()].sort((a, b) => b[1] - a[1]);
       st.lastObs = T; st.conf = 1;
-      const own = occ.get(st.owner) || 0, top = st.occ[0], others = st.occ.filter(([f, n]) => f !== st.owner && n >= 2);
+      // only a hostile faction (or anyone, at a VACANT camp) can take a camp; a Loner squad resting at a Duty camp is a guest
+      const own = occ.get(st.owner) || 0, top = st.occ[0], others = st.occ.filter(([f, n]) => f !== st.owner && n >= 2 && (st.state === "VACANT" || isHostile(f, st.owner)));
       const first = !st.since;
-      if (first) {   // first live look: take what is there, flag if it differs from the config owner
-        if (top && top[1] >= 3 && !own) { st.owner = top[0]; st.observedDiffers = st.owner !== c.owner0; }
+      if (first) {   // first live look: take what is there and REPORT it when it differs from the config owner
+        if (top && top[1] >= 3 && !own) { st.owner = top[0]; st.observedDiffers = st.owner !== c.owner0; if (st.observedDiffers) event("found", c, c.owner0, st.owner, { n: top[1] }); }
         st.state = (top || own) ? "HELD" : (c.start_on ? "VACANT" : "OFF"); st.since = T; if (st.state === "VACANT") { st.vacantSince = T; st.vacGuess = true; }
         continue;
       }
@@ -270,7 +399,8 @@
         if (own) { st.pend = null; if (st.state !== "HELD") { st.state = "HELD"; st.since = T; } continue; }
         if (others.length) {   // someone else sits in the camp and the owner is gone: capture after HOLD_S (hysteresis)
           const g = others[0][0]; st.pend = st.pend && st.pend.f === g ? st.pend : { f: g, t: T };
-          if (T - st.pend.t >= HOLD_S) { event("captured", c, st.owner, g); st.owner = g; st.state = "HELD"; st.since = T; st.pend = null; }
+          const hold = st.threat && st.threat.by === g ? HOLD_THREAT_S : HOLD_S;
+          if (T - st.pend.t >= hold) { event("captured", c, st.owner, g, { src: st.threat ? "march + occupancy" : "occupancy" }); st.owner = g; st.state = "HELD"; st.since = T; st.pend = null; st.threat = null; }
           continue;
         }
         st.pend = st.pend && st.pend.f === "-" ? st.pend : { f: "-", t: T };
@@ -285,9 +415,34 @@
       }
     }
   }
-  function saveCamps() {
+  // Seed camps from the last Black Box snapshot when the game is closed, so the map is not all config defaults on open.
+  // Only camps never observed before; owner adopted if 3+ of one faction sit there and none of the config owner.
+  function seedFromSnapshot() {
+    if (sqFresh() || !W.rowsAny || !W.rowsAny.length || !W.sq || W._seedRev === W.sq.rev) return;
+    W._seedRev = W.sq.rev; const idx = spatial(W.rowsAny, m2px(90)), t = W.sqT || now();
+    W.flips = [];
+    for (const c of W.camps) {
+      if (c.kind === "mutant") continue;
+      const st = c.st, occ = new Map();
+      for (const r of idx.near(c.u, c.v, m2px(rOcc(c)))) if (!r.mut && r.settled) occ.set(r.fac, (occ.get(r.fac) || 0) + r.n);
+      const list = [...occ.entries()].sort((a, b) => b[1] - a[1]), top = list[0], own = occ.get(c.owner0) || 0;
+      // observed owner differs from config: settled squads of a faction hostile to the config owner (or an unowned camp)
+      if (top && top[1] >= 3 && !own && top[0] !== c.owner0 && (isHostile(top[0], c.owner0) || !PAL[c.owner0] || c.owner0 === "Unknown")) W.flips.push({ name: c.name || c.region || gridRef(c.u, c.v), grid: gridRef(c.u, c.v), u: c.u, v: c.v, from: c.owner0, to: top[0], n: top[1], t, id: c.id });
+      if (st.since) continue;
+      st.occ = list;
+      if (top && top[1] >= 3 && !own) { st.owner = top[0]; st.observedDiffers = st.owner !== c.owner0; }
+      if (top || own) { st.state = "HELD"; st.since = t; st.lastObs = t; st.conf = Math.exp(-(now() - t) / CONF_TAU_S); st.seeded = true; }
+    }
+    markThreats(W.rowsAny, t, false);   // after seeding, so a march is matched to camps its target holds in the snapshot
+    const g = new Map();   // one row per site and new holder; config owners listed with counts
+    for (const f of W.flips) { const k = f.name + "|" + f.to; const e = g.get(k) || g.set(k, Object.assign({ camps: 0, froms: {} }, f)).get(k);
+      e.camps++; e.n = Math.max(e.n, f.n); e.froms[f.from] = (e.froms[f.from] || 0) + 1; }
+    W.flips = [...g.values()].sort((a, b) => b.n - a.n); W.flipCamps = g.size ? [...g.values()].reduce((a, f) => a + f.camps, 0) : 0;
+  }
+  function saveCamps(force) {
+    const T0 = now(); if (!force && T0 - (W._savedAt || 0) < 60) return; W._savedAt = T0;
     const o = {}; for (const c of W.camps) if (c.st.since || c.st.lastObs) o[c.id] = { owner: c.st.owner, state: c.st.state, since: c.st.since, lastObs: c.st.lastObs, vacantSince: c.st.vacantSince, vacGuess: c.st.vacGuess, observedDiffers: c.st.observedDiffers };
-    store.set("campState", o);
+    store.set("campState", o); store.set("found", W.found || []);
     const T = now(), last = W.snaps[W.snaps.length - 1];
     if (!last || T - last.t >= 300) {   // replay snapshot: one char owner + one char state per camp, every 5 min, 12 h
       let s = ""; for (const c of W.camps) s += String.fromCharCode(65 + Math.max(0, FACS.indexOf(c.st.owner))) + STATES.indexOf(c.st.state);
@@ -312,7 +467,7 @@
       const sig = m2px(c.kind === "base" ? SIGMA_BASE_M : SIGMA_CAMP_M) / CELL;
       let fill = 0.6;
       if (live && !states && st.occ) { const own = (st.occ.find(([f]) => f === st.owner) || [0, 0])[1]; fill = clamp(own / Math.max(4, c.size || 10), 0.25, 1); }
-      const conf = states ? 0.8 : (st.state === "CONFIG" ? 0.5 : clamp(st.conf || 0.5, 0.2, 1));
+      const conf = states ? 0.8 : (st.state === "CONFIG" ? 0.5 : clamp(st.conf || 0.5, st.lastObs && now() - st.lastObs < 86400 ? 0.55 : 0.2, 1));
       const s = (W_KIND[c.kind] || 1) * fill * conf;
       let a = inf.get(st.owner); if (!a) { a = new Float32Array(n); inf.set(st.owner, a); }
       const cx = c.u / CELL, cy = c.v / CELL, R = Math.ceil(sig * 3), x0 = Math.max(0, Math.floor(cx - R)), x1 = Math.min(GW - 1, Math.ceil(cx + R)), y0 = Math.max(0, Math.floor(cy - R)), y1 = Math.min(GH - 1, Math.ceil(cy + R));
@@ -414,12 +569,15 @@
       }
       if (hostile) { (W._dNow || (W._dNow = new Map())).set(k, D); }
     }
-    if (W._dNow) { W.dHist.push({ t: T, D: W._dNow }); W._dNow = null; W.dHist = W.dHist.filter((h) => T - h.t < 1500); }
+    // pressure history: one D-grid set every 120 s, 12 min kept (6 entries, not 50: about 90 KB per pair per entry on a phone)
+    if (W._dNow) { const last = W.dHist[W.dHist.length - 1]; if (!last || T - last.t >= 120) W.dHist.push({ t: T, D: W._dNow }); W._dNow = null; W.dHist = W.dHist.filter((h) => T - h.t < 720); }
     return { fronts: fronts.sort((a, b) => b.lenM - a.lenM), borders };
   }
 
   /* ---------------- rendering ---------------- */
   const G = {};   // layer groups
+  let RND = null;   // SVG renderer with 1.5 screens of padding: lines off-screen are already drawn when the tour glides there
+  const rnd = () => RND || (RND = L.svg({ pane: "warLines", padding: 1.5 }));
   function panes() {
     const m = M();
     const mk = (n, z, pe) => { if (!m.getPane(n)) { m.createPane(n); m.getPane(n).style.zIndex = z; m.getPane(n).style.pointerEvents = pe ? "" : "none"; } };
@@ -458,7 +616,7 @@
   }
   function barbs(f) {   // WWI-style teeth, pointing the way the gaining side is pushing
     if (!f.gain) return [];
-    const out = [], pts = f.pts, step = m2px(220), sz = m2px(55), toB = f.gain === f.a;   // A gaining -> teeth point into B
+    const out = [], pts = f.pts, step = m2px(300), sz = m2px(38), toB = f.gain === f.a;   // A gaining -> teeth point into B
     let acc = 0;
     for (let i = 1; i < pts.length; i++) {
       const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], L0 = Math.hypot(x1 - x0, y1 - y0); if (!L0) continue;
@@ -477,14 +635,14 @@
   }
   function drawLines() {
     G.lines.clearLayers();
-    if (W.layers.borders) for (const b of W.borders) L.polyline(b.pts.map((p) => LLf(...p)), { pane: "warLines", color: "#cfc6a8", weight: 1, opacity: .55, dashArray: "1 5", interactive: false }).addTo(G.lines);
+    if (W.layers.borders) for (const b of W.borders) L.polyline(b.pts.map((p) => LLf(...p)), { pane: "warLines", renderer: rnd(), color: "#cfc6a8", weight: 1, opacity: .55, dashArray: "1 5", interactive: false }).addTo(G.lines);
     if (!W.layers.fronts) return;
     const m_ = M(), zoomedIn = m_.getZoom() >= ((typeof S !== "undefined" && S.fitZoom) || m_.getMinZoom()) + 1.5;
     for (const f of W.fronts) {
       const ll_ = f.pts.map((p) => LLf(...p)), hot = f.battles.some((b) => b.state === "active");
-      L.polyline(ll_, { pane: "warLines", color: "#0b0a08", weight: hot ? 6.5 : 5, opacity: .85, interactive: false }).addTo(G.lines);
-      L.polyline(ll_, { pane: "warLines", color: hot ? "#ff5a3c" : "#E8D9A8", weight: 2.5, opacity: 1, interactive: false }).addTo(G.lines);
-      for (const tri of barbs(f)) L.polygon(tri.map((p) => LLf(...p)), { pane: "warLines", color: "#0b0a08", weight: 1, fillColor: color(f.gain), fillOpacity: 1, interactive: false }).addTo(G.lines);
+      L.polyline(ll_, { pane: "warLines", renderer: rnd(), color: "#0b0a08", weight: hot ? 6.5 : 5, opacity: .85, interactive: false }).addTo(G.lines);
+      L.polyline(ll_, { pane: "warLines", renderer: rnd(), color: hot ? "#ff5a3c" : "#E8D9A8", weight: 2.5, opacity: 1, interactive: false }).addTo(G.lines);
+      for (const tri of barbs(f)) L.polygon(tri.map((p) => LLf(...p)), { pane: "warLines", renderer: rnd(), color: "#0b0a08", weight: 1, fillColor: color(f.gain), fillOpacity: 1, interactive: false }).addTo(G.lines);
       if (f.lenM >= 500 && f.mid && (zoomedIn || hot || W.fronts.indexOf(f) < 5)) {
         L.marker(LLf(...f.mid), { pane: "warTop", interactive: false, keyboard: false, icon: L.divIcon({ className: "wm-flab", iconSize: [0, 0],
           html: `<span><b style="color:${color(f.a)}">${esc(f.a)}</b> ✕ <b style="color:${color(f.b)}">${esc(f.b)}</b>${f.gain ? ` <i>▶ ${esc(f.gain)}</i>` : ""}</span>` }) }).addTo(G.lines);
@@ -495,20 +653,21 @@
   function campIcon(c, st) {
     const T = now(), mut = c.kind === "mutant";
     if (mut) return { sig: "m" + (st.mut ? 1 : 0), html: `<div class="wm-mut${st.mut ? "" : " empty"}" title="Mutant lair"></div>`, size: 12 };
-    const col = color(st.owner), op = st.state === "STALE" ? .35 + .5 * (st.conf || 0) : st.state === "CONFIG" ? .7 : st.state === "OFF" ? .5 : 1;
+    const col = color(st.owner), op = st.state === "STALE" ? (st.lastObs && now() - st.lastObs < 86400 ? .62 + .38 * (st.conf || 0) : .35 + .5 * (st.conf || 0)) : st.state === "CONFIG" ? .7 : st.state === "OFF" ? .5 : 1;
     let tag = "";
     if (st.underAttack) tag = `<span class="wm-tag atk">UNDER ATTACK</span>`;
     else if (st.state === "VACANT" && !st.vacGuess) { const left = VACANT_S - (T - (st.vacantSince || T)); tag = `<span class="wm-tag vac">VACANT${left > 0 ? " " + mmss(left) : ""}</span>`; }
     else if (st.state === "CONTESTED") tag = `<span class="wm-tag con">CONTESTED</span>`;
+    else if (st.threat) tag = `<span class="wm-tag thr">THREATENED · ${esc(st.threat.by)} ×${st.threat.n}</span>`;
     const q = st.state === "STALE" ? `<em>?</em>` : "";
     const cls = `wm-camp k-${c.kind} s-${st.state}${st.underAttack ? " atk" : ""}`;
-    const sig = [st.owner, st.state, st.underAttack ? 1 : 0, st.state === "VACANT" ? Math.floor((T - (st.vacantSince || T)) / 15) : 0, Math.round(op * 10)].join("|");
+    const sig = [st.owner, st.state, st.underAttack ? 1 : 0, st.threat ? st.threat.by + st.threat.n : "", st.state === "VACANT" ? Math.floor((T - (st.vacantSince || T)) / 15) : 0, Math.round(op * 10)].join("|");
     return { sig, size: c.kind === "base" ? 16 : c.kind === "hub" ? 9 : 12, html: `<div class="${cls}" style="--c:${col};opacity:${op}">${q}</div>${tag}` };
   }
   function campVisible(c, st, z, z0) {
     if (c.kind === "mutant") return W.layers.mutants && z >= z0 + 1.5;
     if (!W.layers.camps) return false;
-    if (st.underAttack || st.state === "CONTESTED" || (st.state === "VACANT" && !st.vacGuess && now() - (st.vacantSince || 0) < 3600)) return true;
+    if (st.underAttack || st.threat || st.state === "CONTESTED" || (st.state === "VACANT" && !st.vacGuess && now() - (st.vacantSince || 0) < 3600)) return true;
     if (st.state === "OFF") return z >= z0 + 3;
     if (c.kind === "base") return true;
     if (c.kind === "hub") return z >= z0 + 2.5;
@@ -519,7 +678,8 @@
     return `<b>${esc(c.name || "Camp")} </b><span class="wm-dim">${esc(c.region || "")} · ${gridRef(c.u, c.v)} · ${c.kind}${c.size ? " · max " + c.size : ""}</span><br>` +
       `Owner <b style="color:${color(st.owner)}">${esc(st.owner)}</b> · ${st.state}${st.underAttack ? " · <b style='color:#ff5a3c'>UNDER ATTACK</b>" : ""}` +
       (st.state === "VACANT" ? ` · refill/capture window ${mmss(VACANT_S - (T - (st.vacantSince || T)))}` : "") +
-      `<br>Config owner ${esc(c.owner0)}${st.observedDiffers ? " (live occupant differs)" : ""}` +
+      `<br>Config owner ${esc(c.owner0)}${st.observedDiffers ? " (live occupant differs)" : ""}${!st.lastObs && !st.since ? " · <b>colour = config owner</b> (no squad feed here)" : ""}` +
+      (st.threat ? `<br><b style="color:#E0B43A">THREATENED</b>: ${esc(st.threat.by)} capture march, ${st.threat.n} men${st.threat.snap ? " (last squad snapshot)" : ""}` : "") +
       (st.occ && st.occ.length ? `<br>Here now: ${st.occ.slice(0, 4).map(([f, n]) => `<span style="color:${color(f)}">${esc(f)} ${n}</span>`).join(" · ")}` : "") +
       `<br><span class="wm-dim">${st.lastObs ? "seen " + ago(T - st.lastObs) + " ago · confidence " + Math.round((st.conf || 0) * 100) + "%" : "not observed: config default"}${c.start_on ? "" : " · off at start (quest/director)"}</span>`;
   }
@@ -536,30 +696,40 @@
     });
   }
   function battleLabel(b) { return b.sides.length >= 2 ? `${b.sides[0].f.toUpperCase()} × ${b.sides[1].f.toUpperCase()}` : `${(b.sides[0] || { f: "?" }).f.toUpperCase()} × ?`; }
+  // markers kept by battle id; the icon is swapped only when its look changes, so an open popup stays open across polls
+  const btMk = new Map();
+  function battlePopup(b, T) {
+    return `<b>${esc(battleLabel(b))}</b> · ${b.state.toUpperCase()}${feedMode() === "live" ? "" : " (as of " + etTime(feedNow()) + ")"}<br>${b.sides.slice(0, 4).map((s) => `<span style="color:${color(s.f)}">${esc(s.f)}${s.n ? " " + s.n : ""}${s.lost ? " −" + s.lost : ""}</span>`).join(" · ")}` +
+      `<br>${b.lost} lost · ${b.pins} reports · ${b.intensity.toFixed(1)}/min · started ${ago(T - b.first)} before · ${b.grid}${b.camp ? " · near " + esc(b.camp.name || "camp") : ""}<br><span class="wm-dim">${esc(b.src.join(", "))} · ${etTime(b.last)}</span>`;
+  }
   function drawBattles(T) {
-    G.battles.clearLayers(); G.scars.clearLayers(); T = T || now();
+    T = T || feedNow(); const keep = new Set();
     for (const b of W.battles) {
-      if (b.state === "ended") {
-        if (!W.layers.scars) continue;
-        const op = clamp(1 - (T - b.last) / SCAR_KEEP_S, .25, .9);
-        L.marker(LLf(b.u, b.v), { pane: "warScars", keyboard: false, icon: L.divIcon({ className: "wm-scar", iconSize: [14, 14], iconAnchor: [7, 7], html: `<span style="opacity:${op}">✕</span>` }) })
-          .bindPopup(`<b>Battle scar</b> · ${esc(battleLabel(b))}<br>${b.lost} lost · ${ago(T - b.first)} ago · lasted ${ago(b.last - b.first)} · ${b.grid}<br><span class="wm-dim">${esc(b.src.join(", "))}</span>`).addTo(G.scars);
-        continue;
-      }
-      if (!W.layers.battles) continue;
-      const act = b.state === "active", r = Math.round(clamp(26 + Math.sqrt(b.intensity * 4 + b.lost) * 6, 26, 70));
-      const c1 = color((b.sides[0] || {}).f), c2 = color((b.sides[1] || b.sides[0] || {}).f);
-      const mk = L.marker(LLf(b.u, b.v), { pane: "warBattle", keyboard: false, icon: L.divIcon({ className: "wm-bt", iconSize: [r, r], iconAnchor: [r / 2, r / 2],
-        html: `<div class="ring${act ? " p" : ""}" style="width:${r}px;height:${r}px;background:conic-gradient(${c1} 0 50%,${c2} 50% 100%);opacity:${act ? 1 : .55}"></div><div class="core"></div><span>${esc(battleLabel(b))} · ${ago(T - b.first)}</span>` }) });
-      mk.bindPopup(() => `<b>${esc(battleLabel(b))}</b> · ${b.state.toUpperCase()}<br>${b.sides.slice(0, 4).map((s) => `<span style="color:${color(s.f)}">${esc(s.f)}${s.n ? " " + s.n : ""}${s.lost ? " −" + s.lost : ""}</span>`).join(" · ")}` +
-        `<br>${b.lost} lost · ${b.pins} reports · ${b.intensity.toFixed(1)}/min · started ${ago(T - b.first)} ago · ${b.grid}${b.camp ? " · near " + esc(b.camp.name || "camp") : ""}<br><span class="wm-dim">${esc(b.src.join(", "))}</span>`, { maxWidth: 290 });
-      mk.addTo(G.battles); b._mk = mk;
+      const ended = b.state === "ended";
+      if (ended ? !W.layers.scars : !W.layers.battles) continue;
+      const grp = ended ? G.scars : G.battles;
+      let sig, icon;
+      if (ended) { const op = clamp(1 - (T - b.last) / SCAR_KEEP_S, .25, .9); sig = "s" + op.toFixed(1);
+        if (!btMk.has(b.id) || btMk.get(b.id)._sig !== sig) icon = L.divIcon({ className: "wm-scar", iconSize: [14, 14], iconAnchor: [7, 7], html: `<span style="opacity:${op}">✕</span>` }); }
+      else { const act = b.state === "active", r = Math.round(clamp(26 + Math.sqrt(b.intensity * 4 + b.lost) * 6, 26, 70));
+        const c1 = color((b.sides[0] || {}).f), c2 = color((b.sides[1] || b.sides[0] || {}).f), lab = esc(battleLabel(b)) + " · " + ago(T - b.first);
+        sig = [b.state, r, c1, c2, lab].join("|");
+        if (!btMk.has(b.id) || btMk.get(b.id)._sig !== sig) icon = L.divIcon({ className: "wm-bt", iconSize: [r, r], iconAnchor: [r / 2, r / 2],
+          html: `<div class="ring${act ? " p" : ""}" style="width:${r}px;height:${r}px;background:conic-gradient(${c1} 0 50%,${c2} 50% 100%);opacity:${act ? 1 : .55}"></div><div class="core"></div><span>${lab}</span>` }); }
+      let mk = btMk.get(b.id);
+      if (!mk || mk._grp !== grp) {
+        if (mk) mk._grp.removeLayer(mk);
+        mk = L.marker(LLf(b.u, b.v), { pane: ended ? "warScars" : "warBattle", keyboard: false, icon: icon || L.divIcon({ className: "wm-scar" }) });
+        mk.bindPopup(() => battlePopup(mk._b, feedNow()), { maxWidth: 290 }); mk._grp = grp; btMk.set(b.id, mk); mk.addTo(grp); mk._sig = sig;
+      } else if (icon) { mk.setIcon(icon); mk._sig = sig; }
+      mk._b = b; b._mk = mk; mk.setLatLng(LLf(b.u, b.v)); keep.add(b.id);
     }
+    for (const [id, mk] of btMk) if (!keep.has(id)) { mk._grp.removeLayer(mk); btMk.delete(id); }
   }
   const SIZE_MARK = (n) => n >= 26 ? "|" : n >= 13 ? "•••" : n >= 8 ? "••" : "•";
   function drawForces() {
     G.forces.clearLayers(); if (!W.layers.forces || W.replayT) return;
-    for (const tr of W.forceList || []) {
+    for (const tr of (W.forceList || []).concat(sqFresh() ? [] : W.raids || [])) {
       const col = color(tr.fac), deg = tr.hdg * 180 / Math.PI;
       if (tr.pts.length > 1) L.polyline(tr.pts.map((p) => LLf(p[1], p[2])), { pane: "warForce", color: col, weight: 2.5, opacity: .45, dashArray: "2 4", interactive: false }).addTo(G.forces);
       if (tr.target) {
@@ -568,14 +738,14 @@
       }
       L.marker(LLf(tr.u, tr.v), { pane: "warForce", keyboard: false, icon: L.divIcon({ className: "wm-nato", iconSize: [30, 30], iconAnchor: [15, 15],
         html: `<i class="arr" style="transform:rotate(${deg}deg)"><b style="border-left-color:${col}"></b></i><div class="sz" style="color:${col}">${SIZE_MARK(tr.n)}</div><div class="box" style="--c:${col}"><svg viewBox="0 0 24 16"><path d="M1 1L23 15M23 1L1 15" stroke="${col}" stroke-width="1.6"/></svg></div>` }) })
-        .bindPopup(`<b style="color:${col}">${esc(tr.fac)}</b> force · ${tr.n} men · ${tr.speed.toFixed(1)} m/s · heading ${Math.round((deg + 450) % 360)}°<br>${tr.target ? "Axis of advance → " + esc(tr.target.name || "camp") + " (" + esc(tr.target.st.owner) + ")" : "no hostile camp ahead within 2 km"}<br><span class="wm-dim">${esc(tr.region)} · ${gridRef(tr.u, tr.v)} · Black Box squad ${esc(tr.id)}</span>`).addTo(G.forces);
+        .bindPopup(`<b style="color:${col}">${esc(tr.fac)}</b> ${tr.raid ? "capture march (" + esc(tr.raid.mode) + ")" : "force"} · ${tr.n} men · ${tr.raid ? "target: " + esc(tr.raid.target) + " camp" : tr.speed.toFixed(1) + " m/s · heading " + Math.round((deg + 450) % 360) + "°"}<br>${tr.target ? "Axis of advance → " + esc(tr.target.name || "camp") + " (" + esc(tr.target.st.owner) + ")" : "no hostile camp ahead within 2 km"}<br><span class="wm-dim">${esc(tr.region)} · ${gridRef(tr.u, tr.v)} · Black Box squad ${esc(tr.id)}</span>`).addTo(G.forces);
     }
   }
   function drawGrid() {
     G.grid.clearLayers(); if (!W.layers.grid) return;
     const k = m2px(1000);
-    for (let x = 0; x <= MAP_W; x += k) L.polyline([LLf(x, 0), LLf(x, MAP_H)], { pane: "warLines", color: "#d8cfb0", weight: 1, opacity: .35, interactive: false }).addTo(G.grid);
-    for (let y = 0; y <= MAP_H; y += k) L.polyline([LLf(0, y), LLf(MAP_W, y)], { pane: "warLines", color: "#d8cfb0", weight: 1, opacity: .35, interactive: false }).addTo(G.grid);
+    for (let x = 0; x <= MAP_W; x += k) L.polyline([LLf(x, 0), LLf(x, MAP_H)], { pane: "warLines", renderer: rnd(), color: "#d8cfb0", weight: 1, opacity: .35, interactive: false }).addTo(G.grid);
+    for (let y = 0; y <= MAP_H; y += k) L.polyline([LLf(0, y), LLf(MAP_W, y)], { pane: "warLines", renderer: rnd(), color: "#d8cfb0", weight: 1, opacity: .35, interactive: false }).addTo(G.grid);
     for (let x = 0; x < MAP_W; x += k) for (let y = 0; y < MAP_H; y += k)
       L.marker(LLf(x + 3, y + 3), { pane: "warLines", interactive: false, icon: L.divIcon({ className: "wm-grid", iconSize: [0, 0], html: `<span>${gridRef(x + 1, y + 1)}</span>` }) }).addTo(G.grid);
   }
@@ -590,9 +760,12 @@
     for (const f of W.ralFronts || []) L.marker(LLf(...f.center), { pane: "warTop", keyboard: false, icon: L.divIcon({ className: "wm-ral", iconSize: [26, 26], iconAnchor: [13, 13], html: `<div>${f.n}</div>` }) })
       .bindPopup(`<b>${esc(f.name)}</b> · Real A-Life front area (${f.status})<br>${esc(f.A)} vs ${esc(f.B)}`).addTo(G.ral);
   }
-  function renderAll() {
+  function renderAll(full) {   // territory + lines only when they changed (the territory PNG is the expensive part)
     const T = W.replayT || now();
-    drawTerritory(W.terr); drawLines(); drawCamps(W.replayStates); drawBattles(T); drawForces(); drawRing();
+    const lsig = W.fronts.map((f) => f.key + (f.gain || "") + (f.battles.some((b) => b.state === "active") ? "!" : "")).join(",") + "|" + W.borders.length + JSON.stringify(W.layers);
+    if (full || W._terrDrawn !== W.terr || W._terrLayers !== W.layers.territory + "" + W.layers.contested) { drawTerritory(W.terr); W._terrDrawn = W.terr; W._terrLayers = W.layers.territory + "" + W.layers.contested; }
+    if (full || W._lsig !== lsig) { drawLines(); W._lsig = lsig; }
+    drawCamps(W.replayStates); drawBattles(T); drawForces(); drawRing();
   }
 
   /* ---------------- css ---------------- */
@@ -601,9 +774,33 @@
     st.textContent = `
 html.war-look .zh-pop{display:none!important}
 html.war-look .zh-base,html.war-look .zh-base img,html.war-look .leaflet-tile-pane,html.war-look .leaflet-image-layer.zh-basemap{filter:grayscale(1) sepia(.25) brightness(.6)!important}
-.war-btn{position:fixed;right:calc(76px + env(safe-area-inset-right));bottom:calc(196px + env(safe-area-inset-bottom));z-index:1200;width:56px;height:56px;border-radius:50%;
- border:2px solid #C8352E;background:rgba(14,13,10,.94);color:#efe6cc;font:800 12px/1 system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.war-btn .n{font:800 11px/1 system-ui;color:#ff5a3c}.war-btn.on{background:#3a1410}
+#war-btn{position:fixed;right:calc(70px + env(safe-area-inset-right));bottom:calc(196px + env(safe-area-inset-bottom));z-index:1200;width:52px;height:52px;border-radius:50%;
+ border:2px solid #C8352E;background:rgba(14,13,10,.94);color:#efe6cc;font:800 11px/1 system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+#fabs #war-btn{position:static;width:46px;height:46px;min-width:44px;min-height:44px;box-shadow:none}
+html.short #fabs #war-btn{width:40px;height:40px}html.vshort #fabs #war-btn{width:36px;height:36px;font-size:9.5px}
+#war-btn .n{font:800 10px/1 system-ui;color:#ff5a3c}#war-btn.on{background:#3a1410}
+html.wm-open #war-btn,html.wm-tour #war-btn{display:none!important}
+#wm-dock{position:fixed;z-index:1240;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+#wm-dock>*{pointer-events:auto}
+#wm-dock .wm-card,#wm-dock .wm-status{position:static!important;left:auto;bottom:auto}
+#wm-dock .wm-status{max-width:100%}
+.wm-chip{font:900 10.5px/1 system-ui;letter-spacing:.06em;padding:3px 6px;border-radius:4px}
+.wm-chip.live{background:#7FB02E;color:#10120a}.wm-chip.snap{background:#E0B43A;color:#141208}.wm-chip.part{background:#9c8a55;color:#141208}
+.wm-tag.thr{color:#141208;background:#E0B43A}
+.wc-nav button.wc-pp{font-size:13px}
+@media(max-width:520px){.wc-top{flex-wrap:wrap}.wc-t{order:3;flex:0 0 100%!important;margin-top:4px}.wc-nav{margin-left:auto}.wc-nav button{width:40px;height:40px}}
+html.wm-dock .wm-sheet{left:auto;right:0;bottom:0;max-height:none;border-radius:0;border:0;border-left:2px solid #C8352E;width:440px}
+html.wm-dock body:not(.zh-cols) #map{right:440px!important;width:auto!important}
+html.wm-dock body:not(.zh-cols) #fabs{right:450px!important}
+html.wm-dock body:not(.zh-cols) #sheet{right:440px!important;width:auto!important}
+html.wm-dock #alerts-panel,html.wm-dock #lf-panel{visibility:hidden!important}
+html.wm-open.wm-phone .wm-card{display:none!important}
+html.wm-open.wm-phone #fabs,html.wm-open.wm-phone .wm-status{visibility:hidden!important}
+.wc-spd{display:flex;align-items:center;gap:4px;margin-top:6px;font:700 12px system-ui;color:#9c8a55}.wc-spd button{min-height:36px;min-width:58px;border-radius:8px;border:1px solid #3b382e;background:#1d1b16;color:#e9e1c8;font:700 12.5px system-ui}
+.wc-spd button.on{border-color:#E0B43A;color:#141208;background:#E0B43A}
+.wc-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin-top:5px;font:13px/1.35 system-ui}.wc-grid b{font-weight:800}
+.wc-k{color:#9c8a55;font:700 11px system-ui;letter-spacing:.06em;text-transform:uppercase;margin-top:6px}
+.wm-note{font:12px/1.35 system-ui;color:#E0B43A;background:rgba(224,180,58,.08);border:1px solid rgba(224,180,58,.3);border-radius:8px;padding:6px 8px;margin:4px 0}
 .wm-sheet{position:fixed;left:0;right:0;bottom:0;z-index:1250;max-height:62vh;display:none;flex-direction:column;background:rgba(16,15,12,.97);color:#e9e1c8;
  border-top:2px solid #C8352E;border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom);font:14px/1.35 system-ui,-apple-system,sans-serif}
 @media(min-width:900px){.wm-sheet{left:auto;right:12px;bottom:12px;width:440px;border-radius:14px;border:2px solid #C8352E;max-height:78vh}}
@@ -625,14 +822,12 @@ html.war-look .zh-base,html.war-look .zh-base img,html.war-look .leaflet-tile-pa
 .wm-tg input{width:24px;height:24px;accent-color:#C8352E}
 .wm-btn{min-height:44px;border-radius:10px;border:1px solid #3b382e;background:#1d1b16;color:#e9e1c8;font:700 13.5px system-ui;padding:0 12px}
 .wm-btn.on{border-color:#E0B43A;color:#E0B43A}
-.wm-status{position:fixed;left:0;right:0;bottom:calc(150px + env(safe-area-inset-bottom));z-index:1230;display:none;gap:6px;align-items:center;padding:4px 8px;
- background:rgba(12,11,9,.92);border-top:1px solid #3b382e;border-bottom:1px solid #3b382e;color:#cfc6a8;font:700 11.5px/1.2 system-ui;white-space:nowrap;overflow:hidden}
+.wm-status{position:fixed;left:8px;bottom:160px;z-index:1230;display:none;gap:6px;align-items:center;padding:4px 8px;border-radius:8px;
+ background:rgba(12,11,9,.92);border:1px solid #3b382e;color:#cfc6a8;font:700 11.5px/1.2 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90vw}
 .wm-status.on{display:flex}.wm-status .sat{background:#C8352E;color:#fff;padding:2px 6px;border-radius:4px}.wm-status .ok{color:#7FB02E}.wm-status .bad{color:#ff5a3c}
 .wm-status .rp{background:#E0B43A;color:#141208;padding:2px 6px;border-radius:4px}
-@media(min-width:900px){.wm-status{left:12px;right:auto;bottom:60px;border:1px solid #3b382e;border-radius:8px}}
-.wm-card{position:fixed;left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));bottom:calc(178px + env(safe-area-inset-bottom));z-index:1240;display:none;
- background:rgba(14,13,10,.95);color:#e9e1c8;border:2px solid #C8352E;border-radius:14px;padding:8px 10px 6px;font:13.5px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.6);max-height:36vh;overflow:hidden}
-@media(min-width:900px){.wm-card{left:auto;right:84px;bottom:24px;width:410px}}
+.wm-card{position:fixed;left:8px;bottom:190px;width:560px;z-index:1240;display:none;box-sizing:border-box;
+ background:rgba(14,13,10,.96);color:#e9e1c8;border:2px solid #C8352E;border-radius:14px;padding:9px 12px 7px;font:13.5px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.6);overflow-y:auto}
 .wc-top{display:flex;align-items:center;gap:8px}.wc-t{flex:1;min-width:0;font:800 15.5px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wc-nav{display:flex;gap:4px}.wc-nav button{width:44px;height:44px;border-radius:10px;border:1px solid #3b382e;background:#1d1b16;color:#fff;font:700 15px system-ui}
 .wc-sides{display:flex;justify-content:space-between;gap:8px;margin-top:5px;font:700 14.5px system-ui}
@@ -683,8 +878,9 @@ html.war-look .zh-base,html.war-look .zh-base img,html.war-look .leaflet-tile-pa
     focusPage(on && W.layers.look);
     document.getElementById("war-btn").classList.toggle("on", on);
     document.getElementById("wm-status").classList.toggle("on", on);
-    if (!on) { tourStop("off"); document.getElementById("wm-sheet").classList.remove("open"); }
+    if (!on) { tourStop("off"); openSheet(false); }
     else { recompute(true); }
+    layout();
   }
   function focusPage(on) {   // hide the page's own busy layers in war mode, put them back after
     const saved = store.get("pageLayers", null);
@@ -699,33 +895,51 @@ html.war-look .zh-base,html.war-look .zh-base img,html.war-look .leaflet-tile-pa
   }
 
   /* ---------------- UI ---------------- */
+  const sheetOpen = () => { const s = document.getElementById("wm-sheet"); return !!(s && s.classList.contains("open")); };
+  function openSheet(on) {
+    const s = document.getElementById("wm-sheet"); if (!s) return;
+    s.classList.toggle("open", on); if (on) renderSheet(); layout();
+  }
   function ui() {
-    const b = document.createElement("button"); b.className = "war-btn"; b.id = "war-btn"; b.innerHTML = `<span>WAR</span><span class="n" id="war-btn-n">–</span>`; document.body.appendChild(b);
+    const b = document.createElement("button"); b.id = "war-btn"; b.className = "fab"; b.setAttribute("aria-label", "War map"); b.title = "War map";
+    b.innerHTML = `<span>WAR</span><span class="n" id="war-btn-n">–</span>`;
+    const fabs = document.getElementById("fabs"); if (fabs) fabs.insertBefore(b, fabs.firstChild); else document.body.appendChild(b);   // sits in the page's own button column
     const s = document.createElement("div"); s.className = "wm-sheet"; s.id = "wm-sheet";
     s.innerHTML = `<div class="wm-hd"><button class="wm-tab on" data-t="sitrep">SITREP</button><button class="wm-tab" data-t="fronts">Fronts</button><button class="wm-tab" data-t="battles">Battles</button><button class="wm-tab" data-t="layers">Layers</button><button class="wm-x" aria-label="Close">×</button></div><div class="wm-body" id="wm-body"></div>`;
     document.body.appendChild(s);
-    const st = document.createElement("div"); st.className = "wm-status"; st.id = "wm-status"; document.body.appendChild(st);
-    const c = document.createElement("div"); c.id = "wm-card"; c.className = "wm-card"; document.body.appendChild(c);
+    // one dock, laid out by the browser: tour card above the status bar, so the two can never overlap whatever the card's height
+    // (the WAR button lives in the page's own FAB column, also a flex column, and is hidden while the tour runs)
+    const dk = document.createElement("div"); dk.id = "wm-dock"; document.body.appendChild(dk);
+    const c = document.createElement("div"); c.id = "wm-card"; c.className = "wm-card"; dk.appendChild(c);
+    const st = document.createElement("div"); st.className = "wm-status"; st.id = "wm-status"; dk.appendChild(st);
+    // a tap whose button is replaced mid-press is lost: hold sheet re-renders for 1.5 s after any press inside it
+    s.addEventListener("pointerdown", () => { W._sheetTouch = Date.now(); }, true);
     W.tab = "sitrep";
-    b.onclick = () => { if (!W.on) setMode(true); s.classList.toggle("open"); renderSheet(); };
-    s.querySelector(".wm-x").onclick = () => s.classList.remove("open");
+    b.onclick = (e) => { e.stopPropagation(); if (!W.on) setMode(true); openSheet(!sheetOpen()); };
+    s.querySelector(".wm-x").onclick = () => openSheet(false);
     s.querySelectorAll(".wm-tab").forEach((t) => t.onclick = () => { W.tab = t.dataset.t; s.querySelectorAll(".wm-tab").forEach((x) => x.classList.toggle("on", x === t)); renderSheet(); });
     s.addEventListener("click", (e) => {
-      const g = e.target.closest("[data-go]"); if (g) { const [k, i] = g.dataset.go.split(":"); goTo(k, i); return; }
+      const g = e.target.closest("[data-go]"); if (g) { const i = g.dataset.go.indexOf(":"); goTo(g.dataset.go.slice(0, i), g.dataset.go.slice(i + 1)); return; }
+      const sp = e.target.closest("[data-spd]"); if (sp) { setSpeed(sp.dataset.spd); return; }
       const a = e.target.closest("[data-act]"); if (!a) return;
       const act = a.dataset.act;
       if (act === "tour") { if (TOUR.on) tourStop("off"); else tourStart(); }
       else if (act === "exit") setMode(false);
       else if (act === "live") { setReplay(null); }
+      else if (act === "allflips") { W.allFlips = !W.allFlips; renderSheet(); }
     });
     s.addEventListener("change", (e) => {
       const t = e.target;
       if (t.dataset.layer) { W.layers[t.dataset.layer] = t.checked; store.set("layers", W.layers);
         if (t.dataset.layer === "look") { document.documentElement.classList.toggle("war-look", t.checked); focusPage(t.checked); }
-        if (t.dataset.layer === "grid") drawGrid(); else if (t.dataset.layer === "ral") drawRAL(); else renderAll(); }
+        if (t.dataset.layer === "grid") drawGrid(); else if (t.dataset.layer === "ral") drawRAL(); else renderAll(true); }
     });
     s.addEventListener("input", (e) => { if (e.target.id === "wm-rp") { const v = +e.target.value; setReplay(v === 0 ? null : now() - v * 60); } });
-    c.addEventListener("click", (e) => { const k = e.target.closest("[data-k]"); if (!k) return; if (k.dataset.k === "x") tourStop("off"); else tourStepKey(+k.dataset.k); });
+    c.addEventListener("click", (e) => {
+      const sp = e.target.closest("[data-spd]"); if (sp) { setSpeed(sp.dataset.spd); return; }
+      const k = e.target.closest("[data-k]"); if (!k) return; const kk = k.dataset.k;
+      if (kk === "x") tourStop("off"); else if (kk === "p") tourPause(!TOUR.paused); else if (kk === "m") openSheet(true); else tourStepKey(+kk);
+    });
     const m = M(), el = m.getContainer();
     const stop = () => { if (TOUR.on && now() - TOUR.startedAt > 0.6) tourStop("you moved the map"); };
     ["pointerdown", "touchstart", "wheel"].forEach((ev) => el.addEventListener(ev, stop, { passive: true }));
@@ -736,8 +950,43 @@ html.war-look .zh-base,html.war-look .zh-base img,html.war-look .leaflet-tile-pa
       if (/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || "")) return;
       if (e.key === "PageDown" || e.key === "PageUp") { e.preventDefault(); if (!W.on) setMode(true); tourStepKey(e.key === "PageDown" ? 1 : -1); }
       else if ((e.key === "End" || e.key === "Escape") && TOUR.on) { e.preventDefault(); tourStop("off"); }
+      else if (e.key === " " && TOUR.on) { e.preventDefault(); tourPause(!TOUR.paused); }
+      else if ((e.key === "+" || e.key === "=" || e.key === "-") && TOUR.on) { const ks = ["slow", "normal", "fast"], i = ks.indexOf(W.speed); setSpeed(ks[clamp(i + (e.key === "-" ? -1 : 1), 0, 2)]); }
     });
+    window.addEventListener("resize", () => { clearTimeout(W._lt); W._lt = setTimeout(layout, 80); });
+    try { new MutationObserver(() => layout()).observe(document.body, { attributes: true, attributeFilter: ["class"] }); } catch (e) { /* old browser */ }
   }
+
+  /* ---------------- layout: panel docked as a column on desktop; card + status inside the visible map, clear of FABs ---------------- */
+  function chromeTop() { const fl = document.getElementById("filters") || document.getElementById("topbar"); return fl ? Math.round(fl.getBoundingClientRect().bottom) + 6 : 110; }
+  function layout() {
+    const m = M(); if (!m) return;
+    const html = document.documentElement, Wd = window.innerWidth, Hd = window.innerHeight, desk = Wd >= 900, open = sheetOpen() && W.on;
+    const dock = desk && open, wasDock = html.classList.contains("wm-dock");
+    html.classList.toggle("wm-dock", dock); html.classList.toggle("wm-open", open); html.classList.toggle("wm-phone", !desk); html.classList.toggle("wm-tour", !!TOUR.on);
+    const sh = document.getElementById("wm-sheet"), cols = document.body.classList.contains("zh-cols");
+    if (sh) {
+      if (dock) { const top = cols ? (parseInt(getComputedStyle(document.body).getPropertyValue("--zh-col-t")) || chromeTop()) : chromeTop();
+        sh.style.top = top + "px"; sh.style.width = cols ? getComputedStyle(document.body).getPropertyValue("--zh-col-r").trim() || "440px" : "440px"; }
+      else { sh.style.top = ""; sh.style.width = ""; }
+    }
+    if (dock !== wasDock) { const refit = () => { m.invalidateSize({ pan: false }); if (!TOUR.on && typeof fitOverview === "function" && m.getZoom() <= baseZ() + 0.6) try { fitOverview(true); } catch (e) { /* page helper */ } };
+      refit(); setTimeout(refit, 150); }
+    const mr = m.getContainer().getBoundingClientRect();
+    let bottom = Math.min(mr.bottom, Hd), right = Math.min(mr.right, Wd), top = Math.max(mr.top, chromeTop());
+    const ps = document.getElementById("sheet");
+    if (ps) { const r = ps.getBoundingClientRect(); if (r.height > 0 && r.top < bottom && r.right > mr.left + 40 && r.left < mr.right - 40) bottom = Math.min(bottom, r.top); }
+    if (!desk && open && sh) { const r = sh.getBoundingClientRect(); if (r.height) bottom = Math.min(bottom, r.top); }
+    const fabs = document.getElementById("fabs");
+    if (fabs) { const r = fabs.getBoundingClientRect(); if (r.width && r.left < right) right = Math.min(right, r.left - 6); }
+    const st = document.getElementById("wm-status"), c = document.getElementById("wm-card"), dk = document.getElementById("wm-dock");
+    const left = Math.max(mr.left, 0) + 8, avail = Math.max(200, right - left - 4);
+    if (dk) { dk.style.left = left + "px"; dk.style.bottom = (Hd - bottom + 6) + "px"; dk.style.width = avail + "px"; }
+    const stH = st && st.offsetHeight ? st.offsetHeight + 6 : 0;
+    if (c) { c.style.width = Math.min(desk ? 600 : 9999, avail) + "px"; c.style.maxHeight = Math.max(140, Math.min(desk ? 420 : 300, bottom - top - stH - 80)) + "px"; }
+    W.view = { top, bottom, left: mr.left, right, desk };
+  }
+
   function spark(vals) {
     if (!vals.length) return "";
     const mx = Math.max(1, ...vals), w = 56, h = 14, st = w / Math.max(1, vals.length - 1);
@@ -749,32 +998,73 @@ html.war-look .zh-base,html.war-look .zh-base img,html.war-look .leaflet-tile-pa
     return out;
   }
   function census() { const D = dataObj(), c = D && D.census; return c && c.totals ? c.totals.alive : null; }
-  function renderSheet() {
+  function renderSheet(fromPoll) {
     const body = document.getElementById("wm-body"); if (!body || !document.getElementById("wm-sheet").classList.contains("open")) return;
+    if (fromPoll && Date.now() - (W._sheetTouch || 0) < 1500) return;   // a press is in progress: don't swap its button out
+    const mode = feedMode(), snapRows = (W.rowsAny || []).length > 0;
     const T = W.replayT || now(); let h = "";
     const tourBtn = `<div style="display:flex;gap:6px;margin:4px 0 2px"><button class="wm-btn${TOUR.on ? " on" : ""}" data-act="tour" style="flex:1">${TOUR.on ? "■ Stop war tour" : "▶ War tour (fronts + fights)"}</button><button class="wm-btn" data-act="exit">Exit war map</button></div>`;
     if (W.tab === "sitrep") {
-      const alive = census(), sat = alive && alive >= POP_CAP * SAT_FRAC;
-      h += tourBtn;
-      h += `<div class="wm-s">${alive ? `Census <b>${alive.toLocaleString()}</b> / ${POP_CAP.toLocaleString()} cap${sat ? ` · <b style="color:#ff5a3c">SATURATED</b>: refills and attacks can stall, so a still front may be frozen, not a stalemate` : ""}` : "Census not in feed"} · ${W.hostile.size} hostile pairs${W.warEvidence && W.warEvidence.length ? " (" + W.warEvidence.length + " from live war deaths)" : ""}</div>`;
-      h += `<div class="wm-h">Recent captures</div>`;
-      const caps = W.captures.filter((e) => e.type === "captured" || e.type === "vacant" || e.type === "activated").slice(0, 8);
-      h += caps.length ? caps.map((e) => `<div class="wm-row" style="min-height:40px"><div class="wm-main"><div class="wm-t" style="font-size:13.5px">${esc(e.name)} <span class="wm-dim">${e.grid}</span></div><div class="wm-s">${e.type === "captured" ? `<span style="color:${color(e.from)}">${esc(e.from)}</span> → <b style="color:${color(e.to)}">${esc(e.to)}</b>` : e.type === "vacant" ? `<span style="color:${color(e.from)}">${esc(e.from)}</span> gone · VACANT` : `switched on · <b style="color:${color(e.to)}">${esc(e.to)}</b>`} · ${ago(now() - e.t)} ago</div></div><button class="wm-go" data-go="p:${e.u},${e.v}">Go</button></div>`).join("")
-        : `<div class="wm-dim">No captures seen yet. Captures are worked out live from squads at camps (2 min hold), so they only build up while a home page is open.</div>`;
-      h += `<div class="wm-h">Active battles</div>`;
-      const act = W.battles.filter((b) => b.state !== "ended").slice(0, 5);
-      h += act.length ? act.map((b) => `<div class="wm-row"><div class="wm-main"><div class="wm-t">${esc(battleLabel(b))}</div><div class="wm-s">${b.state.toUpperCase()} · ${b.lost} lost · ${b.grid}${b.camp ? " · " + esc(b.camp.name || "") : ""} · ${ago(T - b.last)} ago</div></div><button class="wm-go" data-go="b:${W.battles.indexOf(b)}">Go</button></div>`).join("")
-        : `<div class="wm-dim">No active or cooling battles.</div>`;
+      const alive = census(), sat = alive && alive >= POP_CAP * SAT_FRAC, DT = dataTime(), stale = now() - DT > 900;
+      h += tourBtn + speedRow();
+      if (stale) h += `<div class="wm-note">Game not running: newest data is from <b>${etTime(DT)}</b> (${ago(now() - DT)} ago). Everything below is as of then; it goes live again when the logger sees a session.</div>`;
+      h += `<div class="wm-s">${alive ? `Census <b>${alive.toLocaleString()}</b> / ${POP_CAP.toLocaleString()} cap${sat ? ` · <b style="color:#ff5a3c">SATURATED</b>: refills and attacks can stall, so a still front may be frozen, not a stalemate` : ""}` : "Census not in feed"} · ${W.hostile.size} hostile pairs${W.warEvidence && W.warEvidence.length ? " (" + W.warEvidence.length + " from war deaths)" : ""}</div>`;
+      // captures: live ones first, then what the first live look / last squad snapshot found against the config owners
+      h += `<div class="wm-h">Captures and camp flips</div>`;
+      const capRow = (e, how) => `<div class="wm-row" style="min-height:40px"><div class="wm-main"><div class="wm-t" style="font-size:13.5px">${esc(e.name)} <span class="wm-dim">${e.grid}</span></div><div class="wm-s">${how}</div></div><button class="wm-go" data-go="p:${e.u},${e.v}">Go</button></div>`;
+      const caps = W.captures.filter((e) => e.type === "captured" || e.type === "vacant" || e.type === "activated").slice(0, 6);
+      const found = W.found || [];
+      const watched = W.camps.filter((c) => c.kind !== "mutant").length;
+      if (!snapRows && !caps.length) {
+        h += `<div class="wm-dim">Captures need the home squad feed${GH_PAGES ? ", which this copy doesn't publish" : " (not received yet)"}. Camp colours here are <b>config owners</b>, not observed ones${W.zpCaptures != null ? `. ZonePulse logged ${W.zpCaptures} lair captures last session` : ""}.</div>`;
+        const nearCamp = recentFights(24).filter((f) => !f.approx && nearestCamp(f.u, f.v, 400, (c) => c.kind !== "mutant")).slice(0, 5);
+        if (nearCamp.length) h += `<div class="wm-k" style="margin-top:4px">Recent fights near camps (24 h)</div>` + nearCamp.map((f) => { const c = nearestCamp(f.u, f.v, 400, (x) => x.kind !== "mutant");
+          return capRow({ name: c.name || c.region || "camp", grid: gridRef(c.u, c.v), u: f.u, v: f.v }, `${f.fs.slice(0, 2).map((x) => `<span style="color:${color(x)}">${esc(x)}</span>`).join(" × ")} · ${f.dead} dead · ${etTime(f.t)}`); }).join("");
+      } else {
+        h += caps.map((e) => capRow(e, `${e.type === "captured" ? `<span style="color:${color(e.from)}">${esc(e.from)}</span> → <b style="color:${color(e.to)}">${esc(e.to)}</b>` : e.type === "vacant" ? `<span style="color:${color(e.from)}">${esc(e.from)}</span> gone · VACANT` : `switched on · <b style="color:${color(e.to)}">${esc(e.to)}</b>`} · ${ago(now() - e.t)} ago${e.src ? " · " + esc(e.src) : ""}`)).join("");
+        if (!caps.length && mode === "live") h += `<div class="wm-dim">Watching ${watched} camps. No capture yet this session: a capture needs settled hostile squads holding the camp for 60 s (45 s when a capture march targets it).</div>`;
+        if (found.length && mode === "live") {
+          h += `<div class="wm-k" style="margin-top:4px">Changed since game start (first live look, ${found.length})</div>`;
+          h += found.slice(0, W.allFlips ? 60 : 4).map((e) => capRow(e, `held by <b style="color:${color(e.to)}">${esc(e.to)}</b> (config: <span style="color:${color(e.from)}">${esc(e.from)}</span>)${e.n ? " · " + e.n + " men" : ""} · taken before this page was watching`)).join("");
+        }
+        const fl = W.flips || [];
+        if (fl.length && mode !== "live") {
+          h += `<div class="wm-dim" style="margin:3px 0">${W.flipCamps} camps at ${fl.length} sites held by a faction hostile to their config owner in the last squad snapshot (${etTime(fl[0].t)}), counting settled squads only:</div>`;
+          h += fl.slice(0, W.allFlips ? 60 : 6).map((e) => capRow(e, `now <b style="color:${color(e.to)}">${esc(e.to)}</b> · ${e.n} men · ${e.camps} camp${e.camps > 1 ? "s" : ""}, config: ${Object.entries(e.froms || { [e.from]: 1 }).sort((x, y) => y[1] - x[1]).map(([f, n]) => `<span style="color:${color(f)}">${esc(f)}</span>${e.camps > 1 ? " " + n : ""}`).join(", ")}`)).join("");
+        } else if (!caps.length && !found.length && mode !== "live") h += `<div class="wm-dim">The last squad snapshot shows no camp held by a hostile faction. ZonePulse logged ${W.zpCaptures != null ? W.zpCaptures : "no"} lair captures last session.</div>`;
+        if (fl.length > 6 || found.length > 4) h += `<button class="wm-btn" data-act="allflips" style="width:100%;margin-top:4px">${W.allFlips ? "Show fewer" : "Show all"}</button>`;
+      }
+      // threatened camps (capture marches) and squads licking their wounds (ZonePulse loss acts)
+      const thr = W.camps.filter((c) => c.st && c.st.threat).sort((a, b) => b.st.threat.n - a.st.threat.n);
+      if (snapRows) {
+        h += `<div class="wm-h">Threatened camps${mode === "live" ? "" : " (last snapshot)"}</div>`;
+        h += thr.slice(0, 6).map((c) => capRow({ name: c.name || c.region || "camp", grid: gridRef(c.u, c.v), u: c.u, v: c.v }, `<span style="color:${color(c.st.owner)}">${esc(c.st.owner)}</span> camp ← <b style="color:${color(c.st.threat.by)}">${esc(c.st.threat.by)}</b> capture march · ${c.st.threat.n} men`)).join("") || `<div class="wm-dim">No capture marches in the squad feed.</div>`;
+        const lr = new Map();
+        for (const r of W.rowsAny) if (r.loss && !r.mut) { const k = r.fac + "|" + r.region; const e = lr.get(k) || { fac: r.fac, region: r.region, lost: 0, of: 0, sq: 0, u: r.u, v: r.v }; e.lost += r.loss.lost; e.of += r.loss.of; e.sq++; lr.set(k, e); }
+        const lv = [...lr.values()].sort((a, b) => b.lost - a.lost);
+        if (lv.length) h += `<div class="wm-k" style="margin-top:4px">Squads resting after losses (${mode === "live" ? "now" : "as of " + etTime(W.sqT)})</div>` +
+          lv.slice(0, 5).map((e) => capRow({ name: e.region || gridRef(e.u, e.v), grid: gridRef(e.u, e.v), u: e.u, v: e.v }, `<b style="color:${color(e.fac)}">${esc(e.fac)}</b> · ${e.sq} squad${e.sq > 1 ? "s" : ""} lost ${e.lost} of ${e.of}`)).join("");
+      }
+      h += `<div class="wm-h">Battles and fights, last 6 h of data</div>`;
+      const act = W.battles.filter((b) => b.state !== "ended").slice(0, 4);
+      const FT = feedNow(), asOf = mode === "live" ? "" : " (as of " + etTime(FT) + ")";
+      h += act.map((b) => `<div class="wm-row"><div class="wm-main"><div class="wm-t">${esc(battleLabel(b))}</div><div class="wm-s"><span class="wm-pill" style="--c:${b.state === "active" ? "#ff5a3c" : "#E0B43A"}">${b.state.toUpperCase()}</span>${b.lost} lost · ${b.grid}${b.camp && b.camp.name ? " · " + esc(b.camp.name) : ""} · ${ago(FT - b.last)} before${asOf}</div></div><button class="wm-go" data-go="b:${esc(b.id)}">Go</button></div>`).join("");
+      if (!act.length) { const lb = W.battles[0]; h += `<div class="wm-dim">No fights in the last 10 min${asOf}.${lb ? ` Last placed battle: ${esc(battleLabel(lb))}, ${etTime(lb.last)} <button class="wm-go" data-go="b:${esc(lb.id)}" style="min-height:30px">Go</button>` : ""}</div>`; }
+      const rf = recentFights(6).slice(0, act.length ? 6 : 8);
+      h += rf.map((f) => `<div class="wm-row"><div class="wm-main"><div class="wm-t">${f.fs.slice(0, 3).map((x) => `<span style="color:${color(x)}">${esc(x)}</span>`).join(" × ") || "Fight"}</div><div class="wm-s">${f.dead} dead${f.n > 1 ? " in " + f.n + " reports" : ""} · ${esc(f.where || gridRef(f.u, f.v))}${f.approx ? " (region-level)" : ""} · ${etTime(f.t)}</div></div><button class="wm-go" data-go="p:${f.u},${f.v}">Go</button></div>`).join("");
+      if (!act.length && !rf.length) h += `<div class="wm-dim">No fight reports in the last 6 h of data (newest data ${etTime(dataTime())}).</div>`;
       const fc = {}; for (const c of W.camps) if (c.kind !== "mutant" && holds(c.st)) fc[c.st.owner] = (fc[c.st.owner] || 0) + 1;
-      const agents = censusByFaction(), area = (W.terr && W.terr.area) || {}, snaps = W.snaps.filter((s) => now() - s.t < 6 * 3600);
+      const agents = censusByFaction(), area = (W.terr && W.terr.area) || {}, hl = histLast(), hs = hl ? W.hist.snaps.filter((s) => hl.t - s.t <= 6 * 3600) : [];
       const facs = Object.keys(PAL).filter((f) => f !== "Mutants" && f !== "Unknown" && (fc[f] || agents[f])).sort((a, b) => (fc[b] || 0) - (fc[a] || 0));
-      h += `<div class="wm-h">Factions</div><table class="wm-tbl"><tr><th>Faction</th><th>Camps</th><th>km²</th><th>Agents</th><th>6 h</th></tr>` +
-        facs.map((f) => `<tr><td><b style="color:${color(f)}">${esc(f)}</b></td><td>${fc[f] || 0}</td><td>${(area[f] || 0).toFixed(1)}</td><td>${agents[f] || "–"}</td><td>${spark(snaps.map((s) => s.fc[f] || 0))}</td></tr>`).join("") + `</table>`;
+      h += `<div class="wm-h">Factions</div><table class="wm-tbl"><tr><th>Faction</th><th>Camps</th><th>km²</th><th>Agents</th><th>6 h trend</th></tr>` +
+        facs.map((f) => { const v = hs.map((s) => s.fac[f] || 0), d = v.length > 1 ? v[v.length - 1] - v[0] : 0;
+          return `<tr><td><b style="color:${color(f)}">${esc(f)}</b></td><td>${fc[f] || 0}</td><td>${(area[f] || 0).toFixed(1)}</td><td>${agents[f] || "–"}</td><td>${spark(v)} <span class="wm-dim">${d > 0 ? "+" : ""}${v.length > 1 ? d : ""}</span></td></tr>`; }).join("") + `</table>`;
+      h += `<div class="wm-dim">Agents and 6 h trend: census from the logger's data.json snapshots (${hs.length} in the last 6 h of data).</div>`;
       h += `<div class="wm-h">Radio</div><div class="wm-tick">${ticker().map((t) => `<div><span class="wm-dim">${ago(now() - t.t)}</span> ${esc(t.text)}</div>`).join("") || `<div class="wm-dim">No radio lines in the feed.</div>`}</div>`;
     } else if (W.tab === "fronts") {
       h += tourBtn;
       h += `<div class="wm-h">Hostile fronts (computed from territory)</div>`;
-      h += W.fronts.length ? W.fronts.slice(0, 20).map((f, i) => `<div class="wm-row"><div class="wm-main"><div class="wm-t"><span style="color:${color(f.a)}">${esc(f.a)}</span> ✕ <span style="color:${color(f.b)}">${esc(f.b)}</span></div><div class="wm-s">${(f.lenM / 1000).toFixed(1)} km · ${gridRef(...f.mid)} · ${f.battles.length ? f.battles.length + " battle" + (f.battles.length > 1 ? "s" : "") + " · " : ""}${f.gain ? "pushing: " + esc(f.gain) : f.pressure != null ? "steady" : "pressure needs 5–10 min of data"}</div></div><button class="wm-go" data-go="f:${i}">Go</button></div>`).join("")
+      h += W.fronts.length ? W.fronts.slice(0, 20).map((f, i) => `<div class="wm-row"><div class="wm-main"><div class="wm-t"><span style="color:${color(f.a)}">${esc(f.a)}</span> ✕ <span style="color:${color(f.b)}">${esc(f.b)}</span></div><div class="wm-s">${(f.lenM / 1000).toFixed(1)} km · ${gridRef(...f.mid)} · ${f.battles.length ? f.battles.length + " battle" + (f.battles.length > 1 ? "s" : "") + " · " : ""}${f.gain ? "pushing: " + esc(f.gain) + (f.gainSrc === "census" ? " (census trend)" : "") : mode === "live" ? "holding" : "pressure needs the live feed"}</div></div><button class="wm-go" data-go="f:${esc(f.key)}@${Math.round(f.mid[0])},${Math.round(f.mid[1])}">Go</button></div>`).join("")
         : `<div class="wm-dim">No hostile borders in the current territory.</div>`;
       h += `<div class="wm-h">Real A-Life front areas</div>` + (W.ralFronts || []).map((f) => `<div class="wm-row"><div class="wm-main"><div class="wm-t">${f.n}. ${esc(f.name)}</div><div class="wm-s"><span style="color:${color(f.A)}">${esc(f.A)}</span> vs <span style="color:${color(f.B)}">${esc(f.B)}</span> · ${f.status}</div></div><button class="wm-go" data-go="r:${f.n}">Go</button></div>`).join("");
     } else if (W.tab === "battles") {
@@ -785,13 +1075,13 @@ html.war-look .zh-base,html.war-look .zh-base img,html.war-look .leaflet-tile-pa
       h += `<div class="wm-dim">${W.replayT ? "Showing " + ago(now() - W.replayT) + " ago. " : ""}Battles replay from stored fight reports; camps from 5-minute snapshots kept on this device (${W.snaps.length}).</div>`;
       const list = W.battles.filter((b) => b.state !== "ended"), scars = W.battles.filter((b) => b.state === "ended");
       h += `<div class="wm-h">Battles (${list.length} live, ${scars.length} scars)</div>`;
-      h += list.concat(scars.slice(0, 10)).map((b) => `<div class="wm-row"><div class="wm-main"><div class="wm-t">${esc(battleLabel(b))}</div><div class="wm-s"><span class="wm-pill" style="--c:${b.state === "active" ? "#ff5a3c" : b.state === "cooling" ? "#E0B43A" : "#8f8770"}">${b.state.toUpperCase()}</span>${b.lost} lost · ${b.pins} reports · ${b.grid}${b.camp ? " · " + esc(b.camp.name || "") : ""} · ${ago(T - b.last)} ago</div></div><button class="wm-go" data-go="b:${W.battles.indexOf(b)}">Go</button></div>`).join("") || `<div class="wm-dim">No battles in the last 24 h of stored reports.</div>`;
+      h += list.concat(scars.slice(0, 10)).map((b) => `<div class="wm-row"><div class="wm-main"><div class="wm-t">${esc(battleLabel(b))}</div><div class="wm-s"><span class="wm-pill" style="--c:${b.state === "active" ? "#ff5a3c" : b.state === "cooling" ? "#E0B43A" : "#8f8770"}">${b.state.toUpperCase()}</span>${b.lost} lost · ${b.pins} reports · ${b.grid}${b.camp && b.camp.name ? " · " + esc(b.camp.name) : ""} · ${ago(T - b.last)} ago</div></div><button class="wm-go" data-go="b:${esc(b.id)}">Go</button></div>`).join("") || `<div class="wm-dim">No placed battles in the last 24 h of stored reports${mode === "live" ? "" : " (as of " + etTime(feedNow()) + ")"}. Region-level fights are in SITREP.</div>`;
     } else {
-      const L_ = [["territory", "Territory (influence)"], ["contested", "Contested hatching"], ["fronts", "Front lines + pressure barbs"], ["borders", "Allied / neutral borders (dotted)"], ["camps", "Camps"], ["mutants", "Mutant lairs (grey hatched)"], ["battles", "Battles"], ["scars", "Battle scars (history)"], ["forces", "Forces (big moving squads)"], ["grid", "Lettered 1 km grid"], ["ring", "Online radius ring"], ["ral", "Real A-Life front areas"], ["look", "War look: desaturated map, page layers hidden"]];
+      const L_ = [["territory", "Territory (influence)"], ["contested", "Contested hatching"], ["fronts", "Front lines + pressure barbs"], ["borders", "Allied / neutral borders (dotted)"], ["camps", "Camps"], ["mutants", "Mutant lairs (grey hatched)"], ["battles", "Battles"], ["scars", "Battle scars (history)"], ["forces", GH_PAGES ? "Forces (live feed only; not on this copy)" : "Forces (big moving squads + capture marches)"], ["grid", "Lettered 1 km grid"], ["ring", "Online radius ring"], ["ral", "Real A-Life front areas"], ["look", "War look: desaturated map, page layers hidden"]];
       h += L_.map(([k, t]) => `<label class="wm-tg"><span>${t}</span><input type="checkbox" data-layer="${k}"${W.layers[k] ? " checked" : ""}></label>`).join("");
       h += `<div class="wm-dim" style="margin-top:8px">Territory: 50 m grid, Gaussian influence per camp (σ 350 m camps, 500 m bases), weighted by camp type, garrison and confidence. Fronts: zero line between hostile pairs (RAL doctrine + live war deaths). All worked out in this browser from the logger's existing feeds.</div>`;
     }
-    body.innerHTML = h;
+    if (h === body._h) return; body.innerHTML = body._h = h;
   }
   function ticker() {
     const out = [];
@@ -805,11 +1095,16 @@ html.war-look .zh-base,html.war-look .zh-base img,html.war-look .leaflet-tile-pa
     const T = now(), alive = census(), sat = alive && alive >= POP_CAP * SAT_FRAC, D = dataObj();
     const sqAge = W.sq ? T - (W.sq.wall_epoch || W.sq.now || T) : null, dAge = D && D.generated ? T - D.generated : null;
     const p = [];
+    { const md = feedMode(); p.push(md === "live" ? `<span class="wm-chip live">LIVE</span>` : md === "partial" ? `<span class="wm-chip part">PARTIAL</span>` : `<span class="wm-chip snap">SNAPSHOT</span>`); }
     if (W.replayT) p.push(`<span class="rp">REPLAY −${ago(T - W.replayT)}</span>`);
-    p.push(sqFresh() ? `<span class="ok">● squads ${ago(sqAge)}</span>` : `<span class="bad">● squads ${W.status.sq && W.status.sq.ok ? "stale " + ago(sqAge) : "home only"}</span>`);
-    p.push(`data ${dAge != null ? ago(dAge) : "–"}`);
+    if (TOUR.on) p.push(`tour: ${TOUR.paused ? "paused" : SPEED_LABEL[W.speed]}`);
+    const sqT = W.sqT || 0;
+    p.push(sqFresh() ? `<span class="ok">● squads live</span>` : (W.rowsAny && W.rowsAny.length ? `<span class="bad">● squads ${ago(T - sqT)} old (game not running)</span>` : (GH_PAGES ? `owners = config + fight reports` : `<span class="bad">● squad feed not received</span>`)));
+    { const DT = dataTime(); p.push(T - DT > 900 ? `data as of ${etTime(DT)}` : `data ${dAge != null ? ago(dAge) : "–"}`); }
     if (alive) p.push(sat ? `<span class="sat">SATURATED ${alive.toLocaleString()}/${POP_CAP.toLocaleString()}</span>` : `${alive.toLocaleString()}/${POP_CAP.toLocaleString()}`);
-    const nb = W.battles.filter((b) => b.state === "active").length; p.push(`${nb} battle${nb === 1 ? "" : "s"}`);
+    const nb = W.battles.filter((b) => b.state === "active").length;
+    if (nb || feedMode() === "live") p.push(`${nb} battle${nb === 1 ? "" : "s"}`);
+    else { const lb = W.battles[0]; p.push(lb ? `last fight ${etTime(lb.last)}` : `no placed fights 24 h`); }
     p.push(`${W.fronts.length} fronts`);
     if (!(D && D.player && D.player.u != null)) p.push(`<span class="wm-dim">no player pos</span>`);
     el.innerHTML = p.join(" · ");
@@ -825,14 +1120,34 @@ html.war-look .zh-base,html.war-look .zh-base img,html.war-look .leaflet-tile-pa
     const b = document.querySelector('.wm-replay .wm-btn'); if (b) b.classList.toggle("on", !!T);
   }
 
-  /* ---------------- war tour, re-based on computed fronts + battle records ---------------- */
+  /* ---------------- war tour: computed fronts + battle records, constant zoom, cached per-front data ---------------- */
   // FightCam rules (Kai approved): ActiveS 90, score = recent deaths*3 + deaths + joined*0.5 + reports + (sides-1)*2 - age/30,
-  // -3 one-sided; dwell 30 s (25-40), fly 3 s, orbit 70 s, entry cooldown 45 s. In-game guards have no map meaning.
-  const FC = { ActiveS: 90, DwellS: 30, MinDwellS: 25, MaxDwellS: 40, FlyS: 3.0, OrbitPeriodS: 70, EntryCooldownS: 45, NotableScore: 4, SingleFightMaxS: 60 };
-  const FRONT_FLY_S = 3, FRONT_PAN_MIN_S = 16, FRONT_PAN_MAX_S = 40;
+  // -3 one-sided. Speeds (Kai, 29 Nov): slow is the default, about half the old pace, 45-60 s per front, gentle glides.
+  const SPEEDS = {
+    slow:   { pan: [45, 60], glide: 6,   dwell: 45, orbit: 110, perKm: 22 },
+    normal: { pan: [28, 40], glide: 4,   dwell: 30, orbit: 75,  perKm: 14 },
+    fast:   { pan: [16, 24], glide: 2.5, dwell: 20, orbit: 50,  perKm: 8 } };
+  W.speed = SPEEDS[store.get("speed", "slow")] ? store.get("speed", "slow") : "slow";
+  const SP = () => SPEEDS[W.speed];
+  const SPEED_LABEL = { slow: "0.5× slow", normal: "1×", fast: "2×" };
+  const FC = { ActiveS: 90, NotableScore: 4, SingleFightMaxS: 75 };
   const TOUR = { on: false, mode: null, startedAt: 0, order: [], fi: -1, list: [], xi: 0, cur: null, since: 0, seen: new Set(),
-    cooldownUntil: 0, timers: [], tick: null, phase: "", phaseT0: 0, phaseLen: 1, angle0: 0, manual: false };
+    cooldownUntil: 0, timers: [], tick: null, paused: false, phase: "", phaseT0: 0, phaseLen: 1, angle0: 0, manual: false, z: null, jumps: [] };
   W.tourState = TOUR;
+  function setSpeed(k) {
+    if (!SPEEDS[k]) return; W.speed = k; store.set("speed", k);
+    document.querySelectorAll("[data-spd]").forEach((b) => b.classList.toggle("on", b.dataset.spd === k));
+    if (TOUR.on && !TOUR.paused && TOUR.mode === "front") goFront(TOUR.fi);   // restart this front at the new pace
+    renderStatus();
+  }
+  const speedRow = () => `<div class="wc-spd">Tour speed ${["slow", "normal", "fast"].map((k) => `<button data-spd="${k}" class="${W.speed === k ? "on" : ""}">${SPEED_LABEL[k]}</button>`).join("")}</div>`;
+  function tourPause(on) {
+    if (!TOUR.on) return;
+    TOUR.paused = !!on;
+    if (on) { clearTimers(); TOUR.pausedPhase = TOUR.phase; phase("paused", 1); }
+    else if (TOUR.mode === "fight") goFight(TOUR.xi, TOUR.manual); else goFront(TOUR.fi < 0 ? 0 : TOUR.fi);
+    renderCard(); renderStatus();
+  }
   const fcSides = (b) => b.sides.filter((s) => s.f && s.f !== "Unknown" && s.f !== "?").length;
   function fcScore(b, T) {
     let recent = 0; for (const [t, n] of b.deaths || []) if (T - t <= 60) recent += n;
@@ -850,78 +1165,95 @@ html.war-look .zh-base,html.war-look .zh-base img,html.war-look .leaflet-tile-pa
     return out.sort((a, b) => b.fc - a.fc || (b.men || 0) - (a.men || 0) || (a.id < b.id ? -1 : 1));
   }
   const sameFight = (a, b) => a && b && (a.id === b.id || dpx([a.u, a.v], [b.u, b.v]) <= m2px(B_R_M));
-  function frontOrder() {   // hottest first: active battles, then a side gaining, then length
-    const heat = (f) => f.battles.filter((b) => b.state === "active").length * 100 + f.battles.length * 20 + (f.gain ? 10 : 0) + Math.min(9, f.lenM / 1000);
-    return W.fronts.filter((f) => f.lenM >= 400).slice().sort((a, b) => heat(b) - heat(a)).slice(0, 12);
+  function frontOrder() {   // hottest first; cached at recompute so a jump never waits on it
+    const heat = (f) => f.battles.filter((b) => b.state === "active").length * 100 + f.battles.length * 20 + (f.gain ? 10 : 0) + ((f.facts && f.facts.fights.length) || 0) * 3 + Math.min(9, f.lenM / 1000);
+    return W.fronts.filter((f) => f.lenM >= 400).slice().sort((a, b) => heat(b) - heat(a)).slice(0, 14);
   }
   function clearTimers() { TOUR.timers.forEach(clearTimeout); TOUR.timers = []; const m = M(); if (m) m.stop(); }
   function later(fn, s) { TOUR.timers.push(setTimeout(() => { if (TOUR.on) fn(); }, s * 1000)); }
-  function viewCenter(u, v, z, ox, oy) {   // keep the target in the clear band between the page's top chips and the card
-    const m = M(), card = document.getElementById("wm-card"), H = m.getSize().y, top = window.innerWidth < 700 ? 230 : 70;
+  function viewCenter(u, v, z, ox, oy) {   // put the target in the clear band between the top chrome and the card
+    const m = M(), card = document.getElementById("wm-card"), H = m.getSize().y, cr = m.getContainer().getBoundingClientRect();
+    const top = Math.max(10, chromeTop() - cr.top) + 10;
     const kr = card && card.style.display !== "none" ? card.getBoundingClientRect() : null;
-    const cardTop = kr && kr.height > 40 ? kr.top - m.getContainer().getBoundingClientRect().top : (window.innerWidth < 900 ? H - 330 : H);
+    const cardTop = kr && kr.height > 40 ? kr.top - cr.top : H - 300;
     const dy = H / 2 - (top + Math.max(top + 60, cardTop)) / 2;
     return m.unproject(m.project(LLf(u, v), z).add([ox || 0, dy + (oy || 0)]), z);
   }
   const baseZ = () => ((typeof S !== "undefined" && S.fitZoom) || M().getMinZoom());
   function phase(n, len) { TOUR.phase = n; TOUR.phaseT0 = now(); TOUR.phaseLen = len; }
-  function samplePath(pts, n) {   // n evenly spaced points along a polyline
+  function samplePath(pts, n) {
     const L_ = lenCells(pts), out = []; if (pts.length < 2 || !L_) return [pts[0]];
     for (let k = 0; k < n; k++) {
-      let want = L_ * k / (n - 1), acc = 0;
+      const want = L_ * k / (n - 1); let acc = 0;
       for (let i = 1; i < pts.length; i++) { const d = dpx(pts[i], pts[i - 1]); if (acc + d >= want || i === pts.length - 1) { const t = d ? clamp((want - acc) / d, 0, 1) : 0; out.push([pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t]); break; } acc += d; }
     }
     return out;
   }
+  // one zoom for the whole tour: moving between fronts is a pure pan (no zoom-out/in, no re-render of the page layers)
+  function moveTo(u, v, dur, ox, oy) {
+    const m = M(), tgt = viewCenter(u, v, TOUR.z, ox, oy);
+    if (Math.abs(m.getZoom() - TOUR.z) < 0.01) m.panTo(tgt, { animate: true, duration: dur, easeLinearity: 0.3, noMoveStart: true });
+    else m.flyTo(tgt, TOUR.z, { duration: Math.max(dur, 2.5) });
+  }
+  function frontPlan(f) {   // cached path + timing per front and speed
+    const S_ = SP(), key = W.speed;
+    if (f._plan && f._plan.key === key) return f._plan;
+    const panS = clamp(f.lenM / 1000 * S_.perKm + S_.pan[0] * 0.6, S_.pan[0], S_.pan[1]), legs = Math.max(3, Math.round(panS / 5));
+    return (f._plan = { key, panS, legs, path: samplePath(f.pts, legs + 1) });
+  }
   function goFront(i) {
-    clearTimers();
-    TOUR.order = frontOrder(); if (!TOUR.order.length) { TOUR.mode = null; return renderCard(); }
+    clearTimers(); TOUR.paused = false;
+    // the order is ranked once per loop (re-ranking mid-loop skipped or repeated fronts); fresh front objects are matched by pair + place
+    if (!TOUR.order.length || i >= TOUR.order.length) { TOUR.order = (W.frontOrder && W.frontOrder.length ? W.frontOrder : frontOrder()).slice(); if (i >= 0) i = 0; }
+    else TOUR.order = TOUR.order.map((o) => W.fronts.find((f) => f.key === o.key && dpx(f.mid, o.mid) < m2px(400)) || o);
+    if (!TOUR.order.length) { TOUR.mode = null; return renderCard(); }
     TOUR.fi = ((i % TOUR.order.length) + TOUR.order.length) % TOUR.order.length;
-    const f = TOUR.order[TOUR.fi], m = M();
+    const f = TOUR.order[TOUR.fi], S_ = SP(), pl = frontPlan(f), m = M();
     TOUR.mode = "front"; TOUR.cur = f; TOUR.since = now();
-    const z = Math.max(baseZ() + 2, Math.min(baseZ() + 3.25, m.getMaxZoom())); TOUR.z = z;
-    const panS = clamp(f.lenM / 1000 * 8, FRONT_PAN_MIN_S, FRONT_PAN_MAX_S), legs = Math.max(2, Math.round(panS / 4)), path = samplePath(f.pts, legs + 1);
-    phase("fly", FRONT_FLY_S);
-    m.flyTo(viewCenter(path[0][0], path[0][1], z), z, { duration: FRONT_FLY_S });
-    later(() => {   // slow pan along the line itself, in short linear legs
-      phase("pan", panS);
-      for (let k = 1; k < path.length; k++) later(() => m.panTo(viewCenter(path[k][0], path[k][1], z), { animate: true, duration: panS / legs, easeLinearity: 1 }), (k - 1) * panS / legs + 0.02);
-      later(() => goFront(TOUR.fi + 1), panS + 0.5);
-    }, FRONT_FLY_S + 0.1);
-    renderCard();
+    const t0 = performance.now(); m.once("moveend", () => TOUR.jumps.push({ ms: Math.round(performance.now() - t0), glide: S_.glide }));
+    phase("glide", S_.glide); renderCard();
+    moveTo(pl.path[0][0], pl.path[0][1], S_.glide);
+    frontPlan(TOUR.order[(TOUR.fi + 1) % TOUR.order.length]);   // next front's path ready before we need it
+    later(() => {
+      phase("pan", pl.panS);
+      for (let k = 1; k < pl.path.length; k++) later(() => moveTo(pl.path[k][0], pl.path[k][1], pl.panS / pl.legs), (k - 1) * pl.panS / pl.legs + 0.02);
+      later(() => goFront(TOUR.fi + 1), pl.panS + 0.4);
+    }, S_.glide + 0.1);
   }
   function goFight(i, manual) {
-    clearTimers();
+    clearTimers(); TOUR.paused = false;
     const n = TOUR.list.length; if (!n) return backToFronts();
     TOUR.xi = ((i % n) + n) % n;
-    const b = TOUR.list[TOUR.xi], m = M();
+    const b = TOUR.list[TOUR.xi], S_ = SP();
     TOUR.mode = "fight"; TOUR.cur = b; TOUR.since = now(); TOUR.manual = !!manual; TOUR.seen.add(b.id);
     TOUR.angle0 = ((parseInt(String(b.id).replace(/\D/g, "").slice(0, 9), 10) || 1) * 2.399963) % (2 * Math.PI);
-    const z = Math.min(m.getMaxZoom(), baseZ() + 3.5); TOUR.z = z;
-    phase("fly", FC.FlyS); m.flyTo(viewCenter(b.u, b.v, z), z, { duration: FC.FlyS });
-    later(orbit, FC.FlyS + 0.1); renderCard();
+    phase("glide", S_.glide); renderCard(); moveTo(b.u, b.v, S_.glide);
+    later(orbit, S_.glide + 0.1);
   }
   function orbit() {
-    const b = TOUR.cur, m = M(); if (!b || TOUR.mode !== "fight") return;
-    if (TOUR.phase !== "orbit") phase("orbit", TOUR.manual ? FC.MaxDwellS : FC.DwellS);
-    const a = TOUR.angle0 + (now() - TOUR.since) * (2 * Math.PI / FC.OrbitPeriodS), r = 34;
-    m.panTo(viewCenter(b.u, b.v, TOUR.z, Math.cos(a) * r, Math.sin(a) * r * 0.5), { animate: true, duration: 2, easeLinearity: 1 });
-    later(orbit, 2);
+    const b = TOUR.cur; if (!b || TOUR.mode !== "fight") return;
+    const S_ = SP(); if (TOUR.phase !== "orbit") phase("orbit", TOUR.manual ? S_.dwell + 15 : S_.dwell);
+    const a = TOUR.angle0 + (now() - TOUR.since) * (2 * Math.PI / S_.orbit), r = 30;
+    moveTo(b.u, b.v, 3, Math.cos(a) * r, Math.sin(a) * r * 0.5);
+    later(orbit, 3);
   }
-  function backToFronts() { TOUR.cooldownUntil = now() + FC.EntryCooldownS; TOUR.seen = new Set(); goFront(TOUR.fi < 0 ? 0 : TOUR.fi + (TOUR.mode === "front" ? 0 : 1)); }
+  function backToFronts() { TOUR.cooldownUntil = now() + 60; TOUR.seen = new Set(); goFront(TOUR.fi < 0 ? 0 : TOUR.fi + (TOUR.mode === "front" ? 0 : 1)); }
   function tourOnData() {
     if (!TOUR.on) return;
-    const T = now(), ranked = fcRanked();
+    const T = now(), ranked = fcRanked(), S_ = SP();
     if (TOUR.mode !== "fight") {
-      if (ranked.length && T >= TOUR.cooldownUntil) { TOUR.list = ranked; TOUR.seen = new Set(); return goFight(0); }
+      if (TOUR.paused) return renderCard();
+      // cut to a battle only between legs (glide) or for a big fight; never mid-pan for a middling score
+      if (ranked.length && T >= TOUR.cooldownUntil && (TOUR.phase !== "pan" || ranked[0].fc >= 8)) { TOUR.list = ranked; TOUR.seen = new Set(); return goFight(0); }
       if (!TOUR.mode) goFront(0);
       return renderCard();
     }
+    if (TOUR.paused) return renderCard();
     const keep = ranked.find((b) => sameFight(b, TOUR.cur)); TOUR.list = ranked;
     if (keep) { TOUR.xi = ranked.indexOf(keep); TOUR.cur = keep; }
     const nx = () => ranked.findIndex((b) => !TOUR.seen.has(b.id));
     if (!keep) { const j = nx(); return j >= 0 ? goFight(j) : backToFronts(); }
-    if (T - TOUR.since >= (TOUR.manual ? FC.MaxDwellS : FC.DwellS)) {
+    if (T - TOUR.since >= (TOUR.manual ? S_.dwell + 15 : S_.dwell)) {
       const j = nx(); if (j >= 0) return goFight(j);
       if (ranked.length === 1 && T - TOUR.since < FC.SingleFightMaxS) return renderCard();
       return backToFronts();
@@ -930,99 +1262,158 @@ html.war-look .zh-base,html.war-look .zh-base img,html.war-look .leaflet-tile-pa
   }
   function tourStart() {
     if (W.replayT) setReplay(null);
-    TOUR.on = true; TOUR.startedAt = now(); TOUR.cooldownUntil = 0; TOUR.seen = new Set();
-    document.getElementById("wm-sheet").classList.remove("open");
-    document.getElementById("wm-card").style.display = "block";
+    const m = M(); TOUR.z = Math.min(m.getMaxZoom(), baseZ() + 3);
+    TOUR.on = true; TOUR.paused = false; TOUR.order = []; TOUR.startedAt = now(); TOUR.cooldownUntil = 0; TOUR.seen = new Set();
+    if (!(W.view && W.view.desk)) openSheet(false);
+    document.getElementById("wm-card").style.display = "block"; layout();
     const ranked = fcRanked();
     if (ranked.length) { TOUR.list = ranked; goFight(0); } else goFront(0);
     clearInterval(TOUR.tick); TOUR.tick = setInterval(tourOnData, 1000);
+    renderSheet();
   }
   function tourStop() {
-    TOUR.on = false; clearTimers(); clearInterval(TOUR.tick); TOUR.mode = null;
+    TOUR.on = false; TOUR.paused = false; clearTimers(); clearInterval(TOUR.tick); TOUR.mode = null; layout();
     const c = document.getElementById("wm-card"); if (c) c.style.display = "none";
-    renderSheet();
+    renderSheet(); renderStatus();
   }
   function tourStepKey(dir) {
     const ranked = fcRanked();
     if (!TOUR.on) { tourStart(); if (!ranked.length) return; }
-    if (ranked.length) { TOUR.list = ranked; return goFight(TOUR.mode === "fight" ? TOUR.xi + dir : (dir > 0 ? 0 : ranked.length - 1), true); }
+    if (ranked.length && TOUR.mode === "fight") { TOUR.list = ranked; return goFight(TOUR.xi + dir, true); }
     goFront(TOUR.mode === "front" ? TOUR.fi + dir : 0);
   }
-  W.tour = { start: tourStart, stop: tourStop, step: tourStepKey, ranked: fcRanked, score: fcScore };
-  W.debug = { drawLines, renderAll, recompute: (f) => recompute(f) };
+  W.tour = { start: tourStart, stop: tourStop, step: tourStepKey, pause: tourPause, ranked: fcRanked, score: fcScore, front: (i) => goFront(i), speed: setSpeed };
 
-  function frontFacts(f) {   // what the card shows for a computed front
-    const near = (u, v, mM) => f.pts.some((p) => dpx(p, [u, v]) <= m2px(mM));
-    const T = now(), head = { [f.a]: 0, [f.b]: 0 }, camps = { [f.a]: 0, [f.b]: 0 }, regions = new Map();
-    for (const r of W.rows) if (head[r.fac] != null && near(r.u, r.v, 1000)) head[r.fac] += r.n;
+  /* ---------------- per-front facts, computed once per recompute (never during a jump) ---------------- */
+  function frontFacts(f) {
+    const near = (u, v, mM) => { const r = m2px(mM); for (const p of f.pts) if (Math.abs(p[0] - u) <= r && Math.abs(p[1] - v) <= r && dpx(p, [u, v]) <= r) return true; return false; };
+    const head = { [f.a]: 0, [f.b]: 0 }, sq = { [f.a]: 0, [f.b]: 0 }, camps = { [f.a]: 0, [f.b]: 0 }, regions = new Map();
+    for (const r of W.rowsAny || []) if (head[r.fac] != null && near(r.u, r.v, 1000)) { head[r.fac] += r.n; sq[r.fac]++; }
     for (const c of W.camps) if (c.kind !== "mutant" && camps[c.st.owner] != null && holds(c.st) && near(c.u, c.v, 1500)) { camps[c.st.owner]++; if (c.region) regions.set(c.region, (regions.get(c.region) || 0) + 1); }
     let cont = 0; const t = W.terr;
     if (t) { const ia = t.facs.indexOf(f.a), ib = t.facs.indexOf(f.b); for (let i = 0; i < t.own.length; i++) if (t.contested[i] && ((t.own[i] === ia && t.second[i] === ib) || (t.own[i] === ib && t.second[i] === ia))) cont++; }
-    const region = [...regions.entries()].sort((a, b) => b[1] - a[1]).map((e) => e[0])[0] || "";
-    return { head, camps, cont: cont * CELL_M * CELL_M / 1e6, region, live: sqFresh() };
+    const regs = [...regions.entries()].sort((a, b) => b[1] - a[1]).map((e) => e[0]).slice(0, 2);
+    // census in the front's regions now and ~1 h earlier (stored history) -> real headcounts and a trend
+    const hl = histLast(), h1 = hl ? histAt(hl.t - 3600) : null, cnt = (s, fa) => s ? regs.reduce((a, r) => a + ((s.reg[r] || {})[fa] || 0), 0) : null;
+    const cen = { [f.a]: cnt(hl, f.a), [f.b]: cnt(hl, f.b) }, d1 = h1 ? { [f.a]: cen[f.a] - cnt(h1, f.a), [f.b]: cen[f.b] - cnt(h1, f.b) } : null;
+    const h3 = hl ? histAt(hl.t - 3 * 3600) : null, pk = [f.a, f.b].sort().join("|");
+    const warDead = hl && h3 && hl.wars[pk] != null && h3.wars[pk] != null ? Math.max(0, hl.wars[pk] - h3.wars[pk]) : null;
+    const mid = f.mid || f.pts[0], fights = recentFights(6, mid[0], mid[1], Math.max(1500, f.lenM / 2 + 500)).filter((x) => x.fs.includes(f.a) || x.fs.includes(f.b));
+    let hgain = null; if (d1 && Math.abs(d1[f.a] - d1[f.b]) >= 4) hgain = d1[f.a] > d1[f.b] ? f.a : f.b;
+    return { head, sq, camps, cont: cont * CELL_M * CELL_M / 1e6, region: regs.join(" / "), live: sqFresh(), snap: (W.rowsAny || []).length > 0, sqT: W.sqT,
+      cen, d1, span: hl && h1 ? hl.t - h1.t : 0, warDead, fights, hgain };
+  }
+  function computeFacts() {
+    for (const f of W.fronts) {
+      f.facts = frontFacts(f);
+      if (f._liveGain === undefined) f._liveGain = f.gain || null;   // from the territory history in computeFronts
+      f.gain = f._liveGain || f.facts.hgain || null; f.gainSrc = f._liveGain ? "live" : f.gain ? "census" : null;
+    }
+  }
+  // the card's buttons are built once; only the text parts are swapped (and only when they change), so taps are never lost
+  const setH = (el, h) => { if (el && el._h !== h) { el.innerHTML = h; el._h = h; } };
+  function cardShell(c) {
+    if (c._shell) return; c._shell = 1;
+    c.innerHTML = `<div class="wc-top"><span id="wc-pill"></span><span class="wc-t" id="wc-t"></span><div class="wc-nav">
+      <button data-k="-1" aria-label="Previous">◀</button><button data-k="p" class="wc-pp" id="wc-pp" aria-label="Pause">❚❚</button>
+      <button data-k="1" aria-label="Next">▶</button><button data-k="m" aria-label="War panel">☰</button><button data-k="x" aria-label="Stop">✕</button></div></div>
+      <div id="wc-body"></div><div id="wc-spdrow"></div><div class="wc-prog"><i id="wc-prog"></i></div>`;
   }
   function renderCard() {
     const c = document.getElementById("wm-card"); if (!c || !TOUR.on) return;
-    const T = now(), prog = clamp((T - TOUR.phaseT0) / (TOUR.phaseLen || 1), 0, 1);
-    const nav = `<div class="wc-nav"><button data-k="-1" aria-label="Previous">◀</button><button data-k="1" aria-label="Next">▶</button><button data-k="x" aria-label="Stop">✕</button></div>`;
-    let h = "";
+    cardShell(c);
+    const T = now(), prog = TOUR.paused ? 0 : clamp((T - TOUR.phaseT0) / (TOUR.phaseLen || 1), 0, 1);
+    let h = "", pill = "", title = "";
     if (TOUR.mode === "fight" && TOUR.cur) {
       const b = TOUR.cur;
-      h = `<div class="wc-top"><span class="wm-pill" style="--c:#ff5a3c">BATTLE ${TOUR.xi + 1}/${TOUR.list.length}</span><span class="wc-t">${esc(battleLabel(b))}</span>${nav}</div>` +
+      pill = `<span class="wm-pill" style="--c:#ff5a3c">BATTLE ${TOUR.xi + 1}/${TOUR.list.length}</span>`; title = esc(battleLabel(b));
+      h =
         `<div class="wc-s">${b.sides.slice(0, 4).map((s) => `<span style="color:${color(s.f)}">${esc(s.f)}${s.n ? " " + s.n : ""}${s.lost ? " −" + s.lost : ""}</span>`).join(" · ")}</div>` +
         `<div class="wc-s">${b.men ? b.men + " involved · " : ""}${b.lost} down · ${b.pins} reports · started ${ago(T - b.first)} ago · ${b.grid}${b.camp ? " · " + esc(b.camp.name || "camp") + (b.camp.st && b.camp.st.underAttack ? " UNDER ATTACK" : "") : ""}</div>` +
         `<div class="wc-s wm-dim">${esc(b.src.join(", "))} · FightCam score ${b.fc != null ? b.fc.toFixed(1) : "?"}${TOUR.manual ? " · stepped" : ""}</div>`;
     } else if (TOUR.mode === "front" && TOUR.cur) {
-      const f = TOUR.cur, x = frontFacts(f), ha = x.head[f.a], hb = x.head[f.b], tot = ha + hb, pa = tot ? Math.round(100 * ha / tot) : 50;
+      const f = TOUR.cur, x = f.facts || frontFacts(f), A = f.a, B = f.b;
+      const ha = x.head[A], hb = x.head[B], ca = x.cen[A], cb = x.cen[B];
+      const wa = x.snap ? ha : ca || 0, wb = x.snap ? hb : cb || 0, tot = wa + wb, pa = tot ? Math.round(100 * wa / tot) : 50;
       const st = f.battles.some((b) => b.state === "active") ? ["BATTLE", "#ff5a3c"] : f.gain ? ["PUSH", "#E0B43A"] : ["HOLDING", "#9c8a55"];
-      h = `<div class="wc-top"><span class="wm-pill" style="--c:${st[1]}">${st[0]}</span><span class="wc-t"><span style="color:${color(f.a)}">${esc(f.a)}</span> ✕ <span style="color:${color(f.b)}">${esc(f.b)}</span></span>${nav}</div>` +
-        `<div class="wc-sides"><span style="color:${color(f.a)}">${x.live ? ha + " men" : "–"} · ${x.camps[f.a]} camps</span><span style="color:${color(f.b)}">${x.camps[f.b]} camps · ${x.live ? hb + " men" : "–"}</span></div>` +
-        `<div class="wc-bar"><i style="width:${pa}%;background:${color(f.a)}"></i><i style="width:${100 - pa}%;background:${color(f.b)}"></i></div>` +
-        `<div class="wc-s">${(f.lenM / 1000).toFixed(1)} km front · ${x.cont.toFixed(2)} km² contested · ${f.gain ? "<b>" + esc(f.gain) + "</b> gaining (" + ago(f.since) + ")" : f.pressure != null ? "no movement" : "pressure after 5 min"}${x.region ? " · " + esc(x.region) : ""} · ${gridRef(...f.mid)}</div>` +
-        `<div class="wc-s">${f.battles.length ? f.battles.slice(0, 2).map((b) => `⚔ ${esc(battleLabel(b))} · ${b.lost} lost · ${ago(T - b.last)} ago`).join("<br>") : `<span class="wm-dim">No battles within 600 m right now</span>`}</div>` +
-        `<div class="wc-s wm-dim">Front ${TOUR.fi + 1}/${TOUR.order.length}${x.live ? "" : " · men near the front need the home feed"}${T < TOUR.cooldownUntil ? " · battle cut-ins resume in " + Math.ceil(TOUR.cooldownUntil - T) + "s" : ""}</div>`;
-    } else h = `<div class="wc-top"><span class="wc-t">No hostile fronts or battles to show</span>${nav}</div>`;
-    c.innerHTML = h + `<div class="wc-prog"><i style="width:${Math.round(prog * 100)}%"></i></div>`;
+      const dd = (n) => n == null ? "" : ` <span class="wm-dim">(${n > 0 ? "+" : ""}${n} in ${ago(x.span)})</span>`;
+      const snapNote = x.live ? "live" : x.snap ? `squad snapshot ${ago(T - x.sqT)} old` : "squad positions are home-only";
+      pill = `<span class="wm-pill" style="--c:${st[1]}">${st[0]}</span>`; title = `<span style="color:${color(A)}">${esc(A)}</span> ✕ <span style="color:${color(B)}">${esc(B)}</span>`;
+      h = `<div class="wc-bar"><i style="width:${pa}%;background:${color(A)}"></i><i style="width:${100 - pa}%;background:${color(B)}"></i></div>` +
+        `<div class="wc-grid"><div style="color:${color(A)}"><b>${esc(A)}</b></div><div style="color:${color(B)}"><b>${esc(B)}</b></div>` +
+        `<div>${x.snap ? `<b>${ha}</b> men in ${x.sq[A]} squads ≤1 km` : "–"}</div><div>${x.snap ? `<b>${hb}</b> men in ${x.sq[B]} squads ≤1 km` : "–"}</div>` +
+        `<div>${ca != null ? `<b>${ca}</b> in ${esc(x.region || "region")}${dd(x.d1 && x.d1[A])}` : ""}</div><div>${cb != null ? `<b>${cb}</b> in region${dd(x.d1 && x.d1[B])}` : ""}</div>` +
+        `<div><b>${x.camps[A]}</b> camps held</div><div><b>${x.camps[B]}</b> camps held</div></div>` +
+        `<div class="wc-s">${(f.lenM / 1000).toFixed(1)} km front · ${x.cont.toFixed(2)} km² contested · ${f.gain ? `<b>${esc(f.gain)}</b> gaining (${f.gainSrc === "census" ? "census, 1 h" : "territory, " + ago(f.since)})` : "no clear push"}${x.warDead != null ? ` · ${x.warDead} war deaths in 3 h` : ""} · ${gridRef(...f.mid)}</div>` +
+        `<div class="wc-k">Recent fights near this front (6 h of data)</div>` +
+        `<div class="wc-s">${f.battles.slice(0, 2).map((b) => `⚔ ${esc(battleLabel(b))} · ${b.lost} lost · ${ago(T - b.last)} ago`).join("<br>")}${f.battles.length && x.fights.length ? "<br>" : ""}` +
+        `${x.fights.slice(0, 3).map((q) => `• ${q.fs.slice(0, 2).map((s) => esc(s)).join(" × ")} · ${q.dead} dead · ${esc(q.where)}${q.approx ? " (region)" : ""} · ${etTime(q.t)}`).join("<br>") || (f.battles.length ? "" : `<span class="wm-dim">None logged near here</span>`)}</div>` +
+        `<div class="wc-s wm-dim">Front ${TOUR.fi + 1}/${TOUR.order.length} · men: ${snapNote}${TOUR.paused ? " · <b>paused</b> (Space or ❚❚ to resume)" : ""}${T < TOUR.cooldownUntil ? " · battle cut-ins resume in " + Math.ceil((TOUR.cooldownUntil - T) / 10) * 10 + "s" : ""}</div>`;
+    } else { title = "No hostile fronts or battles to show"; h = ""; }
+    setH(document.getElementById("wc-pill"), pill); setH(document.getElementById("wc-t"), title); setH(document.getElementById("wc-body"), h);
+    setH(document.getElementById("wc-spdrow"), speedRow());
+    const pp = document.getElementById("wc-pp"); if (pp) { const t = TOUR.paused ? "▶" : "❚❚"; if (pp.textContent !== t) { pp.textContent = t; pp.setAttribute("aria-label", TOUR.paused ? "Resume" : "Pause"); } }
+    const pr = document.getElementById("wc-prog"); if (pr) pr.style.width = Math.round(prog * 100) + "%";
   }
 
   /* ---------------- go to ---------------- */
   function goTo(k, i) {
     const m = M(), z0 = baseZ(); tourStop("off");
-    if (window.innerWidth < 900) document.getElementById("wm-sheet").classList.remove("open");
-    if (k === "b") { const b = W.battles[+i]; if (b) { m.flyTo(LLf(b.u, b.v), Math.min(m.getMaxZoom(), z0 + 3.5), { duration: 1.2 }); setTimeout(() => b._mk && b._mk.openPopup(), 1300); } }
-    else if (k === "f") { const f = W.fronts[+i]; if (f) m.flyToBounds(L.latLngBounds(f.pts.map((p) => LLf(...p))), { padding: [40, 40], maxZoom: z0 + 3.5, duration: 1.2 }); }
+    if (!(W.view && W.view.desk)) openSheet(false);
+    if (k === "b") { const b = W.battles.find((x) => x.id === i); if (b) { m.flyTo(LLf(b.u, b.v), Math.min(m.getMaxZoom(), z0 + 3.5), { duration: 1.2 }); setTimeout(() => b._mk && b._mk.openPopup(), 1300); } }
+    else if (k === "f") { const [key, at] = i.split("@"), [mu, mv] = (at || "0,0").split(",").map(Number); let f = null, bd = 1e9;
+      for (const x of W.fronts) if (x.key === key) { const d = dpx(x.mid, [mu, mv]); if (d < bd) { bd = d; f = x; } } if (f) m.flyToBounds(L.latLngBounds(f.pts.map((p) => LLf(...p))), { padding: [40, 40], maxZoom: z0 + 3.5, duration: 1.2 }); }
     else if (k === "r") { const f = (W.ralFronts || []).find((x) => x.n === +i); if (f) { if (!W.layers.ral) { W.layers.ral = true; drawRAL(); } m.flyTo(LLf(...f.center), z0 + 2.5, { duration: 1.2 }); } }
     else if (k === "p") { const [u, v] = i.split(",").map(Number); m.flyTo(LLf(u, v), Math.min(m.getMaxZoom(), z0 + 3.5), { duration: 1.2 }); }
   }
 
   /* ---------------- compute loop ---------------- */
+  const panning = () => { const m = M(); return !!(m && ((m._panAnim && m._panAnim._inProgress) || m._flyToFrame)); };
+  function campSig() { let s = ""; for (const c of W.camps) if (c.kind !== "mutant") s += (c.st.owner || "").slice(0, 2) + (c.st.state || "")[0] + Math.round((c.st.conf || 0) * 4); return s; }
   function recompute(force) {
-    updateHostility(); ingestPins();
+    updateHostility(); ingestPins(); mergeCensusHist();
     const T = now();
     if (!W.replayT) W.battles = buildBattles();
-    updateCamps();
+    updateCamps(); seedFromSnapshot();
     if (!W.on) { saveCamps(); return; }
-    if (!W.replayT && (force || T - W.lastTerr >= TERR_MS / 1000 || !W.terr)) {
-      W.terr = computeTerritory(); const fr = computeFronts(W.terr); W.fronts = fr.fronts; W.borders = fr.borders; W.lastTerr = T;
-    } else if (!W.replayT) for (const f of W.fronts) f.battles = W.battles.filter((b) => b.state !== "ended" && f.pts.some((p) => dpx(p, [b.u, b.v]) < m2px(600)));
+    let full = !!force;
+    if (!W.replayT) {
+      const sig = campSig() + "|" + W.hostile.size;
+      const due = force || !W.terr || (sig !== W._sig && T - W.lastTerr >= 30) || T - W.lastTerr >= 300;
+      if (due && !(TOUR.on && panning() && !force)) {
+        const t0 = performance.now();
+        W.terr = computeTerritory(); const fr = computeFronts(W.terr); W.fronts = fr.fronts; W.borders = fr.borders; W.lastTerr = T; W._sig = sig;
+        computeFacts(); W.frontOrder = frontOrder(); for (const f of W.frontOrder) frontPlan(f);
+        W.perf.terrMs = Math.round(performance.now() - t0);
+      } else {
+        for (const f of W.fronts) f.battles = W.battles.filter((b) => b.state !== "ended" && f.pts.some((p) => dpx(p, [b.u, b.v]) < m2px(600)));
+        if (T - (W._factsT || 0) > 20) { computeFacts(); W._factsT = T; }
+      }
+    }
     if (force) { drawGrid(); drawRAL(); }
-    if (!W.replayT) renderAll();
+    if (!W.replayT) { const t0 = performance.now(); renderAll(full); W.perf.renderMs = Math.round(performance.now() - t0); }
     saveCamps(); renderStatus();
-    const ae = document.activeElement; if (!(ae && ae.closest && ae.closest("#wm-sheet") && ae.tagName === "INPUT")) renderSheet();
-    tourOnData();
+    const ae = document.activeElement; if (!(ae && ae.closest && ae.closest("#wm-sheet") && ae.tagName === "INPUT") && !panning()) renderSheet(true);
+    tourOnData(); layout();
   }
+  W.perf = {};
+  W.debug = { drawLines, renderAll, recompute: (f) => recompute(f), layout };
   function bump(k) { W.fails[k] = (W.fails[k] || 0) + 1; W.fails[k + "At"] = Date.now(); }
   function skip(k) { return (W.fails[k] || 0) >= 3 && Date.now() - (W.fails[k + "At"] || 0) < 60000; }
   async function poll() {
     try {
       const bbp = window.BBP && BBP.d && (Date.now() - (BBP.fetchedAt || 0) < 15000) ? BBP.d : null;
-      if (!bbp && skip("sq")) throw 0;
+      if (!bbp && (GH_PAGES || skip("sq"))) throw 0;
       const d = bbp || await getJSON("squads_live.json");
       W.status.sq = { ok: true }; W.fails.sq = 0;
       if (!W.sq || d.rev !== W.sq.rev) { W.sq = d; tickRows(); }
-    } catch (e) { W.status.sq = { ok: false }; if (e !== 0) bump("sq"); W.rows = []; }
-    try { if (skip("live")) throw 0; W.live = await getJSON("live.json"); W.status.live = { ok: true }; W.fails.live = 0; }
+    } catch (e) { W.status.sq = { ok: false, why: GH_PAGES ? "not published" : "" }; if (e !== 0) bump("sq"); W.rows = []; }
+    try { if (GH_PAGES || skip("live")) throw 0; W.live = await getJSON("live.json"); W.status.live = { ok: true }; W.fails.live = 0; }
     catch (e) { W.status.live = { ok: false }; if (e !== 0) bump("live"); }
+    if (!GH_PAGES && !skip("zp") && now() - (W._zpT || 0) > 60) {
+      W._zpT = now();
+      try { const z = await getJSON("zonepulse.json"); const m = /captures\s+(\d+)/.exec((z.chronicle_summary && z.chronicle_summary.text) || ""); W.zpCaptures = m ? +m[1] : null; W.fails.zp = 0; } catch (e) { bump("zp"); }
+    }
     if (typeof S === "undefined" || !S.data) { try { W.data = await getJSON("data.json"); } catch (e) { /* page will retry */ } }
     try { recompute(false); } catch (e) { console.error("war map", e); }
     setTimeout(poll, document.hidden ? 20000 : POLL_MS);
@@ -1031,9 +1422,12 @@ html.war-look .zh-base,html.war-look .zh-base img,html.war-look .leaflet-tile-pa
     const m = M(); if (!m || typeof L === "undefined") return setTimeout(init, 500);
     css(); panes();
     for (const k of ["terr", "lines", "camps", "scars", "battles", "forces", "grid", "ring", "ral"]) G[k] = L.layerGroup();
-    try { initCamps(await getJSON("camps_static.json")); } catch (e) { console.warn("war map: no camps_static.json", e); }
-    try { W.ralFronts = (await getJSON("ral_fronts.json")).fronts || []; } catch (e) { W.ralFronts = []; }
+    await Promise.all([
+      getJSON("camps_static.json").then(initCamps).catch((e) => console.warn("war map: no camps_static.json", e)),
+      getJSON("ral_fronts.json").then((j) => { W.ralFronts = j.fronts || []; }).catch(() => { W.ralFronts = []; }),
+      loadHist()]);
     ui();
+    document.addEventListener("visibilitychange", () => { if (document.hidden) saveCamps(true); });
     if (store.get("on", false)) setMode(true);
     poll();
   }
