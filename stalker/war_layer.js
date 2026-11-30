@@ -1312,7 +1312,7 @@
     if (!covered("th")) drawThreat();
     drawOps();
   }
-  function userMoving() { const m = M(); return !!(m && ((m.dragging && m.dragging._draggable && m.dragging._draggable._moving) || (m._panAnim && m._panAnim._inProgress) || m._flyToFrame || m._animatingZoom)); }
+  function userMoving() { const m = M(); return !!(W._glide || m && ((m.dragging && m.dragging._draggable && m.dragging._draggable._moving) || (m._panAnim && m._panAnim._inProgress) || m._flyToFrame || m._animatingZoom)); }
   function grayMix(hex, a) {   // CSS grayscale(a) baked into the colour (a filter on hundreds of markers is a paint layer each)
     const h = String(hex || "").replace("#", ""); if (h.length !== 6) return hex;
     const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16), l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -1337,23 +1337,27 @@
       if (!this._lp0) return; const p = this._m.containerPointToLayerPoint([0, 0]);
       if ((Math.abs(p.x - this._lp0.x) > this._mx * 0.6 || Math.abs(p.y - this._lp0.y) > this._my * 0.6) && performance.now() - (this._tLast || 0) > 120) this.redrawSoon();
     },
-    redraw(viewChanged) {
+    redraw(viewChanged, glideOff) {   // glideOff (v8): the glide's start view sits at this container offset; cover it too
       const m = this._m; if (!m || !m._loaded) return;
       if (!W.layers.units || W.replayT) { this._c.style.visibility = "hidden"; W._uDrawn = []; return; }   // squads are not stored for replay
       // poll path: skip when nothing the layer reads has changed (snapshot mode then costs nothing)
       const k = [W.sq && W.sq.rev, (dataObj() || {}).generated, W.battles.filter((b) => b.state === "active").length, W.thList && W.thList.length, W._sig, W.layers.fog, W.layers.unitlabels].join("|");
       if (!viewChanged && k === W._uKey) return; W._uKey = k;
       const t0 = performance.now(), ph = isPhone(), pad = ph ? UNIT.PAD_PHONE : UNIT.PAD_DESK, sz = m.getSize();
-      const mx = Math.round(sz.x * pad), my = Math.round(sz.y * pad), cw = sz.x + 2 * mx, ch = sz.y + 2 * my;
-      const dpr = Math.min(window.devicePixelRatio || 1, ph ? UNIT.DPR_PHONE : UNIT.DPR_DESK), c = this._c;
+      const mx = Math.round(sz.x * pad), my = Math.round(sz.y * pad), dpr = Math.min(window.devicePixelRatio || 1, ph ? UNIT.DPR_PHONE : UNIT.DPR_DESK), c = this._c;
+      let x0 = -mx, y0 = -my, x1 = sz.x + mx, y1 = sz.y + my;
+      if (glideOff && Math.max(x1, glideOff.x + x1) - Math.min(x0, glideOff.x + x0) <= 8192 / dpr && Math.max(y1, glideOff.y + y1) - Math.min(y0, glideOff.y + y0) <= 8192 / dpr) {
+        x0 = Math.min(x0, glideOff.x + x0); y0 = Math.min(y0, glideOff.y + y0); x1 = Math.max(x1, glideOff.x + x1); y1 = Math.max(y1, glideOff.y + y1);
+      }
+      const cw = Math.round(x1 - x0), ch = Math.round(y1 - y0);
       if (c.width !== Math.round(cw * dpr) || c.height !== Math.round(ch * dpr)) { c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); c.style.width = cw + "px"; c.style.height = ch + "px"; }
-      L.DomUtil.setPosition(c, m.containerPointToLayerPoint([-mx, -my]));
+      L.DomUtil.setPosition(c, m.containerPointToLayerPoint([x0, y0]));
       this._lp0 = m.containerPointToLayerPoint([0, 0]); this._mx = mx; this._my = my;
       const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, cw, ch);
       // v7: the selection is cached (world px); here we only convert to canvas px and blit the counters in this canvas
-      const sel = selectUnits(m), po = m.getPixelOrigin(), cp = m.containerPointToLayerPoint([-mx, -my]), vis = [];
-      for (const d of sel.out) { const X = d.wx - po.x - cp.x, Y = d.wy - po.y - cp.y; if (X < -40 || Y < -40 || X > cw + 40 || Y > ch + 40) continue; d.px = X - mx; d.py = Y - my; vis.push(d); }
-      const vsel = Object.assign({}, sel, { out: vis }); drawUnits(x, vsel, mx, my);
+      const sel = selectUnits(m), po = m.getPixelOrigin(), cp = m.containerPointToLayerPoint([x0, y0]), vis = [];
+      for (const d of sel.out) { const X = d.wx - po.x - cp.x, Y = d.wy - po.y - cp.y; if (X < -40 || Y < -40 || X > cw + 40 || Y > ch + 40) continue; d.px = X + x0; d.py = Y + y0; vis.push(d); }
+      const vsel = Object.assign({}, sel, { out: vis }); drawUnits(x, vsel, -x0, -y0);
       W._uDrawn = vis; W._uSel = vsel; c.style.visibility = "";
       this._tLast = performance.now(); W.perf.unitsMs = Math.round(this._tLast - t0);
       const gk = [...W._uGar].join(); if (gk !== W._uGarK) { W._uGarK = gk; drawCamps(W.replayStates); }   // hide camp dots under counters
@@ -2378,13 +2382,47 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
     return out;
   }
   // one zoom for the whole tour: moving between fronts is a pure pan (no zoom-out/in, no re-render of the page layers)
+  /* v8: the tour zoom must sit on the map's zoomSnap grid (0.25). baseZ() is the fractional fit zoom (e.g. -1.06), so
+     TOUR.z was 1.94 while Leaflet snapped the map to 2.00; every glide then saw a "zoom change" and used flyTo, which
+     re-runs map._move() (zoom + move events: every marker, canvas and SVG repositioned) on every frame -> the constant
+     10-20 fps micro-stutter. On the grid, every same-zoom glide is a panTo: one composited, sub-pixel CSS transform of
+     the map pane per frame, with nothing else redrawn until moveend. */
+  function snapZ(z) {
+    const m = M(), s = (m && m.options.zoomSnap) || 0; if (!s) return z;
+    const q = Math.round(z / s) * s; return m && q > m.getMaxZoom() ? q - s : q;
+  }
+  /* v8 glide: the map pane is moved by ONE Web Animation on its transform, which Chrome runs on the compositor thread at
+     display rate with sub-pixel interpolation. The main thread does nothing per frame (Leaflet's own panTo sets the
+     transform from JS every frame: a main-thread frame + re-layerize each time). Leaflet's state jumps to the end at the
+     start (as its own pan does at moveend); markers for the landing view were pre-drawn by ensureCover(), the unit canvas
+     is drawn over start + end, and moveend fires when the animation finishes, exactly like panTo. */
+  function glide(tgt, dur, linear) {
+    const m = M(), pane = m._mapPane; cancelGlide();
+    const off = m._getCenterOffset(tgt).round();
+    if (!off.x && !off.y) { m.fire("moveend"); return; }
+    if (!(dur > 0) || !pane.animate) { m.panTo(tgt, { animate: true, duration: dur || 0.25, easeLinearity: linear ? 1 : 0.3, noMoveStart: true }); return; }
+    const from = L.DomUtil.getPosition(pane), to = from.subtract(off), tf = (p) => `translate3d(${p.x}px,${p.y}px,0)`;
+    L.DomUtil.setPosition(pane, to);
+    const a = pane.animate([{ transform: tf(from) }, { transform: tf(to) }], { duration: dur * 1000, easing: linear ? "linear" : "cubic-bezier(0.2,0.75,0.4,1)" });   // ~ Leaflet easeOut(0.3)
+    W._glide = { a, m, t0: performance.now(), dur };
+    if (W.unitLayer && W.unitLayer._m) W.unitLayer.redraw(true, off);
+    m.fire("move");
+    a.onfinish = () => { if (!W._glide || W._glide.a !== a) return; W._glide = null; m.fire("move"); m.fire("moveend"); };
+  }
+  function cancelGlide() {   // a drag, a wheel zoom, setView or a tour stop mid-glide: freeze where the pane is on screen, then moveend
+    const g = W._glide; if (!g) return; W._glide = null;
+    const cur = new DOMMatrix(getComputedStyle(g.m._mapPane).transform);
+    g.a.cancel(); L.DomUtil.setPosition(g.m._mapPane, L.point(Math.round(cur.m41), Math.round(cur.m42)));
+    g.m.fire("move"); g.m.fire("moveend");
+  }
+  W.glide = glide;
   function moveTo(u, v, dur, ox, oy, linear) {
-    const m = M(), tgt = viewCenter(u, v, TOUR.z, ox, oy);
+    const m = M(); TOUR.z = snapZ(TOUR.z); const tgt = viewCenter(u, v, TOUR.z, ox, oy);
     if (linear || Math.abs(m.getZoom() - TOUR.z) < 0.01) {   // v7: markers for the landing view exist before the glide starts (no pop-in, no rebuild at landing)
       const c = m.project(tgt, m.getZoom()), h = m.getSize().divideBy(2);
       W._goal = L.latLngBounds(m.unproject(c.subtract(h), m.getZoom()), m.unproject(c.add(h), m.getZoom())); ensureCover();
     } else W._goal = null;
-    if (linear || Math.abs(m.getZoom() - TOUR.z) < 0.01) m.panTo(tgt, { animate: true, duration: dur, easeLinearity: linear ? 1 : 0.3, noMoveStart: true });   // sweep legs: always a pure pan at the current zoom
+    if (linear || Math.abs(m.getZoom() - TOUR.z) < 0.01) glide(tgt, dur, linear);   // sweep legs: always a pure pan at the current zoom
     else m.flyTo(tgt, TOUR.z, { duration: Math.max(dur, 2.5) });
   }
   function frontPlan(f) {   // cached path + timing per front and speed
@@ -2457,7 +2495,7 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
   }
   function tourStart() {
     if (W.replayT) setReplay(null);
-    const m = M(); TOUR.z = Math.min(m.getMaxZoom(), baseZ() + 3);
+    const m = M(); TOUR.z = snapZ(Math.min(m.getMaxZoom(), baseZ() + 3));
     TOUR.on = true; TOUR.paused = false; TOUR.order = []; TOUR.startedAt = now(); TOUR.cooldownUntil = 0; TOUR.seen = new Set();
     if (RND) RND.options.padding = 1.5;   // v7: long glides need the wide SVG margin; a hand pan does not
     if (!(W.view && W.view.desk)) openSheet(false);
@@ -2467,7 +2505,7 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
     renderSheet();
   }
   function tourStop() {
-    TOUR.on = false; TOUR.paused = false; clearTimers(); clearInterval(TOUR.tick); TOUR.mode = null; W._goal = null; layout();
+    TOUR.on = false; TOUR.paused = false; clearTimers(); clearInterval(TOUR.tick); TOUR.mode = null; W._goal = null; cancelGlide(); layout();
     if (RND) { RND.options.padding = 0.6; if (RND._map) RND._update(); }
     const c = document.getElementById("wm-card"); if (c) c.style.display = "none";
     renderSheet(); renderStatus();
@@ -2577,7 +2615,7 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
   }
 
   /* ---------------- compute loop ---------------- */
-  const panning = () => { const m = M(); return !!(m && ((m._panAnim && m._panAnim._inProgress) || m._flyToFrame)); };
+  const panning = () => { const m = M(); return !!(W._glide || (m && ((m._panAnim && m._panAnim._inProgress) || m._flyToFrame))); };
   function campSig() { let s = ""; for (const c of W.camps) if (c.kind !== "mutant") s += (c.st.owner || "").slice(0, 2) + (c.st.state || "")[0] + Math.round((c.st.conf || 0) * 4); return s; }
   function recompute(force) {
     updateHostility(); ingestPins(); mergeCensusHist();
@@ -2635,6 +2673,7 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
   async function init() {
     const m = M(); if (!m || typeof L === "undefined") return setTimeout(init, 500);
     css(); panes();
+    if (!m._zhStop) { const st = m._stop; m._zhStop = true; m._stop = function () { cancelGlide(); return st.apply(this, arguments); }; }   // v8: drag / zoom / setView end a tour glide
     for (const k of ["terr", "lines", "camps", "scars", "battles", "forces", "grid", "ring", "ral", "threat", "thlinks", "thzones", "units", "bases", "assaults", "poi"]) G[k] = L.layerGroup();
     W.unitLayer = new UnitCanvas(); G.units.addLayer(W.unitLayer);   // one canvas for every unit counter (Claude A9)
     await Promise.all([
