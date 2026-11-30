@@ -1878,6 +1878,16 @@ html.wm-open.wm-phone #fabs,html.wm-open.wm-phone .wm-status{visibility:hidden!i
 .wc-spd{display:flex;align-items:center;gap:4px;margin-top:6px;font:700 12px system-ui;color:#9c8a55}.wc-spd button{min-height:36px;min-width:58px;border-radius:8px;border:1px solid #3b382e;background:#1d1b16;color:#e9e1c8;font:700 12.5px system-ui}
 .wc-spd button.on{border-color:#E0B43A;color:#141208;background:#E0B43A}
 .wc-spd.wc-mix{flex-wrap:wrap}
+#wm-card{flex-direction:column;overflow:hidden}#wm-card>*{flex:none}#wm-card>#wc-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+html.wm-phone #wm-card{overflow-y:auto}html.wm-phone #wm-card>#wc-body{flex:none;overflow:visible}
+.wc-ctl{display:flex;align-items:center;gap:4px;margin-top:5px}.wc-ctl .wc-prg{flex:1;min-width:0;font:800 12.5px system-ui;color:#E0B43A}
+.wc-ctl button{min-height:34px;min-width:40px;border-radius:8px;border:1px solid #3b382e;background:#1d1b16;color:#e9e1c8;font:700 12.5px system-ui;padding:0 8px}
+.wc-ctl .wc-exp{border-color:#E0B43A;color:#E0B43A}
+.wc-nar{margin-top:5px;font:600 13.5px/1.4 system-ui;color:#f0e8cf}
+.wc-tbl{display:grid;grid-template-columns:minmax(120px,1.2fr) 1fr 1fr;gap:1px 10px;margin-top:5px;font:12.5px/1.4 system-ui}.wc-tbl b{font-weight:800}
+.wc-ev{margin-top:2px;font:12px/1.35 system-ui;color:#d6cdb2}.wc-ev>div{padding:1px 0;border-bottom:1px solid #24221b}
+.wc-red{color:#ff5a3c}.wc-bk{border-top:1px solid #3b382e;padding-top:5px;color:#E0B43A}
+html.wm-phone .wc-tbl{font-size:12px;grid-template-columns:minmax(96px,1.1fr) 1fr 1fr}html.wm-phone .wc-nar{font-size:12.5px}
 .wm-units{position:absolute;left:0;top:0;pointer-events:none}
 .wm-camp.hasCtr{opacity:0!important}
 .wm-usvg{vertical-align:middle;margin:0 6px 0 0}
@@ -2060,7 +2070,10 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
       const mx = e.target.closest("[data-mix]"); if (mx) { setMix(mx.dataset.mix); return; }
       const rg = e.target.closest("[data-rgn]"); if (rg) { setRegionOnly(!W.regionOnly); return; }
       const k = e.target.closest("[data-k]"); if (!k) return; const kk = k.dataset.k;
-      if (kk === "x") tourStop("off"); else if (kk === "p") tourPause(!TOUR.paused); else if (kk === "m") openSheet(true); else tourStepKey(+kk);
+      if (kk === "x") tourStop("off"); else if (kk === "p") tourPause(!TOUR.paused); else if (kk === "m") openSheet(true);
+      else if (kk === "exp") { store.set("cexp", !W.cexp()); renderCard(); layout(); }
+      else if (kk === "nf" || kk === "pf") { if (TOUR.mode === "conflict") cfStepFront(kk === "nf" ? 1 : -1); }
+      else tourStepKey(+kk);
     });
     M().on("click", (e) => { if (!W.on || !W.layers.units) return; const d = unitAt(e.containerPoint);
       if (d) L.popup({ maxWidth: 300, className: "wm-upop" }).setLatLng(LLf(d.u, d.v)).setContent(unitPopup(d)).openOn(M()); });
@@ -2112,7 +2125,8 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
     const left = Math.max(mr.left, 0) + 8, avail = Math.max(200, right - left - 4);
     if (dk) { dk.style.left = left + "px"; dk.style.bottom = (Hd - bottom + 6) + "px"; dk.style.width = avail + "px"; }
     const stH = st && st.offsetHeight ? st.offsetHeight + 6 : 0;
-    if (c) { c.style.width = Math.min(desk ? 600 : 9999, avail) + "px"; c.style.maxHeight = Math.max(140, Math.min(desk ? 420 : 300, bottom - top - stH - 80)) + "px"; }
+    if (c) { const ex = W.cexp(); c.style.width = Math.min(desk ? (ex ? 560 : 600) : 9999, avail) + "px";
+      c.style.maxHeight = Math.max(140, Math.min(desk ? (ex ? Math.round((bottom - top) * 0.72) : 420) : ex ? Math.round(Hd * 0.46) : 300, bottom - top - stH - 80)) + "px"; }
     W.view = { top, bottom, left: mr.left, right, desk };
   }
 
@@ -2132,7 +2146,7 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
     if (fromPoll && Date.now() - (W._sheetTouch || 0) < 1500) return;   // a press is in progress: don't swap its button out
     const mode = feedMode(), snapRows = (W.rowsAny || []).length > 0;
     const T = W.replayT || now(); let h = "";
-    const tourBtn = `<div style="display:flex;gap:6px;margin:4px 0 2px"><button class="wm-btn${TOUR.on ? " on" : ""}" data-act="tour" style="flex:1">${TOUR.on ? "■ Stop war tour" : `▶ War tour (${({ mixed: "threat + fronts + fights", ops: "assaults, threats, bases", threat: "threat", fronts: "fronts", sweep: "front sweep" })[W.tourMix] || "mixed"})`}</button><button class="wm-btn" data-act="exit">Exit war map</button></div>`;
+    const tourBtn = `<div style="display:flex;gap:6px;margin:4px 0 2px"><button class="wm-btn${TOUR.on ? " on" : ""}" data-act="tour" style="flex:1">${TOUR.on ? "■ Stop war tour" : `▶ War tour (${({ conflict: "front by front, every battle", mixed: "threat + fronts + fights", ops: "assaults, threats, bases", threat: "threat", fronts: "fronts", sweep: "front sweep" })[W.tourMix] || "mixed"})`}</button><button class="wm-btn" data-act="exit">Exit war map</button></div>`;
     if (W.tab === "sitrep") {
       const alive = census(), sat = alive && alive >= POP_CAP * SAT_FRAC, DT = dataTime(), stale = now() - DT > 900;
       h += tourBtn + speedRow() + regionNote() + opsSitrep();
@@ -2272,7 +2286,8 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
     if (TOUR.on && !TOUR.paused && TOUR.mode === "sweep") { const fi = TOUR.sw ? TOUR.sw.pts[TOUR.si || 0].fi : 0; TOUR.sw = sweepPlan(); TOUR.si = 0; if (TOUR.sw) sweepStepFront(Math.min(fi, TOUR.sw.order.length - 1)); }
     renderStatus();
   }
-  W.tourMix = ["mixed", "ops", "threat", "fronts", "sweep"].includes(store.get("mix", "mixed")) ? store.get("mix", "mixed") : "mixed";
+  const MIXES = ["conflict", "mixed", "ops", "threat", "fronts", "sweep"];
+  W.tourMix = MIXES.includes(store.get("mix9", "conflict")) ? store.get("mix9", "conflict") : "conflict";   // v9: "By front" is the default
   /* ---------------- "This region only": restrict tour stops to the player's current region ---------------- */
   W.regionOnly = store.get("rgn", false) === true;
   // region of a map point = weighted vote of the nearest named camps (camp regions are what every stop is labelled with)
@@ -2316,27 +2331,28 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
   }
   function setRegionOnly(on) {
     W.regionOnly = !!on; store.set("rgn", W.regionOnly);
-    if (TOUR.on && !TOUR.paused) startMix(W.tourMix !== "sweep");
+    if (TOUR.on && !TOUR.paused) startMix(W.tourMix !== "sweep" && W.tourMix !== "conflict");
     renderSheet(); renderCard();
   }
   function startMix(withFights) {   // (re)start the tour in the selected mode
-    TOUR.order = []; TOUR.torder = []; TOUR.olist = []; TOUR.sw = null;
+    TOUR.order = []; TOUR.torder = []; TOUR.olist = []; TOUR.sw = null; TOUR.cp = null;
     if (W.tourMix === "sweep") return goSweep(null);
+    if (W.tourMix === "conflict") return goConflict(null);
     const r = withFights ? tourFights() : [];
     if (r.length) { TOUR.list = r; return goFight(0); }
     if (W.tourMix === "ops") return goOps(0);
     if (W.tourMix !== "fronts" && tourClusters().length) return goThreat(0);
     goFront(0, true);
   }
-  function setMix(k) { W.tourMix = k; store.set("mix", k); document.querySelectorAll("[data-mix]").forEach((b) => b.classList.toggle("on", b.dataset.mix === k)); if (TOUR.on && !TOUR.paused && (TOUR.mode !== "fight" || k === "sweep")) startMix(false); renderCard(); }
+  function setMix(k) { if (!MIXES.includes(k)) return; W.tourMix = k; store.set("mix9", k); document.querySelectorAll("[data-mix]").forEach((b) => b.classList.toggle("on", b.dataset.mix === k)); if (TOUR.on && !TOUR.paused && (TOUR.mode !== "fight" || k === "sweep" || k === "conflict")) startMix(false); renderCard(); }
   const speedRow = () => `<div class="wc-spd">Tour speed ${["slow", "normal", "fast"].map((k) => `<button data-spd="${k}" class="${W.speed === k ? "on" : ""}">${SPEED_LABEL[k]}</button>`).join("")}</div>` +
-    `<div class="wc-spd wc-mix">Tour ${[["mixed", "Mixed"], ["ops", "Ops"], ["threat", "Threat"], ["fronts", "Fronts"], ["sweep", "Front sweep"]].map(([k, t]) => `<button data-mix="${k}" class="${W.tourMix === k ? "on" : ""}">${t}</button>`).join("")}<button data-rgn="1" class="wc-rgnb${W.regionOnly ? " on" : ""}" aria-pressed="${W.regionOnly}" title="Only tour fronts, threatened camps and fights in the region the player is in">This region</button></div>`;
+    `<div class="wc-spd wc-mix">Tour ${[["conflict", "By front"], ["mixed", "Mixed"], ["ops", "Ops"], ["threat", "Threat"], ["fronts", "Fronts"], ["sweep", "Front sweep"]].map(([k, t]) => `<button data-mix="${k}" class="${W.tourMix === k ? "on" : ""}">${t}</button>`).join("")}<button data-rgn="1" class="wc-rgnb${W.regionOnly ? " on" : ""}" aria-pressed="${W.regionOnly}" title="Only tour fronts, threatened camps and fights in the region the player is in">This region</button></div>`;
   function tourPause(on) {
     if (!TOUR.on) return;
     TOUR.paused = !!on;
     if (on) { clearTimers(); TOUR.pausedPhase = TOUR.phase; phase("paused", 1); }
     else if (TOUR.mode === "fight") goFight(TOUR.xi, TOUR.manual); else if (TOUR.mode === "threat") goThreat(TOUR.ti || 0);
-    else if (TOUR.mode === "ops") goOps(TOUR.oi || 0); else if (TOUR.mode === "sweep") goSweep(TOUR.si || 0); else if (!TOUR.mode) startMix(false); else goFront(TOUR.fi < 0 ? 0 : TOUR.fi);
+    else if (TOUR.mode === "ops") goOps(TOUR.oi || 0); else if (TOUR.mode === "sweep") goSweep(TOUR.si || 0); else if (TOUR.mode === "conflict") goConflict(TOUR.cp ? TOUR.cp.ci : null, TOUR.cp ? TOUR.cp.bi : -1); else if (!TOUR.mode) startMix(false); else goFront(TOUR.fi < 0 ? 0 : TOUR.fi);
     renderCard(); renderStatus();
   }
   const fcSides = (b) => b.sides.filter((s) => s.f && s.f !== "Unknown" && s.f !== "?").length;
@@ -2367,7 +2383,11 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
     const m = M(), card = document.getElementById("wm-card"), H = m.getSize().y, cr = m.getContainer().getBoundingClientRect();
     const top = Math.max(10, chromeTop() - cr.top) + 10;
     const kr = card && card.style.display !== "none" ? card.getBoundingClientRect() : null;
-    const cardTop = kr && kr.height > 40 ? kr.top - cr.top : H - 300;
+    const cardTop = kr && kr.height > 40 ? kr.top - cr.top : H - 300, Wm = m.getSize().x;
+    if (kr && kr.height > 40 && W.view && W.view.desk && cardTop < H * 0.55 && Wm - (kr.right - cr.left) > 360) {   // v9: tall panel -> aim right of it
+      const right = kr.right - cr.left, dx = Wm / 2 - (right + Wm) / 2, dy2 = H / 2 - (top + H) / 2;
+      return m.unproject(m.project(LLf(u, v), z).add([dx + (ox || 0), dy2 + (oy || 0)]), z);
+    }
     const dy = H / 2 - (top + Math.max(top + 60, cardTop)) / 2;
     return m.unproject(m.project(LLf(u, v), z).add([ox || 0, dy + (oy || 0)]), z);
   }
@@ -2473,6 +2493,11 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
   function backToFronts() { TOUR.cooldownUntil = now() + 60; TOUR.seen = new Set(); if (TOUR.resume === "ops" && W.tourMix === "ops") return goOps((TOUR.oi || 0) + 1); if (TOUR.resume === "threat" && W.tourMix !== "fronts") return goThreat(TOUR.ti || 0); goFront(TOUR.fi < 0 ? 0 : TOUR.fi + (TOUR.mode === "front" ? 0 : 1)); }
   function tourOnData() {
     if (!TOUR.on) return;
+    if (TOUR.mode === "conflict" || (W.tourMix === "conflict" && TOUR.mode !== "fight")) {   // v9: no cut-ins, battles come front by front
+      if (TOUR.paused) return renderCard();
+      if (TOUR.mode !== "conflict") return startMix(false);
+      cfRefresh(); return renderCard();
+    }
     const T = now(), ranked = tourFights(), S_ = SP();
     if (TOUR.mode !== "fight") {
       if (TOUR.paused) return renderCard();
@@ -2499,7 +2524,7 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
     TOUR.on = true; TOUR.paused = false; TOUR.order = []; TOUR.startedAt = now(); TOUR.cooldownUntil = 0; TOUR.seen = new Set();
     if (RND) RND.options.padding = 1.5;   // v7: long glides need the wide SVG margin; a hand pan does not
     if (!(W.view && W.view.desk)) openSheet(false);
-    document.getElementById("wm-card").style.display = "block"; layout();
+    document.getElementById("wm-card").style.display = "flex"; layout();   // v9: flex column, only the body scrolls
     startMix(true);
     clearInterval(TOUR.tick); TOUR.tick = setInterval(tourOnData, 1000);
     renderSheet();
@@ -2514,13 +2539,295 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
     const ranked = tourFights();
     if (!TOUR.on) { tourStart(); if (!ranked.length) return; }
     if (TOUR.mode === "sweep") return sweepStepFront(dir);
+    if (TOUR.mode === "conflict") return cfStep(dir);
     if (TOUR.mode === "ops") return goOps((TOUR.oi || 0) + dir);
     if (ranked.length && TOUR.mode === "fight") { TOUR.list = ranked; return goFight(TOUR.xi + dir, true); }
     if (TOUR.mode === "threat") return goThreat(TOUR.ti + dir);
     goFront(TOUR.mode === "front" ? TOUR.fi + dir : 0);
   }
-  W.tour = { start: tourStart, stop: tourStop, step: tourStepKey, pause: tourPause, ranked: fcRanked, score: fcScore, front: (i) => goFront(i), speed: setSpeed };
+  W.tour = { start: tourStart, stop: tourStop, step: tourStepKey, front9: (d) => cfStepFront(d), pause: tourPause, ranked: fcRanked, score: fcScore, front: (i) => goFront(i), speed: setSpeed };
 
+
+  /* ================= v9: CONFLICTS — the tour grouped by front + the expanded conflict panel =================
+     A conflict is one hostile faction pair on one front line (fights away from any mapped line: the pair in one region).
+     "By front" tour: conflicts hottest first; in each, one pass along the stretch of front with fighting, then every
+     battle on it in order along the line, then the next front. Fronts without battles get one pass. The card shows a
+     full summary of the conflict on screen, built only from what the map already holds (no guesses). */
+  const CF = { MATCH_M: 3000, NEAR_M: 900, MAX_B: 8, PAD_M: 350 };
+  const cfSides = (b) => b.sides.map((s) => s.f).filter((f) => f && f !== "Unknown" && f !== "?" && f !== "Mutants");
+  function segDist(p, a, b) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, t = L2 ? clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2, 0, 1) : 0;
+    return [Math.hypot(p[0] - (a[0] + dx * t), p[1] - (a[1] + dy * t)), t];
+  }
+  function onLine(pts, p) {   // [distance to the polyline, arc position along it] in data px
+    if (pts.length < 2) return [dpx(pts[0], p), 0];
+    let bd = 1e12, bs = 0, acc = 0;
+    for (let i = 1; i < pts.length; i++) { const seg = dpx(pts[i - 1], pts[i]), [d, t] = segDist(p, pts[i - 1], pts[i]); if (d < bd) { bd = d; bs = acc + t * seg; } acc += seg; }
+    return [bd, bs];
+  }
+  function subPath(pts, s0, s1, n) {   // n points evenly from arc s0 to arc s1 (s1 < s0 runs backwards)
+    const at = (s) => { let acc = 0; for (let i = 1; i < pts.length; i++) { const d = dpx(pts[i - 1], pts[i]); if (acc + d >= s || i === pts.length - 1) { const t = d ? clamp((s - acc) / d, 0, 1) : 0; return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t]; } acc += d; } return pts[0]; };
+    const out = []; for (let k = 0; k < n; k++) out.push(at(s0 + (s1 - s0) * k / Math.max(1, n - 1))); return out;
+  }
+  function cfBattles(all) {   // battles worth a stop: live or cooling, two named sides or real losses (feed time, so the Pages copy works too)
+    if (W.replayT) return [];
+    const T = feedNow(), R = all ? null : tourRegion();
+    return W.battles.filter((b) => {
+      if (b.state === "ended" || !cfSides(b).length) return false; const k = fcSides(b); if (!(k >= 2 || (k === 1 && b.lost >= 1))) return false;
+      b.fc = fcScore(b, T); return inRegion(b.u, b.v, R);   // every live or cooling battle (10 min) counts: "all the battles on the front"
+    });
+  }
+  const cfFronts = (all) => { const R = all ? null : tourRegion(); return (W.fronts || []).filter((f) => f.pts && f.pts.length > 1 && f.lenM >= 400 && frontInRegion(f, R)); };
+  const frontId = (f) => "f:" + f.key + "@" + Math.round(f.mid[0]) + "," + Math.round(f.mid[1]);
+  function cfKey(b, fr) {   // which conflict a battle belongs to
+    const fs = cfSides(b), pk = fs.length >= 2 ? keyPair(fs[0], fs[1]) : null, p = [b.u, b.v];
+    if (fs.length === 1 && b.sides.some((s) => s.f === "Mutants")) { const reg = regionAt(b.u, b.v) || "the Zone"; return { id: "p:" + fs[0] + "|Mutants@" + reg, f: null, a: fs[0], b: "Mutants", region: reg, mut: true }; }
+    let best = null, bd = 1e12;
+    for (const f of fr) {
+      const match = pk ? f.key === pk : fs.length === 1 && (f.a === fs[0] || f.b === fs[0]);
+      if (!match) continue;   // a Spark × Ward fight is not part of the Bandits × Spark front, however close
+      const [d] = onLine(f.pts, p); if (d > m2px(pk ? CF.MATCH_M : CF.NEAR_M)) continue;
+      if (d < bd) { bd = d; best = f; }
+    }
+    if (best) return { id: frontId(best), f: best, a: best.a, b: best.b, region: null };
+    const own = b.camp && b.camp.st && b.camp.st.owner, other = fs[1] || (own && own !== fs[0] && isHostile(own, fs[0]) ? own : null);
+    const reg = regionAt(b.u, b.v) || "the Zone", ab = other ? [fs[0], other].sort() : [fs[0], null];
+    return { id: "p:" + ab[0] + "|" + (ab[1] || "?") + "@" + reg, f: null, a: ab[0], b: ab[1], region: reg };
+  }
+  function cfOrder(c, from) {   // battles in order along the line (or nearest-next), starting at the end nearer `from`; front pass path
+    const bs = c.battles;
+    if (c.f) {
+      const pts = c.f.pts, len = lenCells(pts);
+      for (const b of bs) b._s = onLine(pts, [b.u, b.v])[1];
+      bs.sort((x, y) => x._s - y._s);
+      let s0 = bs.length ? bs[0]._s : 0, s1 = bs.length ? bs[bs.length - 1]._s : len;
+      s0 = Math.max(0, s0 - m2px(CF.PAD_M)); s1 = Math.min(len, s1 + m2px(CF.PAD_M));
+      if (s1 - s0 < m2px(500)) { const mid = (s0 + s1) / 2; s0 = Math.max(0, mid - m2px(250)); s1 = Math.min(len, mid + m2px(250)); }
+      const e0 = subPath(pts, s0, s0, 1)[0], e1 = subPath(pts, s1, s1, 1)[0];
+      // the pass starts at the end nearer the camera and runs to the far end; the battles then come back from the far end
+      const fwd = !from || dpx(from, e0) <= dpx(from, e1);
+      const spanM = Math.abs(s1 - s0) / PPM, n = Math.max(3, Math.round(spanM / 250) + 1);
+      c.intro = fwd ? subPath(pts, s0, s1, n) : subPath(pts, s1, s0, n); c.spanM = spanM;
+      if (fwd) bs.reverse();
+    } else {
+      c.intro = null; c.spanM = 0;
+      const left = bs.slice(), out = []; let p = from || (left[0] ? [left[0].u, left[0].v] : null);
+      while (left.length) { let bi = 0, bd = 1e12; left.forEach((b, i) => { const d = dpx(p, [b.u, b.v]); if (d < bd) { bd = d; bi = i; } }); const b = left.splice(bi, 1)[0]; out.push(b); p = [b.u, b.v]; }
+      c.battles = out;
+    }
+    const lb = c.battles[c.battles.length - 1];
+    return lb ? [lb.u, lb.v] : c.intro ? c.intro[c.intro.length - 1] : from;
+  }
+  function conflictPlan(from) {
+    const fr = cfFronts(), groups = new Map();
+    for (const b of cfBattles()) {
+      const k = cfKey(b, fr), g = groups.get(k.id) || groups.set(k.id, Object.assign(k, { battles: [], total: 0 })).get(k.id);
+      g.battles.push(b);
+    }
+    const list = [...groups.values()];
+    for (const g of list) {
+      g.total = g.battles.length; g.active = g.battles.filter((b) => b.state === "active").length;
+      g.heat = (g.battles.reduce((a, b) => a + Math.max(0, b.fc || 0), 0) + g.active * 6 + g.total * 2 + (g.f ? 3 : 0)) * (g.mut ? 0.3 : 1);
+      g.battles = g.battles.slice().sort((x, y) => (y.fc || 0) - (x.fc || 0)).slice(0, CF.MAX_B);
+    }
+    list.sort((x, y) => (x.mut ? 1 : 0) - (y.mut ? 1 : 0) || y.heat - x.heat);   // faction conflicts first, mutant fights after them
+    const used = new Set(list.filter((g) => g.f).map((g) => g.f));   // then the quiet fronts, hottest first, one pass each
+    for (const f of (W.frontOrder && W.frontOrder.length ? W.frontOrder : frontOrder()).filter((f) => fr.includes(f) && !used.has(f)))
+      list.push({ id: frontId(f), f, a: f.a, b: f.b, region: null, battles: [], total: 0, active: 0, heat: 0 });
+    let p = from; for (const c of list) p = cfOrder(c, p);
+    return { list, ci: 0, bi: -1, region: tourRegion(), t: now() };
+  }
+  W.conflictPlan = conflictPlan;
+  function goConflict(ci, bi, manual) {
+    clearTimers(); TOUR.paused = false;
+    let P = TOUR.cp;
+    if (!P || ci == null || ci >= P.list.length) { TOUR.cp = P = conflictPlan(TOUR.lastUV); ci = 0; bi = -1; }
+    if (!P.list.length) { TOUR.mode = null; TOUR.cur = null; return renderCard(); }
+    ci = ((ci % P.list.length) + P.list.length) % P.list.length;
+    const c = P.list[ci];
+    if (bi === -1 && !c.intro) bi = 0;
+    if (bi >= c.battles.length) return goConflict(ci + 1, -1);
+    P.ci = ci; P.bi = bi; TOUR.mode = "conflict"; TOUR.cur = c; TOUR.since = now(); TOUR.manual = !!manual;
+    const S_ = SP(), from = TOUR.lastUV;
+    if (bi === -1) {   // one pass along the stretch of front with the fighting (or the whole front when it is quiet)
+      TOUR.cb = null; const path = c.intro, km = c.spanM / 1000;
+      const dur = clamp(km * S_.perKm * 0.7, S_.dwell * 0.25, S_.pan[0]), legs = path.length - 1, legS = dur / legs;
+      const gS = from ? clamp(dpx(from, path[0]) / PPM / 1000 * 2.2, 1.5, S_.glide) : S_.glide;
+      TOUR.lastUV = path[path.length - 1];
+      phase("glide", gS); renderCard(); moveTo(path[0][0], path[0][1], gS);
+      later(() => {
+        phase("pan", dur);
+        for (let k = 1; k <= legs; k++) later(() => moveTo(path[k][0], path[k][1], legS, 0, 0, true), (k - 1) * legS + 0.02);
+        later(() => goConflict(ci, 0), dur + 0.3);
+      }, gS + 0.1);
+      return;
+    }
+    const b0 = c.battles[bi], b = W.battles.find((x) => x.id === b0.id) || W.battles.find((x) => sameFight(x, b0)) || b0;
+    c.battles[bi] = b; TOUR.cb = b; TOUR.seen.add(b.id);
+    const gS = from ? clamp(dpx(from, [b.u, b.v]) / PPM / 1000 * 2.2, 1.5, S_.glide) : S_.glide, dwell = manual ? S_.dwell : Math.round(S_.dwell * 0.55);
+    TOUR.lastUV = [b.u, b.v];
+    TOUR.angle0 = ((parseInt(String(b.id).replace(/\D/g, "").slice(0, 9), 10) || 1) * 2.399963) % (2 * Math.PI);
+    phase("battle", gS + dwell); renderCard(); moveTo(b.u, b.v, gS);
+    later(cfDrift, gS + 0.1);
+    later(() => goConflict(ci, bi + 1), gS + dwell);
+  }
+  function cfDrift() {   // slow circle round the battle while the card is read (linear legs: one even motion)
+    const b = TOUR.cb; if (!b || TOUR.mode !== "conflict") return;
+    const S_ = SP(), a = TOUR.angle0 + (now() - TOUR.since) * (2 * Math.PI / S_.orbit), r = 30;
+    moveTo(b.u, b.v, 3, Math.cos(a) * r, Math.sin(a) * r * 0.5, true);
+    later(cfDrift, 3);
+  }
+  function cfStep(dir) {
+    const P = TOUR.cp; if (!P || !P.list.length) return goConflict(null);
+    let ci = P.ci, bi = P.bi + dir; const c = P.list[ci];
+    if (bi >= c.battles.length) { ci++; bi = -1; }
+    else if (bi < (c.intro ? -1 : 0)) { ci = (ci - 1 + P.list.length) % P.list.length; const pc = P.list[ci]; bi = pc.battles.length ? pc.battles.length - 1 : -1; }
+    goConflict(ci, bi, true);
+  }
+  function cfStepFront(dir) { const P = TOUR.cp; if (!P || !P.list.length) return goConflict(null); goConflict(((P.ci + dir) % P.list.length + P.list.length) % P.list.length, -1, true); }
+  function cfRefresh() {   // a new battle on the conflict being shown joins its queue (no re-plan mid-front)
+    const P = TOUR.cp, c = TOUR.cur; if (!P || !c || TOUR.mode !== "conflict" || now() - (P._rt || 0) < 5) return; P._rt = now();
+    const fr = cfFronts();
+    for (const b of cfBattles()) {
+      if (c.battles.length >= CF.MAX_B) break;
+      if (c.battles.some((x) => x.id === b.id || sameFight(x, b)) || cfKey(b, fr).id !== c.id) continue;
+      c.battles.push(b); c.total++;
+    }
+  }
+  function conflictOf(x) {   // the conflict a battle or a front belongs to, with all its current battles (for the other tour modes)
+    const k = x.pts ? { id: frontId(x), f: x, a: x.a, b: x.b, region: null } : cfKey(x, cfFronts(true));
+    const ck = W._cfOf; if (ck && ck.id === k.id && ck.src === W.battles) return ck.c;
+    const fr = cfFronts(true), c = Object.assign(k, { battles: cfBattles(true).filter((b) => cfKey(b, fr).id === k.id), total: 0 });
+    c.total = c.battles.length; c.active = c.battles.filter((b) => b.state === "active").length;
+    W._cfOf = { id: k.id, src: W.battles, c }; return c;
+  }
+
+  /* ---- conflict facts (all from data the map holds) ---- */
+  function cfFacts(c) {
+    const A = c.a, B = c.b, sides = [A, B].filter(Boolean), T = feedNow(), Tw = now(), D = dataObj();
+    const P = c.f ? c.f.pts : c.battles.map((b) => [b.u, b.v]);
+    const near = (u, v, mM) => { if (!P.length) return false; const r = m2px(mM); for (const p of P) if (Math.abs(p[0] - u) <= r && Math.abs(p[1] - v) <= r && dpx(p, [u, v]) <= r) return true; return false; };
+    const S = {}; for (const f of sides) S[f] = { sq: 0, men: 0, lost: 0, kills: 0, held: 0, took: 0, lostC: 0, cen: null, d1: null };
+    for (const r of W.rowsAny || []) if (S[r.fac] && !r.mut && near(r.u, r.v, 1000)) { S[r.fac].sq++; S[r.fac].men += r.n; }
+    let down = 0, first = null, last = 0, live = 0;
+    for (const b of c.battles) {
+      first = first == null ? b.first : Math.min(first, b.first); last = Math.max(last, b.last); if (b.state === "active") live++; down += b.lost || 0;
+      const bs = new Map(b.sides.map((s) => [s.f, s.lost || 0]));
+      for (const f of sides) if (bs.has(f)) { S[f].lost += bs.get(f); const o = sides.find((x) => x !== f); if (o && bs.has(o)) S[f].kills += bs.get(o); }
+    }
+    const attacked = [], contested = [];
+    for (const k of W.camps || []) {
+      if (k.kind === "mutant" || !k.st || !near(k.u, k.v, 1500)) continue;
+      const st = k.st, mine = S[st.owner];
+      if (mine && holds(st)) mine.held++;
+      const rel = B ? mine && (!st.vs || st.vs === "?" || S[st.vs]) : mine || S[st.vs];   // this pair's camps only (a Ward camp hit by Bandits is another conflict)
+      if (rel && (st.underAttack || st.state === "CONTESTED")) (st.underAttack ? attacked : contested).push(k);
+    }
+    for (const e of W.captures || []) if (e.type === "captured" && Tw - e.t < 6 * 3600 && near(e.u, e.v, 1500)) { if (S[e.to]) S[e.to].took++; if (S[e.from]) S[e.from].lostC++; }
+    const assaults = opsAssaults().filter((a) => (S[a.fac] || S[a.owner]) && (!B || (S[a.fac] && S[a.owner])) && near(a.c.u, a.c.v, 1500));
+    const fx = c.f && c.f.facts, regs = fx && fx.region ? fx.region.split(" / ") : c.region ? [c.region] : [...new Set(c.battles.map((b) => regionAt(b.u, b.v)).filter(Boolean))].slice(0, 2);
+    const hl = histLast(), h1 = hl ? histAt(hl.t - 3600) : null, cnt = (s, fa) => s ? regs.reduce((a, r) => a + ((s.reg[r] || {})[fa] || 0), 0) : null;
+    for (const f of sides) { S[f].cen = cnt(hl, f); S[f].d1 = h1 && S[f].cen != null ? S[f].cen - cnt(h1, f) : null; }
+    const pk = B ? [A, B].sort().join("|") : null, h3 = hl ? histAt(hl.t - 3 * 3600) : null;
+    const warDead = fx ? fx.warDead : pk && hl && h3 && hl.wars[pk] != null && h3.wars[pk] != null ? Math.max(0, hl.wars[pk] - h3.wars[pk]) : null;
+    const rec = B && ((D && D.wars) || []).find((w) => { const p = String(w.pair || "").split(/\s+vs\s+/i).map(name); return p.length === 2 && p.includes(A) && p.includes(B); });
+    // momentum: the front's own push (territory, else census) and the camp captures of the last 6 h
+    let gain = c.f ? c.f.gain : null, gainSrc = c.f ? c.f.gainSrc : null;
+    const net = B ? S[A].took - S[B].took : 0;
+    if (!gain && B && Math.abs(net) >= 1) { gain = net > 0 ? A : B; gainSrc = "captures"; }
+    // events: camp changes, logged fights between these two, radio traffic naming them
+    const ev = [], seen = new Set(), add = (t, k, txt) => { if (!txt || seen.has(txt)) return; seen.add(txt); ev.push({ t, k, txt }); };
+    for (const e of W.captures || []) {
+      if (Tw - e.t > 6 * 3600 || !(S[e.from] || S[e.to]) || !near(e.u, e.v, 2000)) continue;
+      add(e.t, e.type, e.type === "captured" ? `${e.to} took ${e.name} from ${e.from}` : e.type === "attack" ? (e.to && e.to !== "?" ? `${e.to} attacked ${e.name} (${e.from} hold)` : `${e.name} under attack (${e.from} hold)`) :
+        e.type === "vacant" ? `${e.from} left ${e.name}` : e.type === "activated" ? `${e.to} moved into ${e.name}` : null);
+    }
+    let nCh = 0;
+    for (const x of (D && D.conflicts) || []) {
+      if (T - x.t > 3 * 3600) continue; const fs = (x.factions || []).map(name);
+      if (B ? !(fs.includes(A) && fs.includes(B)) : !fs.includes(A)) continue;
+      if (x.u != null ? !near(x.u, x.v, 2500) : !regs.some((r) => regName(x.location) === r)) continue;
+      ev.push({ t: x.t, k: "fight", txt: x.text || `${fs.join(" vs ")}, ${x.dead} dead` }); nCh++;
+    }
+    for (const m of (W.live && W.live.messages) || []) {
+      if (Tw - m.t > 6 * 3600 || m.reply_to || m.cat === "chatter") continue; const fs = (m.factions || []).map(name);
+      const both = B ? fs.includes(A) && fs.includes(B) : fs.includes(A), one = sides.some((f) => fs.includes(f));
+      if (!(both || (one && ((m.u != null && near(m.u, m.v, 2500)) || (m.area && regs.includes(m.area)))))) continue;
+      add(m.t, "radio", (m.label ? m.label + ": " : "") + String(m.text || "").slice(0, 140));
+    }
+    ev.sort((x, y) => y.t - x.t);
+    return { S, sides, down, first, last, live, attacked, contested, assaults, regs, warDead, rec, gain, gainSrc, net, ev: ev.slice(0, 7), nCh };
+  }
+  function cfFactsC(c) { const k = c.id + "|" + c.battles.length; if (c._fx && c._fx.k === k && c._fx.src === W.battles && now() - c._fx.t < 5) return c._fx.x; const x = cfFacts(c); c._fx = { k, src: W.battles, t: now(), x }; return x; }
+  const cfName = (c) => c.b ? `<span style="color:${color(c.a)}">${esc(c.a)}</span> ✕ <span style="color:${color(c.b)}">${esc(c.b)}</span>` : `<span style="color:${color(c.a)}">${esc(c.a)}</span> losses`;
+  const cfPlain = (c) => c.b ? `${c.a} × ${c.b}` : `${c.a} losses`;
+  function cfNarrative(c, x) {
+    const A = c.a, B = c.b, n = c.total || c.battles.length, where = x.regs.length ? x.regs.join(" / ") : c.f ? gridRef(...c.f.mid) : "the Zone";
+    const p = [];
+    p.push(x.gain ? `<b style="color:${color(x.gain)}">${esc(x.gain)}</b> pushing` : B ? "Neither side clearly gaining" : `${esc(A)} taking losses`);
+    p.push(c.f ? `on ${(c.f.lenM / 1000).toFixed(1)} km of front in ${esc(where)}` : `in ${esc(where)} (no mapped front line)`);
+    let s = p.join(" ") + ". ";
+    s += n ? `${n} battle${n > 1 ? "s" : ""} here (${x.live} live), ${x.down} down` : "No battles on it right now";
+    if (B && (x.S[A].lost || x.S[B].lost)) s += `: ${esc(A)} lost ${x.S[A].lost}, ${esc(B)} ${x.S[B].lost}`;
+    s += ". ";
+    if (B && (x.S[A].took || x.S[B].took)) s += `Camps taken in 6 h: ${esc(A)} ${x.S[A].took}, ${esc(B)} ${x.S[B].took}. `;
+    if (x.attacked.length) s += `${x.attacked.length} camp${x.attacked.length > 1 ? "s" : ""} under attack. `;
+    if (x.assaults.length) s += `${x.assaults.length} assault${x.assaults.length > 1 ? "s" : ""} on the move.`;
+    return s.trim();
+  }
+  function battleHtml(b, T, stepped) {
+    return `<div class="wc-s">${b.sides.slice(0, 4).map((s) => `<span style="color:${color(s.f)}">${esc(s.f)}${s.n ? " " + s.n : ""}${s.lost ? " −" + s.lost : ""}</span>`).join(" · ")}</div>` +
+      `<div class="wc-s">${b.men ? b.men + " involved · " : ""}${b.lost} down · ${b.pins} reports · started ${ago(T - b.first)} ago · ${b.state === "active" ? "fighting now" : "last shot " + ago(T - b.last) + " ago"} · ${b.grid}${b.camp ? " · " + esc(b.camp.name || "camp") + (b.camp.st && b.camp.st.underAttack ? " UNDER ATTACK" : "") : ""}</div>` +
+      `<div class="wc-s wm-dim">${esc(b.src.join(", "))} · FightCam score ${b.fc != null ? b.fc.toFixed(1) : "?"}${stepped ? " · stepped" : ""}</div>`;
+  }
+  W.cexp = () => { const v = store.get("cexp", null); return v == null ? window.innerWidth >= 900 : !!v; };
+  function cfSummary(c, x, T) {   // the expanded part: sides table, camps, assaults, momentum, timeline, events
+    const A = c.a, B = c.b, sides = x.sides, S = x.S, num = (v) => v == null ? "–" : v;
+    const dd = (n) => n == null ? "" : ` <span class="wm-dim">(${n > 0 ? "+" : ""}${n} 1 h)</span>`;
+    const row = (lab, f, cls) => `<div class="wm-dim">${lab}</div>` + sides.map((s) => `<div${cls ? ` class="${cls}"` : ""}>${f(S[s], s)}</div>`).join("") + (sides.length < 2 ? "<div></div>" : "");
+    const snap = (W.rowsAny || []).length > 0, men = (s) => snap ? s.men : s.cen || 0, wa = men(S[A]), wb = B ? men(S[B]) : 0, pa = wa + wb ? Math.round(100 * wa / (wa + wb)) : 50;
+    let h = B ? `<div class="wc-bar"><i style="width:${pa}%;background:${color(A)}"></i><i style="width:${100 - pa}%;background:${color(B)}"></i></div>` : "";
+    h += `<div class="wc-tbl"><div></div>${sides.map((s) => `<div style="color:${color(s)}"><b>${esc(s)}</b></div>`).join("")}${sides.length < 2 ? "<div></div>" : ""}` +
+      (snap ? row("Squads ≤1 km", (s) => `<b>${s.sq}</b>`) + row("Men ≤1 km", (s) => `<b>${s.men}</b>`) : "") +
+      row(`In ${esc(x.regs.join(" / ") || "region")}`, (s) => s.cen == null ? "–" : `<b>${s.cen}</b>${dd(s.d1)}`) +
+      row("Lost in these battles", (s) => `<b>${s.lost}</b>`) +
+      (B ? row("Kills (enemy lost)", (s) => `<b>${s.kills}</b>`) : "") +
+      row(c.f ? "Camps held ≤1.5 km" : "Camps held nearby", (s) => `<b>${s.held}</b>`) +
+      row("Camps taken / lost 6 h", (s) => `<b>${s.took}</b> / <b>${s.lostC}</b>`) + `</div>`;
+    const campLs = (ks) => { const g = new Map(); for (const k of ks) { const t = `${esc(campName(k))} <span class="wm-dim">(${esc(k.st.owner)}${k.st.vs && k.st.vs !== "?" ? " vs " + esc(k.st.vs) : ""})</span>`; g.set(t, (g.get(t) || 0) + 1); }
+      const a = [...g.entries()]; return a.slice(0, 4).map(([t, n]) => t + (n > 1 ? ` ×${n}` : "")).join(" · ") + (a.length > 4 ? ` +${a.length - 4} more` : ""); };
+    h += `<div class="wc-k">Camps</div><div class="wc-s">${x.attacked.length ? `<b class="wc-red">Under attack:</b> ${campLs(x.attacked)}` : "None under attack"}` +
+      `${x.contested.length ? `<br><b>Contested:</b> ${campLs(x.contested)}` : ""}</div>`;
+    h += `<div class="wc-k">Assaults</div><div class="wc-s">${x.assaults.length ? x.assaults.slice(0, 4).map((a) => `<b style="color:${SYM.assault.col[a.ph]}">${SYM.assault.label[a.ph]}</b> <span style="color:${color(a.fac)}">${esc(a.fac)}</span> ×${a.n} → ${esc(campName(a.c))} <span class="wm-dim">(${esc(a.owner)}) ${a.dm} m${a.eta ? " · ETA " + mmss(a.eta) : ""}</span>`).join("<br>") : "No capture marches on these camps"}</div>`;
+    const src = { live: "territory, last 10 min", census: "census, 1 h", captures: "camp captures, 6 h" }[x.gainSrc] || "";
+    h += `<div class="wc-k">Momentum</div><div class="wc-s">${x.gain ? `<b style="color:${color(x.gain)}">${esc(x.gain)}</b> gaining${src ? ` <span class="wm-dim">(${src})</span>` : ""}` : "No clear push"}` +
+      `${B ? ` · captures 6 h: ${esc(A)} ${S[A].took}, ${esc(B)} ${S[B].took}` : ""}${x.warDead ? ` · ${x.warDead} war deaths logged in 3 h` : ""}</div>`;
+    h += `<div class="wc-k">Timeline</div><div class="wc-s">${x.first != null ? `First battle on this ${c.f ? "front" : "pairing"} ${ago(T - x.first)} ago (${etTime(x.first)}) · fighting for ${ago(Math.max(0, x.last - x.first))} · last shot ${ago(T - x.last)} ago` : "No battle in the last 10 min"}` +
+      `${x.rec ? `<br><span class="wm-dim">War record (logger): ${Number(x.rec.dead).toLocaleString("en-US")} dead in ${x.rec.events} incidents, last ${etTime(x.rec.last)}</span>` : ""}</div>`;
+    h += `<div class="wc-k">Recent events</div><div class="wc-ev">${x.ev.length ? x.ev.map((e) => `<div><span class="wm-dim">${ago(Math.max(0, now() - e.t))}</span> ${e.k === "captured" ? "⚑ " : e.k === "attack" ? "⚔ " : e.k === "radio" ? "📻 " : e.k === "fight" ? "✕ " : ""}${esc(e.txt)}</div>`).join("") : `<div class="wm-dim">Nothing logged for these two here</div>`}</div>`;
+    return h;
+  }
+  function cfCard(T) {
+    const P = TOUR.cp, c = TOUR.cur, x = cfFactsC(c), exp = W.cexp(), n = c.battles.length, b = TOUR.cb;
+    const pill = `<span class="wm-pill" style="--c:${c.active ? "#ff5a3c" : c.f && x.gain ? "#E0B43A" : "#9c8a55"}">FRONT ${P.ci + 1}/${P.list.length}</span>`;
+    const title = cfName(c);
+    const ctl = `<div class="wc-ctl"><span class="wc-prg">Front ${P.ci + 1}/${P.list.length} · ${esc(cfPlain(c))} · ${n ? (P.bi < 0 ? `pass along the line, then ${n} battle${n > 1 ? "s" : ""}` : `Battle ${P.bi + 1}/${n}`) : "quiet front, one pass"}${c.total > n ? ` <span class="wm-dim">(top ${n} of ${c.total})</span>` : ""}</span>` +
+      `<button data-k="pf" aria-label="Previous front" title="Previous front">⏮</button><button data-k="nf" aria-label="Next front" title="Next front">⏭</button><button data-k="exp" class="wc-exp" aria-expanded="${exp}">${exp ? "Less ▴" : "Details ▾"}</button></div>`;
+    let h = `<div class="wc-nar">${cfNarrative(c, x)}</div>`;
+    h += `<div class="wc-s wm-dim">${c.f ? `${cfPlain(c)} front · ${(c.f.lenM / 1000).toFixed(1)} km · ${gridRef(...c.f.mid)}` : `${esc(cfPlain(c))} · fights away from any front line`} · ${n ? `${c.total} battle${c.total > 1 ? "s" : ""}` : "no battles"}${b ? ` · on battle ${P.bi + 1} of ${n} on ${esc(cfPlain(c))}${x.regs[0] ? ", " + esc(x.regs[0]) : ""}` : ""}${TOUR.paused ? " · <b>paused</b>" : ""}</div>`;
+    if (b) h += `<div class="wc-k wc-bk">Battle ${P.bi + 1} of ${n} · ${esc(battleLabel(b))}</div>${battleHtml(b, T, TOUR.manual)}`;
+    else if (n) { const nb = c.battles[0]; h += `<div class="wc-k wc-bk">Next: battle 1 of ${n}</div><div class="wc-s">${esc(battleLabel(nb))} · ${nb.lost} down · ${nb.grid}${nb.camp ? " · " + esc(nb.camp.name || "camp") : ""}</div>`; }
+    if (exp) h += `<div class="wc-k wc-bk">Conflict summary</div>` + cfSummary(c, x, T);
+    return { pill, title, ctl, h };
+  }
+
+  function cfAttach(c, h, T, battleFirst) {   // other tour modes: the same conflict summary under their own card, behind Details
+    const exp = W.cexp(), n = c.total || 0;
+    const ctl = `<div class="wc-ctl"><span class="wc-prg">${cfPlain(c)}${c.f ? " front" : ""} · ${n} battle${n === 1 ? "" : "s"}</span><button data-k="exp" class="wc-exp" aria-expanded="${exp}">${exp ? "Less ▴" : "Conflict ▾"}</button></div>`;
+    if (!exp) return { ctl, h };
+    const x = cfFactsC(c);
+    return { ctl, h: (battleFirst ? `<div class="wc-k wc-bk">This battle</div>` + h : h) + `<div class="wc-k wc-bk">Conflict · ${cfName(c)}</div><div class="wc-nar">${cfNarrative(c, x)}</div>` + cfSummary(c, x, T) };
+  }
   /* ---------------- per-front facts, computed once per recompute (never during a jump) ---------------- */
   function frontFacts(f) {
     const near = (u, v, mM) => { const r = m2px(mM); for (const p of f.pts) if (Math.abs(p[0] - u) <= r && Math.abs(p[1] - v) <= r && dpx(p, [u, v]) <= r) return true; return false; };
@@ -2554,20 +2861,19 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
     c.innerHTML = `<div class="wc-top"><span id="wc-pill"></span><span class="wc-t" id="wc-t"></span><div class="wc-nav">
       <button data-k="-1" aria-label="Previous">◀</button><button data-k="p" class="wc-pp" id="wc-pp" aria-label="Pause">❚❚</button>
       <button data-k="1" aria-label="Next">▶</button><button data-k="m" aria-label="War panel">☰</button><button data-k="x" aria-label="Stop">✕</button></div></div>
-      <div id="wc-body"></div><div id="wc-spdrow"></div><div class="wc-prog"><i id="wc-prog"></i></div>`;
+      <div id="wc-ctl"></div><div id="wc-body"></div><div id="wc-spdrow"></div><div class="wc-prog"><i id="wc-prog"></i></div>`;
   }
   function renderCard() {
     const c = document.getElementById("wm-card"); if (!c || !TOUR.on) return;
     cardShell(c);
     const T = now(), prog = TOUR.paused ? 0 : clamp((T - TOUR.phaseT0) / (TOUR.phaseLen || 1), 0, 1);
-    let h = "", pill = "", title = "";
-    if (TOUR.mode === "fight" && TOUR.cur) {
+    let h = "", pill = "", title = "", ctl = "";
+    if (TOUR.mode === "conflict" && TOUR.cur && TOUR.cp) { ({ pill, title, ctl, h } = cfCard(T));
+    } else if (TOUR.mode === "fight" && TOUR.cur) {
       const b = TOUR.cur;
       pill = `<span class="wm-pill" style="--c:#ff5a3c">BATTLE ${TOUR.xi + 1}/${TOUR.list.length}</span>`; title = esc(battleLabel(b));
-      h =
-        `<div class="wc-s">${b.sides.slice(0, 4).map((s) => `<span style="color:${color(s.f)}">${esc(s.f)}${s.n ? " " + s.n : ""}${s.lost ? " −" + s.lost : ""}</span>`).join(" · ")}</div>` +
-        `<div class="wc-s">${b.men ? b.men + " involved · " : ""}${b.lost} down · ${b.pins} reports · started ${ago(T - b.first)} ago · ${b.grid}${b.camp ? " · " + esc(b.camp.name || "camp") + (b.camp.st && b.camp.st.underAttack ? " UNDER ATTACK" : "") : ""}</div>` +
-        `<div class="wc-s wm-dim">${esc(b.src.join(", "))} · FightCam score ${b.fc != null ? b.fc.toFixed(1) : "?"}${TOUR.manual ? " · stepped" : ""}</div>`;
+      h = battleHtml(b, T, TOUR.manual);
+      ({ ctl, h } = cfAttach(conflictOf(b), h, T, true));
     } else if (TOUR.mode === "front" && TOUR.cur) {
       const f = TOUR.cur, x = f.facts || frontFacts(f), A = f.a, B = f.b;
       const ha = x.head[A], hb = x.head[B], ca = x.cen[A], cb = x.cen[B];
@@ -2586,16 +2892,17 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
         `<div class="wc-s">${f.battles.slice(0, 2).map((b) => `⚔ ${esc(battleLabel(b))} · ${b.lost} lost · ${ago(feedNow() - b.last)} before${feedMode() === "live" ? "" : " " + etTime(b.last)}`).join("<br>")}${f.battles.length && x.fights.length ? "<br>" : ""}` +
         `${x.fights.slice(0, 3).map((q) => `• ${q.fs.slice(0, 2).map((s) => esc(s)).join(" × ")} · ${q.dead} dead · ${esc(q.where)}${q.approx ? " (region)" : ""} · ${etTime(q.t)}`).join("<br>") || (f.battles.length ? "" : `<span class="wm-dim">None logged near here</span>`)}</div>` +
         `<div class="wc-s wm-dim">Front ${TOUR.fi + 1}/${TOUR.order.length} · men: ${snapNote}${TOUR.paused ? " · <b>paused</b> (Space or ❚❚ to resume)" : ""}${T < TOUR.cooldownUntil ? " · battle cut-ins resume in " + Math.ceil((TOUR.cooldownUntil - T) / 10) * 10 + "s" : ""}</div>`;
+      ({ ctl, h } = cfAttach(conflictOf(f), h, T, false));
     } else if (TOUR.mode === "threat" && TOUR.cur) {
       const g = TOUR.cur;
       pill = `<span class="wm-pill" style="--c:${TH_COL[g.lvl]}">PRESSURE ${g.s}${g.trend != null ? " " + trendArrow(g.trend) : ""}</span>`;
       title = `${esc(g.name)} <span class="wm-dim">${g.grid}${g.items.length > 1 ? " · " + g.items.length + " camps" : ""}</span>`;
       h = thCardHtml(g, T);
     } else if (TOUR.mode === "ops" && TOUR.cur) { ({ pill, title, h } = opsCard(TOUR.cur, T));
-    } else if (TOUR.mode === "sweep") { ({ pill, title, h } = sweepCard(T));
+    } else if (TOUR.mode === "sweep") { ({ pill, title, h } = sweepCard(T)); if (TOUR.cur && TOUR.cur.pts) ({ ctl, h } = cfAttach(conflictOf(TOUR.cur), h, T, false));
     } else { const R = tourRegion(); title = R ? `Nothing to tour in ${esc(R)}` : "No hostile fronts or battles to show"; h = R ? `<div class="wc-s">No fronts, threatened camps or fights in ${esc(R)} right now. Turn off <b>This region</b> to tour the whole Zone.</div>` : ""; }
     { const R = tourRegion(); if (TOUR.mode && R) pill += `<span class="wm-pill wc-rgnp" style="--c:#b8a874">${esc(R)} only</span>`; else if (TOUR.mode && W.regionOnly && !R) pill += `<span class="wm-pill wc-rgnp" style="--c:#8f8770">Region ? · whole Zone</span>`; }
-    setH(document.getElementById("wc-pill"), pill); setH(document.getElementById("wc-t"), title); setH(document.getElementById("wc-body"), h);
+    setH(document.getElementById("wc-pill"), pill); setH(document.getElementById("wc-t"), title); setH(document.getElementById("wc-ctl"), ctl); setH(document.getElementById("wc-body"), h);
     setH(document.getElementById("wc-spdrow"), speedRow());
     const pp = document.getElementById("wc-pp"); if (pp) { const t = TOUR.paused ? "▶" : "❚❚"; if (pp.textContent !== t) { pp.textContent = t; pp.setAttribute("aria-label", TOUR.paused ? "Resume" : "Pause"); } }
     const pr = document.getElementById("wc-prog"); if (pr) pr.style.width = Math.round(prog * 100) + "%";
