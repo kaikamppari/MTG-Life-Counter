@@ -3124,20 +3124,29 @@ function zpuIsEmbedded(r) {
   if (!r) return false;
   return zhPopIdsOf(r).some((k) => ZH_POP_EMBEDDED.has(k));
 }
-function zhPopVisibleOnMap(name, id) {
-  if (typeof zpuIsEmbedded === "function" && zpuIsEmbedded({ id, name })) return true;
-  if (typeof map === "undefined" || !map || !map.getContainer) return false;
-  const want = zhPopKey(name);
-  if (!want) return false;
+// war map v7: the visible region-label keys are read once per task (was getComputedStyle + getBoundingClientRect
+// for every label, for every census badge, on every moveend: a forced-layout loop at the end of each pan)
+let ZH_POP_VIS = null;
+function zhPopVisibleKeys() {
+  if (ZH_POP_VIS) return ZH_POP_VIS;
+  const keys = new Set();
   for (const el of map.getContainer().querySelectorAll(".theater-name, .zp-lbl.zp-region")) {
     const wrap = el.closest(".theater-name-wrap, .zp-lbl-stack") || el;
     const st = getComputedStyle(wrap);
     if (st.visibility === "hidden" || st.display === "none") continue;
     const box = wrap.getBoundingClientRect();
     if (box.width < 2 || box.height < 2) continue;
-    if (zhPopKey(el.textContent) === want) return true;
+    keys.add(zhPopKey(el.textContent));
   }
-  return false;
+  ZH_POP_VIS = keys; setTimeout(() => { ZH_POP_VIS = null; }, 0);
+  return keys;
+}
+function zhPopVisibleOnMap(name, id) {
+  if (typeof zpuIsEmbedded === "function" && zpuIsEmbedded({ id, name })) return true;
+  if (typeof map === "undefined" || !map || !map.getContainer) return false;
+  const want = zhPopKey(name);
+  if (!want) return false;
+  return zhPopVisibleKeys().has(want);
 }
 function drawTheaterStacks(recsT, now, noteFac) {
   if (!layer || !layer.theaters) return;
@@ -11086,7 +11095,7 @@ body.zh-cols #zh-cen-btn, body.zh-cols #zh-cen-sheet { /* keep readable in Full 
 <script src="campfires.js?v=1"></script>
 <script src="tour_layer.js?v=4"></script>
 <script src="muster_tour.js?v=1"></script>
-<script src="war_layer.js?v=6"></script>
+<script src="war_layer.js?v=7"></script>
 <script src="people_layer.js?v=1"></script>
 </body>
 </html>

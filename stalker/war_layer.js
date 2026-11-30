@@ -617,11 +617,12 @@
   function thRows() {
     if (sqFresh() && W.rows.length) return { rows: W.rows, src: "live" };
     if ((W.rowsAny || []).length) return { rows: W.rowsAny, src: "snapshot" };
-    const D = dataObj(), out = [];
+    const D = dataObj(); if (W._trkRows && W._trkRows.D === D) return W._trkRows.r;   // v7: same array per data.json, so caches keyed on it hold
+    const out = [];
     for (const s of (D && D.squads) || []) if (s.u != null && s.alive !== false && !s.mutant)
       out.push({ id: "ds" + s.id, u: s.u, v: s.v, n: s.n || 0, fac: name(s.faction), mut: false, settled: false, raid: null, loss: null, tracker: true, region: s.region || "",
         named: s.callsign ? { id: s.id, callsign: s.callsign, tier: s.tier, battles: s.battles, kills: s.kills } : null, act: s.activity || "", status: s.status || "", roles: s.roles || "" });
-    return { rows: out, src: out.length ? "tracker" : "none" };
+    W._trkRows = { D, r: { rows: out, src: out.length ? "tracker" : "none" } }; return W._trkRows.r;
   }
   // ZonePulse acts carry no timestamp: age them from the first poll that showed them; the page-open backlog is "unknown"
   function actAge(r, T, live) {
@@ -784,7 +785,7 @@
   /* ---------------- rendering ---------------- */
   const G = {};   // layer groups
   let RND = null;   // SVG renderer with 1.5 screens of padding: lines off-screen are already drawn when the tour glides there
-  const rnd = () => RND || (RND = L.svg({ pane: "warLines", padding: 1.5 }));
+  const rnd = () => RND || (RND = L.svg({ pane: "warLines", padding: TOUR.on ? 1.5 : 0.6 }));   // v7: was 1.5 always (a 4x-viewport SVG, 7680x4320 at 1080p)
   function panes() {
     const m = M();
     const mk = (n, z, pe) => { if (!m.getPane(n)) { m.createPane(n); m.getPane(n).style.zIndex = z; m.getPane(n).style.pointerEvents = pe ? "" : "none"; } };
@@ -860,16 +861,13 @@
   function campIcon(c, st) {
     const T = now(), mut = c.kind === "mutant";
     if (mut) return { sig: "m" + (st.mut ? 1 : 0), html: `<div class="wm-mut${st.mut ? "" : " empty"}" title="Mutant lair"></div>`, size: 12 };
-    const col = color(st.owner), op = st.state === "STALE" ? (st.lastObs && now() - st.lastObs < 86400 ? .62 + .38 * (st.conf || 0) : .35 + .5 * (st.conf || 0)) : st.state === "CONFIG" ? .7 : st.state === "OFF" ? .5 : 1;
-    let tag = "";
-    if (st.underAttack) tag = `<span class="wm-tag atk">UNDER ATTACK</span>`;
-    else if (st.state === "VACANT" && !st.vacGuess) { const left = VACANT_S - (T - (st.vacantSince || T)); tag = `<span class="wm-tag vac">VACANT${left > 0 ? " " + mmss(left) : ""}</span>`; }
-    else if (st.state === "CONTESTED") tag = `<span class="wm-tag con">CONTESTED</span>`;
-    else if (st.threat && !(st.th && st.th.lvl && W.layers.threat)) tag = `<span class="wm-tag thr">THREATENED · ${esc(st.threat.by)} ×${st.threat.n}</span>`;
+    const col = st.state === "STALE" ? grayMix(color(st.owner), 0.8) : color(st.owner), op = st.state === "STALE" ? (st.lastObs && now() - st.lastObs < 86400 ? .62 + .38 * (st.conf || 0) : .35 + .5 * (st.conf || 0)) : st.state === "CONFIG" ? .7 : st.state === "OFF" ? .5 : 1;
+    // v7: the tag text comes from campTag(); whether it shows is decided once per zoom by the stable label plan
+    const tg = PLAN.show.has("ct:" + c.id) ? campTag(c, st) : null, tag = tg ? `<span class="wm-tag ${tg.k}">${esc(tg.t)}</span>` : "";
     const q = st.state === "STALE" ? `<em>?</em>` : "";
     const ctr = W.layers.units && W._uGar && W._uGar.has(c.id);   // a garrison counter is drawn here: hide the dot, keep the tags
     const cls = `wm-camp k-${c.kind} s-${st.state}${st.underAttack ? " atk" : ""}${ctr ? " hasCtr" : ""}`;
-    const sig = [st.owner, st.state, st.underAttack ? 1 : 0, st.threat ? st.threat.by + st.threat.n : "", st.state === "VACANT" ? Math.floor((T - (st.vacantSince || T)) / 15) : 0, Math.round(op * 10), ctr ? 1 : 0].join("|");
+    const sig = [st.owner, st.state, st.underAttack ? 1 : 0, st.threat ? st.threat.by + st.threat.n : "", tg ? tg.k : "", st.state === "VACANT" ? Math.floor((T - (st.vacantSince || T)) / 15) : 0, Math.round(op * 10), ctr ? 1 : 0].join("|");
     return { sig, size: c.kind === "base" ? 16 : c.kind === "hub" ? 9 : 12, html: `<div class="${cls}" style="--c:${col};opacity:${op}">${q}</div>${tag}` };
   }
   function campVisible(c, st, z, z0) {
@@ -894,10 +892,12 @@
   }
   function drawCamps(states) {
     const m = M(), z = m.getZoom(), z0 = (typeof S !== "undefined" && S.fitZoom) || m.getMinZoom();
+    if (!m._loaded) return;
+    plan(); const cb = coverB(m); setCover("camps", cb);   // v7: only camps in the pre-drawn area are in the DOM (was all ~770)
     W.camps.forEach((c, i) => {
       const st = states ? Object.assign({}, c.st, states[i], { underAttack: false }) : c.st;
       let mk = campMk.get(c.id);
-      if (!campVisible(c, st, z, z0)) { if (mk && G.camps.hasLayer(mk)) G.camps.removeLayer(mk); return; }
+      if (!campVisible(c, st, z, z0) || !cb.contains(LLf(c.u, c.v))) { if (mk && G.camps.hasLayer(mk)) G.camps.removeLayer(mk); return; }
       const ic = campIcon(c, st);
       if (!mk) { mk = L.marker(LLf(c.u, c.v), { pane: "warCamps", keyboard: false }); mk.bindPopup(() => campPopup(c), { maxWidth: 290 }); campMk.set(c.id, mk); }
       if (mk._sig !== ic.sig) { mk.setIcon(L.divIcon({ className: "wm-ci", iconSize: [ic.size, ic.size], iconAnchor: [ic.size / 2, ic.size / 2], html: ic.html })); mk._sig = ic.sig; }
@@ -1120,11 +1120,17 @@
      tier 1 OPERATIONAL z0+1..2: + hubs, task-force aggregates of field squads (per faction, 400 m cell, >= 8 men)
      tier 2 TACTICAL  z0+2..3 : + every occupied camp, individual field squads with 3+ men, all reduced / named
      tier 3 DETAIL    >= z0+3 : + every human squad, mutant packs, role icons, callsigns (the tour runs here, z0+3) */
-  function selectUnits(m, pad) {
-    const z = m.getZoom() - baseZ(), tier = z < 1 ? 0 : z < 2 ? 1 : z < 3 ? 2 : 3, ph = isPhone();
+  /* v7: selection runs over the whole Zone in world pixels (map.project at this zoom) and is cached per zoom + data
+     revision, so panning only re-blits the same counters at new screen positions. Winners of the last selection at the
+     same zoom keep a priority bonus, so a live poll does not reshuffle the stack either. */
+  function selectUnits(m) {
+    const zA = m.getZoom(), z = zA - baseZ(), tier = z < 1 ? 0 : z < 2 ? 1 : z < 3 ? 2 : 3, ph = isPhone();
     const { rows, src } = thRows(), live = src === "live", gm = garrisonMap(rows), T = now();
-    const vb = m.getBounds().pad(pad), inV = (u, v) => vb.contains(LLf(u, v));
+    const inV = () => true;
     const P = (dataObj() || {}).player, fogR = W.layers.fog && live && P && P.u != null ? m2px(UNIT.FOG_M) : 0;
+    const ck = [plan().rev, zA.toFixed(2), ph, rows.length, W.sq && W.sq.rev, (dataObj() || {}).generated, W.battles.length, W.forceList && W.forceList.length, W.layers.fog,
+      fogR && P ? Math.round(P.u / m2px(50)) + "," + Math.round(P.v / m2px(50)) : "", feedMode(), Math.round(m.getSize().x / 50), Math.round(m.getSize().y / 50)].join("|");
+    if (W._uSelC && W._uSelC.ck === ck && W._uSelC.rows === rows) return W._uSelC.sel;
     const fogged = (u, v) => fogR > 0 && hyp(u, v, P.u, P.v) < fogR;
     const hotG = grid(W.battles.filter((b) => b.state === "active"), m2px(UNIT.HOT_M), (b) => b.u, (b) => b.v);
     const force = new Map((W.forceList || []).map((f) => [f.id, f])), dest = liveDest();
@@ -1156,20 +1162,28 @@
         prio: (r.raid ? 1e4 : 0) + (hot ? 8000 : 0) + (f ? 6000 : 0) + (r.loss ? 4000 : 0) + (r.named ? 2000 : 0) - (r.mut ? 500 : 0) + r.n });
     }
     for (const a of form.values()) if (a.n >= UNIT.FORM_MIN) { a.u /= a.w; a.v /= a.w; a.prio = 1000 + a.n; cand.push(a); }
-    cand.sort((a, b) => b.prio - a.prio);
-    // declutter: one counter per screen cell, best priority wins, losers add to its "+k" badge.
-    // Threat tags (W._thPlaced, screen boxes from drawThreat) block cells so counters never cover them.
-    const cs = ph ? UNIT.CELL_PHONE : UNIT.CELL_DESK, cap = ph ? UNIT.CAP_PHONE : UNIT.CAP_DESK, occ = new Map(), out = [];
-    const key = (px, py) => (Math.floor(px / cs) + 2048) * 8192 + Math.floor(py / cs) + 2048;
-    for (const b of W._thPlaced || []) for (let x = b[0]; x <= b[2]; x += cs) for (let y = b[1]; y <= b[3]; y += cs) occ.set(key(x, y), null);
+    const uid = (d) => d.t === "gar" ? "g" + d.camp.id : d.t === "tf" ? "t" + d.fac + Math.round(d.u) + "," + Math.round(d.v) : "s" + d.r.id;
+    const prevWin = W._uSelC && W._uSelC.zA === zA ? W._uSelC.win : new Set();
+    for (const d of cand) { d.uid = uid(d); if (prevWin.has(d.uid)) d.prio += 2500; }
+    cand.sort((a, b) => b.prio - a.prio || (a.uid < b.uid ? -1 : 1));
+    // declutter in WORLD pixels: one counter per world-anchored cell, best priority wins, losers add to its "+k" badge.
+    // Labels placed by the stable plan block their cells, so counters never cover a tag. The per-view cap becomes a
+    // world-anchored budget: at most 2 counters per coarse cell sized so a full view holds about CAP of them.
+    const cs = ph ? UNIT.CELL_PHONE : UNIT.CELL_DESK, cap = ph ? UNIT.CAP_PHONE : UNIT.CAP_DESK, occ = new Map(), out = [], bud = new Map();
+    const sz = m.getSize(), bc = Math.sqrt(2 * sz.x * sz.y / cap);
+    const key = (px, py) => Math.floor(px / cs) * 100003 + Math.floor(py / cs);
+    for (const b of PLAN.boxes) if (b.cat !== "bl") for (let x = b[0]; x <= b[2] + cs - 1; x += cs) for (let y = b[1]; y <= b[3] + cs - 1; y += cs) occ.set(key(Math.min(x, b[2]), Math.min(y, b[3])), null);
     for (const d of cand) {
-      const p = m.latLngToContainerPoint(LLf(d.u, d.v)), k = key(p.x, p.y);
+      const p = m.project(LLf(d.u, d.v), zA), k = key(p.x, p.y);
       if (occ.has(k)) { const w = occ.get(k); if (w) { w.stack = (w.stack || 0) + 1; w.stackN = (w.stackN || 0) + d.n; } continue; }
-      if (out.length >= cap) break;
-      d.px = p.x; d.py = p.y; d.stack = 0; occ.set(k, d); out.push(d);
+      const bk = Math.floor(p.x / bc) * 100003 + Math.floor(p.y / bc), bn = bud.get(bk) || 0;
+      if (bn >= 2) { occ.set(k, null); continue; }
+      bud.set(bk, bn + 1); d.wx = p.x; d.wy = p.y; d.stack = 0; occ.set(k, d); out.push(d);
     }
     W._uGar = new Set(out.filter((d) => d.t === "gar").map((d) => d.camp.id));
-    return { out, tier, alpha, live, src, m };
+    const sel = { out, tier, alpha, live, src, m };
+    W._uSelC = { ck, rows, sel, zA, win: new Set(out.map((d) => d.uid)) };
+    return sel;
   }
 
   /* ---------------- A8. draw ---------------- */
@@ -1206,6 +1220,106 @@
     }
   }
 
+  /* ---------------- v7. STABLE LABEL PLAN ----------------
+     Every text label on the war map (front labels as fixed obstacles, threat tags, camp state tags, assault chips,
+     POI glyphs + labels, base labels; unit counters after them) is placed ONCE per zoom level and data change, in
+     world pixels (map.project at the current zoom) over the whole Zone, not just the view. A pan therefore never
+     changes who gets a label or where it sits; only zoom-end or new data replans, and labels that were shown keep a
+     priority bonus so a poll does not reshuffle them. Per-view density caps are world-anchored budget cells (a
+     fraction of the view size), so they do not slide with the view either. One shared collision index across all
+     layers stops UNDER ATTACK / CONTESTED / threat tags / chips from stacking on each other. */
+  const PLAN = { lk: "", cs: "", refs: [], rev: 0, z: null, show: new Map(), boxes: [], ms: 0, n: 0 };
+  const PL_RANK = 1e6, PL_STICK = 2e5;
+  const estW = (s, px) => Math.round(String(s).length * px * 0.6 + 12);   // bold system-ui ~0.6 em per glyph + padding
+  const stripTags = (h) => String(h).replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, "x");
+  function campTag(c, st) {   // the one state tag a camp marker can carry (text decided here, shown only if the plan places it)
+    if (st.underAttack) return { k: "atk", t: "UNDER ATTACK" };
+    if (st.state === "VACANT" && !st.vacGuess) { const left = VACANT_S - (now() - (st.vacantSince || now())); return { k: "vac", t: "VACANT" + (left > 0 ? " " + mmss(left) : "") }; }
+    if (st.state === "CONTESTED") return { k: "con", t: "CONTESTED" };
+    if (st.threat && !(st.th && st.th.lvl && W.layers.threat)) return { k: "thr", t: `THREATENED · ${st.threat.by} ×${st.threat.n}` };
+    return null;
+  }
+  const campSize = (c) => c.kind === "base" ? 16 : c.kind === "hub" ? 9 : 12;
+  function planBudget(ph, sz, max) {   // view split into cols x rows world-anchored cells, n labels each ≈ max per view
+    const cols = ph ? 2 : 3, rows = 3;
+    return { w: sz.x / cols, h: sz.y / rows, n: Math.max(1, Math.ceil(max / (cols * rows))) };
+  }
+  function plan(force) {
+    const m = M(); if (!m || !m._loaded) return PLAN;
+    const z = m.getZoom(), ph = isPhone(), sz = m.getSize(), z0 = baseZ();
+    const lk = [z.toFixed(2), ph ? 1 : 0, Math.round(sz.x / 50), Math.round(sz.y / 50), JSON.stringify(W.layers), W.replayT || 0].join("|");
+    const refs = [W.thList, W.replayTh, W.flips, W.captures, W.battles, W.fronts, W.replayStates, W.sq], cs = campSig();
+    if (!force && lk === PLAN.lk && cs === PLAN.cs && refs.every((r, i) => r === PLAN.refs[i])) return PLAN;
+    const t0 = performance.now(), sameZ = PLAN.lk.split("|").slice(0, 4).join() === lk.split("|").slice(0, 4).join(), prev = sameZ ? PLAN.show : new Map();
+    const C = 64, idx = new Map(), boxes = [], show = new Map(), bud = new Map(), cand = [];
+    const cells = (b, f) => { for (let i = Math.floor(b[0] / C); i <= Math.floor(b[2] / C); i++) for (let j = Math.floor(b[1] / C); j <= Math.floor(b[3] / C); j++) f(i * 100003 + j); };
+    const hit = (b) => { let h = false; cells(b, (k) => { if (!h) for (const q of idx.get(k) || []) if (q[0] < b[2] && b[0] < q[2] && q[1] < b[3] && b[1] < q[3]) { h = true; break; } }); return h; };
+    const add = (b) => { boxes.push(b); cells(b, (k) => { const a = idx.get(k); if (a) a.push(b); else idx.set(k, [b]); }); };
+    const P = (u, v) => m.project(LLf(u, v), z);
+    // 1. front labels: fixed obstacles, drawn exactly as before by drawLines (front look unchanged)
+    if (W.layers.fronts) { const zi = z >= z0 + 1.5;
+      W.fronts.forEach((f, i) => { if (!(f.lenM >= 500 && f.mid && (zi || f.battles.some((b) => b.state === "active") || i < 5))) return;
+        const p = P(f.mid[0], f.mid[1]), w = estW(`${f.a} x ${f.b}${f.gain ? " > " + f.gain : ""}`, 10.5); add([p.x - w / 2, p.y - 24, p.x + w / 2, p.y - 7]); }); }
+    const states = W.replayStates, stOf = (c, i) => states ? Object.assign({}, c.st, states[i], { underAttack: false }) : c.st;
+    // 2. threat tags (under the ring)
+    const list = W.replayT ? (W.replayTh || []) : (W.thList || []), thB = planBudget(ph, sz, ph ? 8 : 24);
+    if (W.layers.threat) for (const x of list) {
+      if (x.lvl < 1 || (x.lvl === 1 && z < z0 + 1 && x.tier === "inferred")) continue;
+      const p = P(x.c.u, x.c.v), r = Math.round(clamp(16 + 5 * Math.sqrt(x.raw), 18, 58)), atk = !!(x.c.st && x.c.st.underAttack && !W.replayT);
+      const w = estW(stripTags(thTagHtml(x, ph, atk)), 9.5);
+      cand.push({ id: "th:" + x.c.id, b: [p.x - w / 2, p.y + r / 2 + 3, p.x + w / 2, p.y + r / 2 + 18], pr: 8 * PL_RANK + x.lvl * 1e4 + (x.s || 0), bud: thB, cat: "th", p });
+    }
+    // 3. camp state tags (under the camp dot); UNDER ATTACK outranks assault chips, the rest rank below them
+    if (W.layers.camps) { const ctB = planBudget(ph, sz, ph ? 10 : 30);
+      W.camps.forEach((c, i) => { if (c.kind === "mutant") return; const st = stOf(c, i); if (!campVisible(c, st, z, z0)) return;
+        const tg = campTag(c, st); if (!tg) return; const p = P(c.u, c.v), s = campSize(c), w = estW(tg.t, 9.5);
+        cand.push({ id: "ct:" + c.id, b: [p.x - w / 2, p.y + s / 2 + 2, p.x + w / 2, p.y + s / 2 + 16], pr: (tg.k === "atk" ? 7 : 5) * PL_RANK + (tg.k === "con" ? 300 : tg.k === "vac" ? 200 : 100) + (c.kind === "base" ? 50 : 0), bud: ctB, cat: "ct", dep: "!th:" + c.id, p }); }); }
+    // 4. assault chips (above the attacker)
+    if (W.layers.assaults && !W.replayT) { const aB = planBudget(ph, sz, SYM.assault.max[ph ? "phone" : "desk"]);
+      for (const a of opsAssaults()) { const p = P(a.u, a.v), w = estW(`${SYM.assault.label[a.ph]} · ${abbr(a.fac)} ×${a.n} → ${abbr(a.owner)}`, 9.5);
+        cand.push({ id: "as:" + a.id, b: [p.x - w / 2, p.y - 35, p.x + w / 2, p.y - 21], pr: 6 * PL_RANK + ({ assault: 3, closing: 2, march: 1 }[a.ph] || 0) * 1e3 + a.n, bud: aB, cat: "as", p }); } }
+    // 5. POI glyph (required) + label (optional, zoomed in); contested / under-attack camps are already tagged on the camp itself
+    if (W.layers.poi && !W.replayT) { const pB = planBudget(ph, sz, SYM.poi.max[ph ? "phone" : "desk"]);
+      for (const q of opsPois()) { if (q.noDraw || (q.k === "lair" && z < z0 + 1) || (q.k === "contested" && W.layers.camps)) continue;
+        const p = P(q.u, q.v), pr = 4 * PL_RANK + Math.min(9e4, q.s * 10);
+        cand.push({ id: "pg:" + q.id, b: [p.x - 9, p.y - 9, p.x + 9, p.y + 9], pr, bud: pB, cat: "pg", p });
+        if (z >= z0 + 1.5) cand.push({ id: "pt:" + q.id, b: [p.x + 10, p.y - 8, p.x + 10 + estW(SYM.poi[q.k][2], 9), p.y + 8], pr: pr - 1, dep: "pg:" + q.id, cat: "pt", p }); } }
+    // 6. base labels (holder + garrison men, under the camp)
+    if (W.layers.bases && W.layers.camps && !W.replayT && z >= z0 + SYM.base.minZoomBase) { const bB = planBudget(ph, sz, SYM.base.max[ph ? "phone" : "desk"]);
+      for (const c of W.camps) { if (c.kind === "mutant" || !c.st || !holds(c.st) || !(c.kind === "base" || z >= z0 + SYM.base.minZoomCamp)) continue;
+        const g = garrison(c), t = abbr(c.st.owner) + (g ? " " + g : ""), w = 8 + t.length * 7, p = P(c.u, c.v);
+        cand.push({ id: "bl:" + c.id, b: [p.x - w / 2, p.y + 8, p.x + w / 2, p.y + 22], pr: 3 * PL_RANK + (c.kind === "base" ? 1e4 : 0) + g, bud: bB, cat: "bl", t, p }); } }
+    for (const d of cand) d.k = d.pr + (prev.has(d.id) ? PL_STICK : 0);
+    cand.sort((a, b) => b.k - a.k || (a.id < b.id ? -1 : 1));
+    for (const d of cand) {
+      if (d.dep) { if (d.dep[0] === "!" ? show.has(d.dep.slice(1)) : !show.has(d.dep)) continue; }
+      if (hit(d.b)) continue;
+      if (d.bud) { const k = d.cat + Math.floor(d.p.x / d.bud.w) + "," + Math.floor(d.p.y / d.bud.h), n = bud.get(k) || 0; if (n >= d.bud.n) continue; bud.set(k, n + 1); }
+      d.b.cat = d.cat; add(d.b); show.set(d.id, d.t || true);
+    }
+    Object.assign(PLAN, { lk, cs, refs, z, show, boxes, rev: PLAN.rev + 1, n: cand.length, ms: Math.round(performance.now() - t0) });
+    W.perf.planMs = PLAN.ms; return PLAN;
+  }
+  // a layer pre-draws the view plus 35 % of a view of margin (100 % in a tour, plus the glide target), so pans inside it cost nothing;
+  // the margin is kept small on purpose: every DOM marker is its own compositing layer in Chrome (Leaflet translate3d)
+  W._cov = {};
+  function coverB(m) { const b = m.getBounds().pad(TOUR.on ? 1.0 : 0.35); if (W._goal) b.extend(W._goal); return b; }
+  function covered(name) { const c = W._cov[name], m = M(); return !!(c && c.lk === PLAN.lk && c.b.contains(m.getBounds()) && (!W._goal || c.b.contains(W._goal))); }
+  function setCover(name, b) { W._cov[name] = { b, lk: PLAN.lk }; }
+  function ensureCover() {   // moveend / before a tour glide: redraw only the layers whose pre-drawn area no longer covers the view
+    if (!W.on) return; const m = M(); if (!m._loaded) return; plan();
+    if (!covered("camps")) drawCamps(W.replayStates);
+    if (!covered("th")) drawThreat();
+    drawOps();
+  }
+  function userMoving() { const m = M(); return !!(m && ((m.dragging && m.dragging._draggable && m.dragging._draggable._moving) || (m._panAnim && m._panAnim._inProgress) || m._flyToFrame || m._animatingZoom)); }
+  function grayMix(hex, a) {   // CSS grayscale(a) baked into the colour (a filter on hundreds of markers is a paint layer each)
+    const h = String(hex || "").replace("#", ""); if (h.length !== 6) return hex;
+    const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16), l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const f = (x) => Math.round(x + (l - x) * a).toString(16).padStart(2, "0");
+    return "#" + f(r) + f(g) + f(b);
+  }
+
   /* ---------------- A9. the layer: one canvas in pane warUnits, pre-drawn margin, no DOM per unit ---------------- */
   const UnitCanvas = L.Layer.extend({
     onAdd(m) {
@@ -1221,7 +1335,7 @@
     // a continuous front sweep may never fire moveend: redraw once 60 % of the margin is used, at most every 300 ms
     _drift() {
       if (!this._lp0) return; const p = this._m.containerPointToLayerPoint([0, 0]);
-      if ((Math.abs(p.x - this._lp0.x) > this._mx * 0.6 || Math.abs(p.y - this._lp0.y) > this._my * 0.6) && performance.now() - (this._tLast || 0) > 300) this.redrawSoon();
+      if ((Math.abs(p.x - this._lp0.x) > this._mx * 0.6 || Math.abs(p.y - this._lp0.y) > this._my * 0.6) && performance.now() - (this._tLast || 0) > 120) this.redrawSoon();
     },
     redraw(viewChanged) {
       const m = this._m; if (!m || !m._loaded) return;
@@ -1236,8 +1350,11 @@
       L.DomUtil.setPosition(c, m.containerPointToLayerPoint([-mx, -my]));
       this._lp0 = m.containerPointToLayerPoint([0, 0]); this._mx = mx; this._my = my;
       const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, cw, ch);
-      const sel = selectUnits(m, pad); drawUnits(x, sel, mx, my);
-      W._uDrawn = sel.out; W._uSel = sel; c.style.visibility = "";
+      // v7: the selection is cached (world px); here we only convert to canvas px and blit the counters in this canvas
+      const sel = selectUnits(m), po = m.getPixelOrigin(), cp = m.containerPointToLayerPoint([-mx, -my]), vis = [];
+      for (const d of sel.out) { const X = d.wx - po.x - cp.x, Y = d.wy - po.y - cp.y; if (X < -40 || Y < -40 || X > cw + 40 || Y > ch + 40) continue; d.px = X - mx; d.py = Y - my; vis.push(d); }
+      const vsel = Object.assign({}, sel, { out: vis }); drawUnits(x, vsel, mx, my);
+      W._uDrawn = vis; W._uSel = vsel; c.style.visibility = "";
       this._tLast = performance.now(); W.perf.unitsMs = Math.round(this._tLast - t0);
       const gk = [...W._uGar].join(); if (gk !== W._uGarK) { W._uGarK = gk; drawCamps(W.replayStates); }   // hide camp dots under counters
     }
@@ -1336,20 +1453,22 @@
     }
     return (W._opsU = { rows, sig: hsig, n: rows.length, src, list, total: rows.filter((r) => !r.mut).length });
   }
+  // v7: base labels, assault chips and POIs come from the stable label plan; the DOM is rebuilt only when what they show
+  // changes or the view leaves the pre-drawn area, never just because the map moved
+  function opsRedraw(name, sig) {
+    const c = W._cov[name], m = M();
+    if (c && c.sig === sig && c.lk === PLAN.lk && c.b.contains(m.getBounds()) && (!W._goal || c.b.contains(W._goal))) return null;
+    const b = coverB(m); W._cov[name] = { b, lk: PLAN.lk, sig }; return b;
+  }
   function drawBases() {   // who holds each base: faction code + garrison men under the camp marker
-    G.bases.clearLayers(); if (!W.layers.bases || !W.layers.camps || W.replayT) return;
     const m = M(); if (!m._loaded) return;
-    const z = m.getZoom(), z0 = baseZ(), phone = !(W.view && W.view.desk), vb = m.getBounds().pad(TOUR.on ? 0.6 : 0.1), placed = [], max = SYM.base.max[phone ? "phone" : "desk"];
-    if (z < z0 + SYM.base.minZoomBase) return;   // Zone view: the coloured camp markers already show the holder
-    const list = W.camps.filter((c) => c.kind !== "mutant" && c.st && holds(c.st) && (c.kind === "base" || z >= z0 + SYM.base.minZoomCamp) && vb.contains(LLf(c.u, c.v)))
-      .sort((a, b) => (b.kind === "base") - (a.kind === "base") || garrison(b) - garrison(a));
-    for (const c of list) {
-      if (placed.length >= max) break;
-      if (W.layers.units && W._uGar && W._uGar.has(c.id)) continue;   // the garrison counter already shows holder + men
-      const g = garrison(c), txt = abbr(c.st.owner) + (g ? " " + g : ""), w = 8 + txt.length * 7;
-      const p = m.latLngToContainerPoint(LLf(c.u, c.v)), box = [p.x - w / 2, p.y + 8, p.x + w / 2, p.y + 22];
-      if (boxHit(placed, box)) continue; placed.push(box);
-      const cfg = c.st.state === "CONFIG" || !c.st.lastObs;
+    if (!W.layers.bases || !W.layers.camps || W.replayT) { G.bases.clearLayers(); W._cov.bases = null; return; }
+    const pl = plan(), ids = [];
+    for (const [id, t] of pl.show) if (id.startsWith("bl:") && !(W.layers.units && W._uGar && W._uGar.has(id.slice(3)))) ids.push(id + "=" + t);
+    const vb = opsRedraw("bases", ids.join(",")); if (!vb) return;
+    G.bases.clearLayers();
+    for (const e of ids) { const id = e.slice(3, e.indexOf("=")), c = W.byId.get(id) || W.byId.get(+id); if (!c || !vb.contains(LLf(c.u, c.v))) continue;
+      const txt = pl.show.get("bl:" + id), cfg = c.st.state === "CONFIG" || !c.st.lastObs;
       L.marker(LLf(c.u, c.v), { pane: "warCamps", interactive: false, keyboard: false, icon: L.divIcon({ className: "wm-blw", iconSize: [0, 0],
         html: `<span class="wm-bl${cfg ? " cfg" : ""}${c.st.state === "CONTESTED" ? " con" : ""}" style="--c:${color(c.st.owner)}" title="${esc(c.st.owner)}${cfg ? " (config owner)" : ""}">${esc(txt)}</span>` }) }).addTo(G.bases);
     }
@@ -1368,13 +1487,13 @@
     W._opsA = { src: W.thList, list }; return list;
   }
   function drawAssaults() {
-    G.assaults.clearLayers(); if (!W.layers.assaults || W.replayT) return;
     const m = M(); if (!m._loaded) return;
-    const phone = !(W.view && W.view.desk), vb = m.getBounds().pad(TOUR.on ? 0.6 : 0.1), placed = [], max = SYM.assault.max[phone ? "phone" : "desk"];
-    let k = 0;
-    for (const a of opsAssaults()) {
-      if (k >= max) break;
-      if (!vb.contains(LLf(a.u, a.v)) && !vb.contains(LLf(a.c.u, a.c.v))) continue; k++;
+    if (!W.layers.assaults || W.replayT) { G.assaults.clearLayers(); W._cov.assaults = null; return; }
+    const pl = plan(), list = opsAssaults();
+    const vb = opsRedraw("assaults", list.map((a) => a.id + a.ph + a.n + (pl.show.has("as:" + a.id) ? "+" : "")).join(",") + "|" + W.layers.units + W.layers.thlinks); if (!vb) return;
+    G.assaults.clearLayers();
+    for (const a of list) {
+      if (!vb.contains(LLf(a.u, a.v)) && !vb.contains(LLf(a.c.u, a.c.v))) continue;
       const col = color(a.fac), sc = SYM.assault.col[a.ph];
       if (!W.layers.thlinks) {   // the threat links already draw the march arrow; draw our own only when they are off
         L.polyline([LLf(a.u, a.v), LLf(a.c.u, a.c.v)], { pane: "warLines", renderer: rnd(), color: "#0b0a08", weight: 6, opacity: .7, interactive: false }).addTo(G.assaults);
@@ -1382,8 +1501,8 @@
         const deg = Math.atan2(a.c.v - a.v, a.c.u - a.u) * 180 / Math.PI;
         L.marker(LLf(a.c.u, a.c.v), { pane: "warThreat", interactive: false, keyboard: false, icon: L.divIcon({ className: "wm-tha", iconSize: [0, 0], html: `<i style="--c:${col};transform:rotate(${deg}deg) translate(-14px,-50%)"></i>` }) }).addTo(G.assaults);
       }
-      const p = m.latLngToContainerPoint(LLf(a.u, a.v)), txt = `${SYM.assault.label[a.ph]} · ${abbr(a.fac)} ×${a.n} → ${abbr(a.owner)}`, w = phone ? 110 : 150;
-      const box = [p.x - w / 2, p.y - 34, p.x + w / 2, p.y - 18], lab = !boxHit(placed, box); if (lab) placed.push(box);
+      const lab = pl.show.has("as:" + a.id), txt = `${SYM.assault.label[a.ph]} · ${abbr(a.fac)} ×${a.n} → ${abbr(a.owner)}`;
+      if (!lab && W.layers.units) continue;   // nothing to show: the counter and the arrow already say it
       L.marker(LLf(a.u, a.v), { pane: "warForce", keyboard: false, icon: L.divIcon({ className: "wm-asw", iconSize: [22, 22], iconAnchor: [11, 11],
         html: `${W.layers.units ? "" : `<div class="wm-asx ${a.ph}" style="--c:${col};--s:${sc}"></div>`}${lab ? `<span class="wm-as" style="--c:${col};--s:${sc}">${esc(txt)}</span>` : ""}` }) })
         .bindPopup(() => assaultPopup(a), { maxWidth: 290 }).addTo(G.assaults);
@@ -1425,16 +1544,14 @@
     W._opsP = { sig, t: now(), list: out }; return out;
   }
   function drawPois() {
-    G.poi.clearLayers(); if (!W.layers.poi || W.replayT) return;
     const m = M(); if (!m._loaded) return;
-    const z = m.getZoom(), z0 = baseZ(), phone = !(W.view && W.view.desk), vb = m.getBounds().pad(TOUR.on ? 0.6 : 0.1), placed = [], max = SYM.poi.max[phone ? "phone" : "desk"];
-    let k = 0;
-    for (const p of opsPois()) {
-      if (p.noDraw || k >= max || !vb.contains(LLf(p.u, p.v))) continue;
-      if (p.k === "lair" && z < z0 + 1) continue;
-      const [g, col, lab] = SYM.poi[p.k], q = m.latLngToContainerPoint(LLf(p.u, p.v)), box = [q.x - 9, q.y - 9, q.x + 9, q.y + 9];
-      if (boxHit(placed, box)) continue; placed.push(box); k++;
-      const tb = [q.x + 10, q.y - 8, q.x + 10 + (phone ? 90 : 130), q.y + 8], tag = z >= z0 + 1.5 && !boxHit(placed, tb); if (tag) placed.push(tb);
+    if (!W.layers.poi || W.replayT) { G.poi.clearLayers(); W._cov.poi = null; return; }
+    const pl = plan(), list = opsPois().filter((p) => pl.show.has("pg:" + p.id));
+    const vb = opsRedraw("poi", list.map((p) => p.id + (pl.show.has("pt:" + p.id) ? "+" : "") + p.sub).join(",")); if (!vb) return;
+    G.poi.clearLayers();
+    for (const p of list) {
+      if (!vb.contains(LLf(p.u, p.v))) continue;
+      const [g, col, lab] = SYM.poi[p.k], tag = pl.show.has("pt:" + p.id);
       L.marker(LLf(p.u, p.v), { pane: "warTop", keyboard: false, icon: L.divIcon({ className: "wm-poiw", iconSize: [18, 18], iconAnchor: [9, 9],
         html: `<div class="wm-poi" style="--c:${col}"><b>${g}</b></div>${tag ? `<span class="wm-poit" style="--c:${col}">${esc(lab)}</span>` : ""}` }) })
         .bindPopup(`<b style="color:${col}">${g} ${esc(lab)}</b> · <b>${esc(p.title)}</b><br>${esc(p.sub)}<br><span class="wm-dim">${gridRef(p.u, p.v)}</span>`, { maxWidth: 280 }).addTo(G.poi);
@@ -1583,10 +1700,10 @@
     return { r, html: `<div class="r${x.tier === "inferred" ? " inf" : ""}${pulse ? " p" : ""}" style="width:${r}px;height:${r}px;--w:${w}px;--c:${TH_COL[x.lvl]};background:conic-gradient(${stops})"></div>`,
       sig: [r, w, stops, x.tier, pulse ? 1 : 0].join("|") };
   }
-  function thTagHtml(x, phone) {
+  function thTagHtml(x, phone, atk) {   // atk: the camp is also UNDER ATTACK -> folded into this one tag instead of a second label
     const att = x.by.length ? x.by : x.near.slice(0, 1), ar = trendArrow(x.trend);
     const who = att.slice(0, phone ? 1 : 2).map(([f, n]) => `${esc(phone ? (ABBR[f] || f.slice(0, 3).toUpperCase()) : f)} ×${n}`).join(" + ");
-    return `<span class="wm-tag th${x.lvl}">⚠ ${x.s}${ar ? " " + ar : ""}${who ? " · " + who : ""}${x.tier === "inferred" ? " ?" : ""}</span>`;
+    return `<span class="wm-tag th${x.lvl}">${atk ? `<b class="atkp">${phone ? "ATTACK" : "UNDER ATTACK"}</b> · ` : ""}⚠ ${x.s}${ar ? " " + ar : ""}${who ? " · " + who : ""}${x.tier === "inferred" ? " ?" : ""}</span>`;
   }
   function quad(a, b, bend, n) {   // quadratic curve a->b bowed to the left of travel
     const cx = (a[0] + b[0]) / 2 - (b[1] - a[1]) * bend, cy = (a[1] + b[1]) / 2 + (b[0] - a[0]) * bend, out = [];
@@ -1598,23 +1715,19 @@
     const m = M();
     if (!m._loaded) { if (!W._thWait) { W._thWait = true; m.whenReady(() => { W._thWait = false; drawThreat(); }); } return; }   // war mode restored before the map has a view
     const z = m.getZoom(), z0 = baseZ(), phone = !(W.view && W.view.desk), list = W.replayT ? (W.replayTh || []) : (W.thList || []);
-    const keep = new Set(), placed = [], vb = m.getBounds().pad(TOUR.on ? 0.8 : 0.15), mb = m.getBounds();
+    plan(); const keep = new Set(), vb = coverB(m); setCover("th", vb);
     // rings (+ tag on the ring marker, collision-culled in screen space, best score first)
     if (W.layers.threat) for (const x of list) {
       if (x.lvl < 1 || !vb.contains(LLf(x.c.u, x.c.v))) continue;
       if (x.lvl === 1 && z < z0 + 1 && x.tier === "inferred") continue;   // overview: inferred ELEVATED stays in the zones layer
-      const rg = thRingHtml(x), p = m.latLngToContainerPoint(LLf(x.c.u, x.c.v)), tw = phone ? 86 : 150;
-      const box = [p.x - tw / 2, p.y + rg.r / 2, p.x + tw / 2, p.y + rg.r / 2 + 16];
-      const tagOk = mb.contains(LLf(x.c.u, x.c.v)) && !placed.some((b) => b[0] < box[2] && box[0] < b[2] && b[1] < box[3] && box[1] < b[3]) && placed.length < (phone ? 8 : 24);
-      if (tagOk) placed.push(box);
-      const html = rg.html + (tagOk ? `<div class="tg" style="top:${rg.r / 2}px">${thTagHtml(x, phone)}</div>` : ""), sig = rg.sig + "|" + (tagOk ? thTagHtml(x, phone) : "");
+      const rg = thRingHtml(x), tagOk = PLAN.show.has("th:" + x.c.id), atk = !!(x.c.st && x.c.st.underAttack && !W.replayT);   // tag placed by the stable plan
+      const th = tagOk ? thTagHtml(x, phone, atk) : "", html = rg.html + (tagOk ? `<div class="tg" style="top:${rg.r / 2}px">${th}</div>` : ""), sig = rg.sig + "|" + th;
       let mk = thRingMk.get(x.c.id);
       if (!mk) { mk = L.marker(LLf(x.c.u, x.c.v), { pane: "warThreat", interactive: false, keyboard: false }); thRingMk.set(x.c.id, mk); }
       if (mk._sig !== sig) { mk.setIcon(L.divIcon({ className: "wm-th", iconSize: [0, 0], html })); mk._sig = sig; }
       if (!G.threat.hasLayer(mk)) mk.addTo(G.threat); keep.add(x.c.id);
     }
     for (const [id, mk] of thRingMk) if (!keep.has(id)) { G.threat.removeLayer(mk); thRingMk.delete(id); }
-    W._thPlaced = placed;   // threat tag boxes: unit counters keep out of them
     // links: raider -> target camp (attacker colour, animated dash), inferred origin camp -> raider (dotted, zoomed in)
     const lsig = W.layers.thlinks && !W.replayT ? list.map((x) => x.links.filter((l) => l.primary).map((l) => l.id + l.ph + l.n).join()).join(";") + z.toFixed(1) : "off";
     if (lsig === W._thLsig) return; W._thLsig = lsig; G.thlinks.clearLayers(); if (lsig === "off") return;
@@ -1819,7 +1932,7 @@ html:not(.wm-phone) .wm-arr.ph-assault{filter:drop-shadow(0 0 2px #ff5a3c)}
 .wm-camp{position:absolute;inset:0;background:var(--c);border:2px solid #0b0a08;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
 .wm-camp.k-camp{border-radius:50%}.wm-camp.k-hub{transform:rotate(45deg);border-width:1px}
 .wm-camp.s-CONTESTED{border:2px dashed #ff5a3c}.wm-camp.s-VACANT{background:transparent;border:2px solid var(--c)}
-.wm-camp.s-STALE{filter:grayscale(.8)}.wm-camp.s-OFF{background:transparent;border:1px dashed var(--c)}
+.wm-camp.s-STALE{filter:none}.wm-tag .atkp{color:#ff5a3c;font-weight:900}.wm-camp.s-OFF{background:transparent;border:1px dashed var(--c)}
 .wm-camp.atk{box-shadow:0 0 0 2px #ff5a3c,0 0 8px #ff5a3c}
 .wm-camp em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 9px system-ui;color:#000;font-style:normal}
 .wm-tag{position:absolute;left:50%;top:100%;transform:translate(-50%,2px);white-space:nowrap;font:800 9.5px/1 system-ui;padding:2px 4px;border-radius:3px;background:#0b0a08;color:#E8D9A8;letter-spacing:.03em}
@@ -1953,7 +2066,8 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
     m.on("dragstart", stop);
     let zl = 0; m.on("zoomend", () => { if (!W.on) return; drawCamps(W.replayStates); if (W._terrOv) W._terrOv.setOpacity(terrOpacity());
       const zi = m.getZoom() >= baseZ() + 1.5; if (zi !== zl) { zl = zi; drawLines(); } drawThreat(); });
-    m.on("moveend", () => { if (W.on) { drawThreat(); drawOps(); } });   // also during the tour, so rings are there when a glide lands
+    // v7: a pan only redraws what no longer covers the view (normally nothing); data that arrived mid-pan renders now
+    m.on("moveend", () => { if (!W.on) return; if (W._dirty) { const f = W._dirty === 2; W._dirty = 0; const t0 = performance.now(); renderAll(f); W.perf.renderMs = Math.round(performance.now() - t0); } else ensureCover(); });
     document.addEventListener("keydown", (e) => {
       if (/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || "")) return;
       if (e.key === "PageDown" || e.key === "PageUp") { e.preventDefault(); if (!W.on) setMode(true); tourStepKey(e.key === "PageDown" ? 1 : -1); }
@@ -1962,7 +2076,10 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
       else if ((e.key === "+" || e.key === "=" || e.key === "-") && TOUR.on) { const ks = ["slow", "normal", "fast"], i = ks.indexOf(W.speed); setSpeed(ks[clamp(i + (e.key === "-" ? -1 : 1), 0, 2)]); }
     });
     window.addEventListener("resize", () => { clearTimeout(W._lt); W._lt = setTimeout(layout, 80); });
-    try { new MutationObserver(() => layout()).observe(document.body, { attributes: true, attributeFilter: ["class"] }); } catch (e) { /* old browser */ }
+    // v7: Leaflet toggles body.leaflet-dragging at every drag start/end; re-laying out (getBoundingClientRect x6) then was a forced reflow per drag
+    const bodyCls = () => document.body.className.replace(/\bleaflet-dragging\b/g, "").replace(/\s+/g, " ").trim();
+    let lastCls = bodyCls();
+    try { new MutationObserver(() => { const c = bodyCls(); if (c === lastCls) return; lastCls = c; layout(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] }); } catch (e) { /* old browser */ }
   }
 
   /* ---------------- layout: panel docked as a column on desktop; card + status inside the visible map, clear of FABs ---------------- */
@@ -2263,6 +2380,10 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
   // one zoom for the whole tour: moving between fronts is a pure pan (no zoom-out/in, no re-render of the page layers)
   function moveTo(u, v, dur, ox, oy, linear) {
     const m = M(), tgt = viewCenter(u, v, TOUR.z, ox, oy);
+    if (linear || Math.abs(m.getZoom() - TOUR.z) < 0.01) {   // v7: markers for the landing view exist before the glide starts (no pop-in, no rebuild at landing)
+      const c = m.project(tgt, m.getZoom()), h = m.getSize().divideBy(2);
+      W._goal = L.latLngBounds(m.unproject(c.subtract(h), m.getZoom()), m.unproject(c.add(h), m.getZoom())); ensureCover();
+    } else W._goal = null;
     if (linear || Math.abs(m.getZoom() - TOUR.z) < 0.01) m.panTo(tgt, { animate: true, duration: dur, easeLinearity: linear ? 1 : 0.3, noMoveStart: true });   // sweep legs: always a pure pan at the current zoom
     else m.flyTo(tgt, TOUR.z, { duration: Math.max(dur, 2.5) });
   }
@@ -2338,6 +2459,7 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
     if (W.replayT) setReplay(null);
     const m = M(); TOUR.z = Math.min(m.getMaxZoom(), baseZ() + 3);
     TOUR.on = true; TOUR.paused = false; TOUR.order = []; TOUR.startedAt = now(); TOUR.cooldownUntil = 0; TOUR.seen = new Set();
+    if (RND) RND.options.padding = 1.5;   // v7: long glides need the wide SVG margin; a hand pan does not
     if (!(W.view && W.view.desk)) openSheet(false);
     document.getElementById("wm-card").style.display = "block"; layout();
     startMix(true);
@@ -2345,7 +2467,8 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
     renderSheet();
   }
   function tourStop() {
-    TOUR.on = false; TOUR.paused = false; clearTimers(); clearInterval(TOUR.tick); TOUR.mode = null; layout();
+    TOUR.on = false; TOUR.paused = false; clearTimers(); clearInterval(TOUR.tick); TOUR.mode = null; W._goal = null; layout();
+    if (RND) { RND.options.padding = 0.6; if (RND._map) RND._update(); }
     const c = document.getElementById("wm-card"); if (c) c.style.display = "none";
     renderSheet(); renderStatus();
   }
@@ -2478,10 +2601,13 @@ html.wm-phone .wm-thl,html.wm-tour .wm-thl{animation:none}
     }
     if (!W.replayT) { const t0 = performance.now(); computeThreat(); W.perf.threatMs = Math.round(performance.now() - t0); }
     if (force) { drawGrid(); drawRAL(); }
-    if (!W.replayT) { const t0 = performance.now(); renderAll(full); W.perf.renderMs = Math.round(performance.now() - t0); }
+    if (!W.replayT) {
+      if (userMoving()) W._dirty = full || W._dirty === 2 ? 2 : 1;   // v7: never rebuild markers under a moving map; moveend renders it
+      else { W._dirty = 0; const t0 = performance.now(); renderAll(full); W.perf.renderMs = Math.round(performance.now() - t0); }
+    }
     saveCamps(); renderStatus();
     const ae = document.activeElement; if (!(ae && ae.closest && ae.closest("#wm-sheet") && ae.tagName === "INPUT") && !panning()) renderSheet(true);
-    tourOnData(); layout();
+    tourOnData(); if (!userMoving()) layout();
   }
   W.perf = {};
   W.TH = TH;   // tunable from the console (W.TH.HOME = …; W._thKey = null; W.debug.threat())
