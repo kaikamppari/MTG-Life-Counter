@@ -196,6 +196,7 @@ input,textarea,select{font-family:inherit;user-select:text;-webkit-user-select:t
   <button class="btn" id="mphoto">Take photo</button>
   <button class="btn" id="mtimer">Start 5-min timer</button>
   <button class="btn" id="msound">Sound effects: on</button>
+  <button class="btn" id="mwake" aria-pressed="true">Keep screen awake: on</button>
   <button class="btn" id="mclose">Close</button>
 </div>
 
@@ -1227,4 +1228,258 @@ initStore().catch(()=>{});
   },{passive:false});
 })();
 </script>
+<script>
+/* Keep the phone screen on during a game.
+   Screen Wake Lock where the browser has it (iOS Safari 16.4+, Chrome, Edge).
+   The first request on iOS must come from a tap; after that, Safari allows
+   re-requesting from visibilitychange / pageshow for the rest of the page.
+   If the API is missing or refuses a tap, a 2px muted looping video keeps
+   the backlight on without taking the audio session. */
+(function(){
+  var STORAGE_KEY='lc_wake';
+  var WAKE_SRC='data:video/mp4;base64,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';
+  var keepAwake=true;
+  try{keepAwake=localStorage.getItem(STORAGE_KEY)!=='off';}catch(e){}
+  var epoch=0;
+  var wakeSentinel=null;
+  var videoEl=null;
+  var preferVideo=false;
+  var apiBroken=false;
+  var wakeGestureFailed=false;
+  var pending=null;
+  var pendingFromGesture=false;
+  var firstPageShow=true;
+
+  function hasAPI(){
+    try{return !!(navigator.wakeLock&&typeof navigator.wakeLock.request==='function');}
+    catch(e){return false;}
+  }
+  function isHidden(){return document.visibilityState==='hidden';}
+  function held(){return !!(wakeSentinel&&wakeSentinel.released!==true);}
+  function videoPlaying(){return !!(videoEl&&videoEl.isConnected&&!videoEl.paused&&!videoEl.ended);}
+
+  function label(){
+    var b=document.getElementById('mwake');
+    if(!b)return;
+    b.textContent='Keep screen awake: '+(keepAwake?'on':'off');
+    b.setAttribute('aria-pressed',keepAwake?'true':'false');
+  }
+  function writePref(){
+    try{localStorage.setItem(STORAGE_KEY,keepAwake?'on':'off');}catch(e){}
+  }
+
+  function releaseLock(){
+    var s=wakeSentinel;
+    wakeSentinel=null;
+    if(!s||s.released===true)return;
+    try{
+      var r=s.release();
+      if(r&&typeof r.catch==='function')r.catch(function(){});
+    }catch(e){}
+  }
+  function pauseVideo(){
+    if(!videoEl)return;
+    try{videoEl.pause();}catch(e){}
+  }
+  function destroyVideo(){
+    pauseVideo();
+    if(!videoEl)return;
+    var v=videoEl;
+    videoEl=null;
+    try{v.removeAttribute('src');v.load();}catch(e){}
+    try{v.remove();}catch(e){}
+  }
+
+  function ensureVideo(){
+    if(videoEl&&videoEl.isConnected)return videoEl;
+    var v=document.createElement('video');
+    v.id='wakevid';
+    v.setAttribute('playsinline','');
+    v.setAttribute('webkit-playsinline','');
+    v.setAttribute('muted','');
+    v.setAttribute('loop','');
+    v.setAttribute('preload','auto');
+    v.setAttribute('aria-hidden','true');
+    v.setAttribute('disablepictureinpicture','');
+    v.setAttribute('disableremoteplayback','');
+    v.muted=true;
+    v.defaultMuted=true;
+    v.volume=0;
+    v.loop=true;
+    v.playsInline=true;
+    v.autoplay=false;
+    v.controls=false;
+    v.disablePictureInPicture=true;
+    if('disableRemotePlayback' in v)v.disableRemotePlayback=true;
+    v.tabIndex=-1;
+    /* In the viewport so iOS actually decodes it, but too small to see. */
+    v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:1;object-fit:cover;border:0;outline:none;';
+    v.src=WAKE_SRC;
+    v.addEventListener('error',function(){});
+    v.addEventListener('ended',function(){
+      if(!keepAwake||held()||isHidden())return;
+      try{v.currentTime=0;var p=v.play();if(p&&p.catch)p.catch(function(){});}catch(e){}
+    });
+    document.body.appendChild(v);
+    videoEl=v;
+    return v;
+  }
+
+  function startVideo(gen){
+    if(!keepAwake||gen!==epoch||isHidden())return Promise.resolve(false);
+    var v;
+    try{v=ensureVideo();}catch(e){return Promise.resolve(false);}
+    var playResult;
+    try{playResult=v.play();}catch(e){return Promise.resolve(false);}
+    return Promise.resolve(playResult).then(function(){
+      if(!keepAwake||gen!==epoch||isHidden()||held()){pauseVideo();return false;}
+      return true;
+    }).catch(function(){return false;});
+  }
+
+  function adopt(sentinel){
+    if(wakeSentinel&&wakeSentinel!==sentinel){
+      var extra=wakeSentinel;
+      wakeSentinel=null;
+      try{var er=extra.release();if(er&&er.catch)er.catch(function(){});}catch(e){}
+    }
+    wakeSentinel=sentinel;
+    preferVideo=false;
+    wakeGestureFailed=false;
+    /* The platform lock is enough; don't leave a decoder running. */
+    destroyVideo();
+    var retries=0;
+    sentinel.addEventListener('release',function(){
+      if(wakeSentinel!==sentinel)return;
+      wakeSentinel=null;
+      if(!keepAwake||isHidden())return;
+      /* iOS occasionally drops a lock while the tab is still visible. */
+      if(retries>=2){preferVideo=true;return;}
+      retries++;
+      var gen=epoch;
+      setTimeout(function(){
+        if(gen!==epoch||!keepAwake||isHidden()||held())return;
+        requestWake({fromGesture:false});
+      },300);
+    });
+  }
+
+  function beginRequest(opts){
+    var fromGesture=!!(opts&&opts.fromGesture);
+    var gen=epoch;
+    if(!keepAwake||gen!==epoch||isHidden())return Promise.resolve(false);
+    if(held())return Promise.resolve(true);
+    if(!hasAPI()||apiBroken||(wakeGestureFailed&&fromGesture)){
+      preferVideo=true;
+      if(fromGesture)return startVideo(gen);
+      return Promise.resolve(false);
+    }
+    var req;
+    try{req=navigator.wakeLock.request('screen');}
+    catch(err){
+      if(err&&err.name==='NotSupportedError')apiBroken=true;
+      if(fromGesture){wakeGestureFailed=true;preferVideo=true;return startVideo(gen);}
+      return Promise.resolve(false);
+    }
+    return Promise.resolve(req).then(function(sentinel){
+      if(!keepAwake||gen!==epoch||isHidden()){
+        try{var rr=sentinel.release();if(rr&&rr.catch)rr.catch(function(){});}catch(e){}
+        return false;
+      }
+      adopt(sentinel);
+      return true;
+    }).catch(function(err){
+      if(!keepAwake||gen!==epoch||isHidden())return false;
+      if(err&&err.name==='NotSupportedError')apiBroken=true;
+      if(fromGesture){wakeGestureFailed=true;preferVideo=true;return startVideo(gen);}
+      return false;
+    });
+  }
+
+  function requestWake(opts){
+    var fromGesture=!!(opts&&opts.fromGesture);
+    if(!keepAwake||isHidden())return Promise.resolve(false);
+    if(held())return Promise.resolve(true);
+    if(pending&&(!fromGesture||pendingFromGesture))return pending;
+    pendingFromGesture=fromGesture;
+    var p=beginRequest(opts).then(function(ok){return ok;},function(){return false;}).then(function(ok){
+      if(pending===p){pending=null;pendingFromGesture=false;}
+      return ok;
+    });
+    pending=p;
+    return p;
+  }
+
+  function onHide(){
+    epoch++;
+    pending=null;
+    pendingFromGesture=false;
+    releaseLock();
+    pauseVideo();
+  }
+  function onShow(){
+    if(!keepAwake||isHidden())return;
+    requestWake({fromGesture:false}).then(function(ok){
+      if(!ok&&preferVideo&&keepAwake&&!isHidden()&&!held())startVideo(epoch);
+    });
+  }
+
+  document.addEventListener('visibilitychange',function(){
+    if(isHidden())onHide();
+    else onShow();
+  });
+  window.addEventListener('pagehide',onHide);
+  window.addEventListener('pageshow',function(){
+    /* The first pageshow is the initial load, which already requested a lock. */
+    if(firstPageShow){firstPageShow=false;return;}
+    var stale=wakeSentinel;
+    wakeSentinel=null;
+    if(stale&&stale.released!==true){
+      try{var r=stale.release();if(r&&r.catch)r.catch(function(){});}catch(e){}
+    }
+    epoch++;
+    pending=null;
+    onShow();
+  });
+
+  function onUserGesture(e){
+    /* Synthetic clicks (the double-tap helper calls button.click()) are not a
+       user activation. Treating them as one would abandon the Wake Lock API. */
+    if(!e||e.isTrusted===false)return;
+    if(!keepAwake)return;
+    var t=e.target&&e.target.nodeType===1?e.target:(e.target&&e.target.parentElement);
+    if(t&&t.closest&&t.closest('#mwake'))return;
+    if(held()||videoPlaying())return;
+    requestWake({fromGesture:true});
+  }
+  ['pointerdown','touchend','click'].forEach(function(type){
+    document.addEventListener(type,onUserGesture,{capture:true,passive:true});
+  });
+
+  var btn=document.getElementById('mwake');
+  if(btn){
+    btn.addEventListener('click',function(){
+      keepAwake=!keepAwake;
+      writePref();
+      label();
+      if(keepAwake){
+        apiBroken=false;
+        wakeGestureFailed=false;
+        requestWake({fromGesture:true});
+      }else{
+        epoch++;
+        pending=null;
+        pendingFromGesture=false;
+        preferVideo=false;
+        wakeGestureFailed=false;
+        releaseLock();
+        destroyVideo();
+      }
+    });
+  }
+  label();
+  if(keepAwake)requestWake({fromGesture:false});
+})();
+</script>
+
 </body></html>
