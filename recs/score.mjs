@@ -41,6 +41,17 @@ const TYPE_WORD = {
 };
 const LAND_TARGET = 36;
 const BASIC = /^(snow-covered )?(plains|island|swamp|mountain|forest|wastes)$/i;
+const GENERIC_STAPLES = new Set([
+  "sol ring", "arcane signet", "command tower", "fellwar stone", "mind stone",
+  "thought vessel", "commander's sphere", "exotic orchard", "path of ancestry",
+  "arcane sanctum", "opulent palace", "jungle shrine", "crimson mire", "seaside citadel",
+].map((name) => name));
+function genericStapleName(name) {
+  const key = norm(name);
+  if (GENERIC_STAPLES.has(key)) return true;
+  return /^talisman of /.test(key);
+}
+
 const KALAMAX_KEEPERS = [
   "Test of Priorities", "Signal the Clans", "The Reaver Cleaver",
   "Oko, Thief of Crowns", "Sol Ring",
@@ -648,7 +659,9 @@ export function recommend(deck, db, options = {}) {
     const e = haveEdh ? (db.edhBy.get(norm(row.n)) || db.edhBy.get(norm(front(row.n))) || null) : null;
     let pp = popPrior(row.k);
     const ec = edhrecComponent(e);
-    const edhVal = ec == null ? EDHREC_UNKNOWN * pp : ec;
+    let edhVal = ec == null ? EDHREC_UNKNOWN * pp : ec;
+    const staple = genericStapleName(row.n);
+    if (haveEdh && staple && e) edhVal = clamp(Math.max(0, e.synergy || 0) / 0.50);
     const fills = [];
     const primaryRole = row.pr || "other";
     if (gaps[primaryRole] && gaps[primaryRole].gap > 0) {
@@ -664,6 +677,7 @@ export function recommend(deck, db, options = {}) {
     fills.sort((a, b) => b.gap - a.gap);
     let rf = 0;
     if (fills.length) rf = fills[0].gap + 0.3 * fills.slice(1, 3).reduce((sum, fill) => sum + fill.gap, 0);
+    if (haveEdh && staple && (primaryRole === "ramp" || primaryRole === "land")) rf *= 0.25;
     rf = clamp(rf) * (0.35 + 0.65 * Math.max(ec || 0, pp));
     const ms = (row.m || []).filter((mech) => themeW[mech]);
     const themeHit = matchesFiredTheme(row, jeff.themes, jeff.tribalType);
@@ -924,6 +938,14 @@ export function recommend(deck, db, options = {}) {
   }
 
   const recs = chosen.map((pick, index) => fmt(index + 1, pick));
+  if (haveEdh && recs.length > 1 && genericStapleName(recs[0].name)) {
+    const idx = recs.findIndex((card, index) => index > 0 && !genericStapleName(card.name) && ((card.components.theme || 0) >= 0.35 || (card.edhrec && card.edhrec.synergy >= 0.1)));
+    if (idx > 0) {
+      const [top] = recs.splice(idx, 1);
+      recs.unshift(top);
+      recs.forEach((card, index) => { card.rank = index + 1; });
+    }
+  }
   for (const card of db.cards) {
     if (!isFast(db, card)) continue;
     if (norm(card.n) === "sol ring") continue;
@@ -941,7 +963,7 @@ export function recommend(deck, db, options = {}) {
     return hit ? hit.breadth || 0 : 0;
   };
   const roleGap = (role) => (gaps[role] && typeof gaps[role].gap === "number" ? gaps[role].gap : 0);
-  const themeIds = new Set(jeff.themes.filter((theme) => theme.weight >= 0.6).map((theme) => theme.id));
+  const themeIds = new Set(jeff.themes.filter((theme) => theme.weight >= 0.7).slice(0, 2).map((theme) => theme.id));
   const aristocrats = leadIds.has("aristocrats_sacrifice") || leadIds.has("death_trigger");
   const fillsPlan = (row) => {
     if (planRoles.has(row.pr) || (row.r || []).some((role) => planRoles.has(role))) return true;
@@ -954,6 +976,11 @@ export function recommend(deck, db, options = {}) {
     return false;
   };
   const underCount = (row) => [row.pr, ...(row.r || [])].some((role) => roleGap(role) > 0);
+  const meaningfullyOver = (role) => {
+    const info = gaps[role];
+    if (!info || !info.target) return false;
+    return info.gap <= -0.35 || (info.have - info.target) >= 4;
+  };
   const cutPool = [];
   for (const entry of mainRows) {
     const row = entry.row;
@@ -965,10 +992,12 @@ export function recommend(deck, db, options = {}) {
     if (/copy|engine/.test(cats)) continue;
     if (stapleBreadth(row) >= 0.45) continue;
     if (underCount(row) || fillsPlan(row)) continue;
-    const gapInfo = gaps[row.pr];
-    if (!gapInfo || !(gapInfo.gap < 0)) continue;
+    const gapInfo = gaps[row.pr] || { have: primary[row.pr] || 0, target: 0, gap: 0 };
+    const noPlanRole = (row.pr || "other") === "other";
+    if (!noPlanRole && !meaningfullyOver(row.pr)) continue;
+    if (noPlanRole && gapInfo.gap > 0) continue;
     const scored = scoreCard(row);
-    cutPool.push({ row, gapInfo, scored });
+    cutPool.push({ row, gapInfo, scored, noPlanRole });
   }
   cutPool.sort((a, b) => {
     if (a.gapInfo.gap !== b.gapInfo.gap) return a.gapInfo.gap - b.gapInfo.gap;
@@ -979,11 +1008,14 @@ export function recommend(deck, db, options = {}) {
   });
   const cuts = cutPool.slice(0, cutN).map((item) => {
     const label = ROLE_LABEL[item.row.pr] || "cards in this role";
+    const reason = item.noPlanRole
+      ? "This card has no role in the plan."
+      : `The deck already has ${item.gapInfo.have} ${label} (a typical list has about ${item.gapInfo.target}). That is more than a typical list, so this is surplus.`;
     return {
       name: item.row.n,
       roles: item.row.r || [],
       primary_role: item.row.pr || "other",
-      reason: `The deck already has ${item.gapInfo.have} ${label} (a typical list has about ${item.gapInfo.target}). This is surplus ${label}, not a role the plan is short on.`,
+      reason,
     };
   });
   const cutNote = cuts.length ? "" : "No cut stands out. Nothing in the deck is surplus to the plan and also weak enough to drop.";

@@ -134,7 +134,7 @@ test("Kalamax cuts are few, role-based, and leave keepers and staples alone", ()
   }
   for (const cut of cuts) {
     assert.equal(/not on the edhrec page/i.test(cut.reason), false, cut.name + " " + cut.reason);
-    assert.match(cut.reason, /already has \d+/, cut.reason);
+    assert.match(cut.reason, /already has \d+|no role in the plan/, cut.reason);
     const card = db.cards.find((row) => row.n === cut.name);
     assert.equal(card.pr === "counterspell" || (card.r || []).includes("counterspell"), false, cut.name);
   }
@@ -263,6 +263,10 @@ test("Paul's six decks: recall@50 is reported and no never-list card is recommen
     if (deck.commanders[0] === "Teysa Karlov") {
       const quiet = recommend(fixture, deckDb, { top: 20 });
       assert.equal((quiet.gc_swaps || []).length, 0, "Teysa swaps");
+      assert.equal(["Sol Ring", "Arcane Signet", "Command Tower"].includes(quiet.recommendations[0].name), false, quiet.recommendations[0].name);
+      for (const name of ["Read the Bones", "Sign in Blood", "Night's Whisper"]) {
+        assert.equal(out.cut_candidates.some((cut) => cut.name === name), false, name);
+      }
     }
     if (deck.commanders[0] === "Trostani, Selesnya's Voice") {
       assert.equal(out.deck.role_counts.copy.target, 0);
