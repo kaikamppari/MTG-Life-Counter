@@ -1,4 +1,3 @@
-# Not enabled. Kai has to approve a nightly Action before this file moves to .github/workflows/.
 name: EDHREC nightly precompute
 
 on:
