@@ -492,6 +492,14 @@ body.recs-mode .wrap{max-width:920px}
   font-weight:750;font-size:.95rem;padding:12px 8px;
 }
 .recs-counter{min-width:4.6rem;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.recs-tier{
+  display:inline-block;margin:10px 0 0;padding:7px 14px;border-radius:999px;
+  font-weight:800;font-size:1rem;line-height:1.2;letter-spacing:.01em;
+}
+.recs-tier-top{background:#9a3412;color:#fff7ed;border:1px solid #fdba74}
+.recs-tier-strong{background:#b45309;color:#fffbeb;border:1px solid #fcd34d}
+.recs-tier-look{background:#7c2d12;color:#ffedd5;border:1px solid #fdba74}
+.recs-check{margin:6px 0 0;font-weight:750;color:var(--gold);font-size:.95rem}
 .recs-role{margin:8px 0 0;font-weight:750;color:var(--gold)}
 .recs-reason{margin:6px 0 0;line-height:1.4}
 .recs-judge{margin:6px 0 0;color:var(--muted);font-size:.82rem}
@@ -708,6 +716,9 @@ body.recs-mode .wrap{max-width:920px}
     <div id="recs-pane" hidden>
       <div class="recs-top">
         <section class="panel" aria-label="Deck import">
+          <span class="lbl">Featured decks</span>
+          <div class="chips" id="recs-featured-pick" role="group" aria-label="Featured decks"></div>
+          <p class="hint">Hand-checked swaps come first. The rest of the list mixes the other reviews with this page's ranking. Judgment, not test-proven.</p>
           <span class="lbl">Archidekt link</span>
           <input class="typefield" id="recs-url" type="url" inputmode="url" autocomplete="off" placeholder="https://archidekt.com/decks/28983224/…">
           <p class="hint">Archidekt only lets its own site read a deck. Paste the export below. This page never changes your Archidekt list.</p>
@@ -718,9 +729,11 @@ body.recs-mode .wrap{max-width:920px}
           </div>
           <span class="lbl sp">Bracket</span>
           <div class="seg" id="recs-bracket" role="group" aria-label="Bracket">
+            <button type="button" data-bracket="1" aria-pressed="false">1</button>
             <button type="button" data-bracket="2" aria-pressed="false">2</button>
             <button type="button" data-bracket="3" aria-pressed="true">3</button>
             <button type="button" data-bracket="4" aria-pressed="false">4</button>
+            <button type="button" data-bracket="5" aria-pressed="false">5</button>
           </div>
           <p class="hint" id="recs-bracket-hint"></p>
           <span class="lbl sp">Never suggest cutting</span>
@@ -749,6 +762,33 @@ body.recs-mode .wrap{max-width:920px}
         <div>
           <p class="status" id="recs-status" role="status"></p>
           <div class="recs-summary" id="recs-summary" hidden></div>
+          <div id="recs-featured" hidden>
+            <span class="lbl" id="recs-featured-label">Featured list</span>
+            <p class="recs-summary" id="recs-featured-plan"></p>
+            <div class="stage">
+              <div class="cardframe" id="recs-feat-frame">
+                <img class="art" id="recs-feat-art" alt="" hidden>
+              </div>
+              <div class="recs-nav">
+                <button type="button" id="recs-feat-prev">Previous</button>
+                <span class="recs-counter" id="recs-feat-counter">0 / 0</span>
+                <button type="button" id="recs-feat-next">Next</button>
+              </div>
+              <div class="meta" id="recs-feat-meta" hidden>
+                <p class="recs-tier" id="recs-feat-tier"></p>
+                <p class="recs-check" id="recs-feat-check" hidden></p>
+                <h2 class="name" id="recs-feat-name"></h2>
+                <p class="recs-role" id="recs-feat-role"></p>
+                <p class="recs-reason" id="recs-feat-reason"></p>
+                <p class="recs-judge" id="recs-feat-judge"></p>
+                <p class="type" id="recs-feat-price"></p>
+                <p class="hint" id="recs-feat-cut" hidden></p>
+                <div class="buylinks">
+                  <a class="scry" id="recs-feat-scry" target="_blank" rel="noopener">View on Scryfall</a>
+                </div>
+              </div>
+            </div>
+          </div>
           <div class="stage" id="recs-stage">
             <div class="cardframe" id="recs-frame" aria-live="polite">
               <div class="empty" id="recs-empty"><span>Paste a deck export, then tap <strong>Recommend cards</strong>.</span></div>
@@ -760,6 +800,7 @@ body.recs-mode .wrap{max-width:920px}
               <button type="button" id="recs-next">Next</button>
             </div>
             <div class="meta" id="recs-meta" hidden>
+              <p class="recs-tier" id="recs-tier" hidden></p>
               <h2 class="name" id="recs-name"></h2>
               <p class="recs-role" id="recs-role"></p>
               <p class="recs-reason" id="recs-reason"></p>

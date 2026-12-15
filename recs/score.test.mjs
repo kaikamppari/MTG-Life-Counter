@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { indexData, recommend } from "./score.mjs";
+import { indexData, recommend, roleId, themeId, parseDeckText, bareId } from "./score.mjs";
+import { evaluateTraps, prepareTraps } from "./traps.mjs";
 import { prepareThemes } from "./themes.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -29,6 +30,7 @@ const db = indexData({
   meta: readJson("data/recs-meta.json"),
   themes: prepareThemes(readJson("data/themes.json")),
   creatureTypes: readJson("data/creature-types.json"),
+  traps: readJson("data/trap_index.json"),
 });
 const deck = readJson("data/fixtures/kalamax-28983224.json");
 const sampleTop = [
@@ -242,6 +244,7 @@ test("Paul's six decks: recall@50 is reported and no never-list card is recommen
       meta: readJson("data/recs-meta.json"),
       themes: db.themes,
       creatureTypes: db.creatureTypes,
+      traps: readJson("data/trap_index.json"),
     });
     const out = recommend(fixture, deckDb, { bracket: 3, top: 120 });
     const names50 = new Set(out.recommendations.slice(0, 50).map((card) => card.name));
@@ -279,6 +282,95 @@ test("Paul's six decks: recall@50 is reported and no never-list card is recommen
     }
   }
   console.log(lines.join("\n"));
+});
+
+test("copy and storm role ids do not collide with the theme ids", () => {
+  assert.equal(roleId("copy"), "role:copy");
+  assert.equal(themeId("copy"), "theme:copy");
+  assert.notEqual(roleId("copy"), themeId("copy"));
+  assert.equal(roleId("storm"), "role:storm");
+  assert.equal(themeId("storm"), "theme:storm");
+  assert.equal(bareId(roleId("copy")), "copy");
+  assert.equal(roleId("ramp"), "ramp");
+  const kalamax = recommend(deck, db, { bracket: 3, top: 20 });
+  assert.ok(kalamax.deck.role_counts.copy);
+  assert.equal(Object.keys(kalamax.deck.role_counts).some((key) => key.startsWith("role:")), false);
+});
+
+test("reanimation spells use recursion as their primary role", () => {
+  const by = new Map(db.cards.map((card) => [card.n, card]));
+  for (const name of ["Animate Dead", "Necromancy", "Exhume", "Dread Return", "Phyrexian Reclamation"]) {
+    assert.equal(by.get(name).pr, "recursion", name);
+    assert.ok((by.get(name).r || []).includes("recursion"), name);
+  }
+  const xuDb = indexData({
+    cards: db.cards,
+    combos: readGz("data/combos_slim.json.gz"),
+    pairs, block2, staples,
+    edhrec: null,
+    gameChangers: readJson("data/game_changers.json"),
+    fastMana: readJson("data/fast_mana.json"),
+    banned: readJson("data/banned.json"),
+    meta: readJson("data/recs-meta.json"),
+    themes: db.themes,
+    creatureTypes: db.creatureTypes,
+    traps: readJson("data/trap_index.json"),
+  });
+  const out = recommend(readJson("data/fixtures/xu-ifit-20707967.json"), xuDb, { bracket: 3, top: 80 });
+  assert.ok(out.deck.role_counts.recursion.target > 0, JSON.stringify(out.deck.role_counts.recursion));
+  const names = out.recommendations.map((card) => card.name);
+  const hit = ["Animate Dead", "Necromancy", "Exhume", "Dread Return", "Phyrexian Reclamation"].filter((name) => names.indexOf(name) >= 0 && names.indexOf(name) < 40);
+  assert.ok(hit.length >= 2, hit.join(", ") + " top " + names.slice(0, 12).join(", "));
+});
+
+test("brackets 1 to 3 block mass land denial and extra turns", () => {
+  for (const bracket of [1, 2, 3]) {
+    const out = recommend({
+      commanders: ["Sisay, Weatherlight Captain"],
+      cards: [{ name: "Command Tower", qty: 40 }],
+    }, db, { bracket, top: 80 });
+    const names = new Set(out.recommendations.map((card) => card.name));
+    for (const name of ["Armageddon", "Jokulhaups", "Ravages of War", "Time Warp", "Temporal Manipulation"]) {
+      assert.equal(names.has(name), false, "Bracket " + bracket + " recommended " + name);
+    }
+  }
+});
+
+test("sideboard and maybeboard categories stay out of the deck", () => {
+  const parsed = parseDeckText("// Deck\n1 Sol Ring\n1 Fellwar Stone [Sideboard]\n1 Mind Stone (Maybeboard)\nSideboard:\n1 Mindbreak Trap\n");
+  assert.deepEqual(parsed.cards.map((card) => card.name), ["Sol Ring"]);
+  assert.deepEqual(parsed.sideboard.map((card) => card.name), ["Fellwar Stone", "Mindbreak Trap"]);
+  assert.deepEqual(parsed.maybeboard.map((card) => card.name), ["Mind Stone"]);
+});
+
+test("ETB stoppers, Humility, and off-plan tokens are trapped", () => {
+  const traps = prepareTraps(readJson("data/trap_index.json"));
+  const base = {
+    norm: (s) => String(s).toLowerCase(),
+    front: (s) => String(s).split(" // ")[0],
+    keepers: new Set(),
+    metrics: { creature_count: 30 },
+    deckNames: new Set(),
+    commanderNames: new Set(),
+    deckSubtypes: new Map(),
+    commanderSubtypes: new Map(),
+    changelingCount: { deck: 0, commander: 0 },
+  };
+  const hush = evaluateTraps(traps, { n: "Hushbringer" }, { ...base, blinkOrTokens: true, creatureHeavy: false, tribal: "" });
+  assert.ok(hush.block.some((line) => /enter-the-battlefield|token triggers/i.test(line)), hush.block.join(" "));
+  const orb = evaluateTraps(traps, { n: "Torpor Orb" }, { ...base, blinkOrTokens: true, creatureHeavy: false, tribal: "" });
+  assert.ok(orb.block.length, "Torpor Orb");
+  const humility = evaluateTraps(traps, { n: "Humility" }, { ...base, blinkOrTokens: false, creatureHeavy: true, tribal: "" });
+  assert.ok(humility.block.some((line) => /creature-heavy/i.test(line)), humility.block.join(" "));
+  const fodder = evaluateTraps(traps, { n: "Dragon Fodder" }, { ...base, blinkOrTokens: false, creatureHeavy: false, tribal: "Dragon" });
+  assert.ok(fodder.factor < 1, String(fodder.factor));
+  assert.ok(fodder.warnings.some((line) => /Goblin/i.test(line)), fodder.warnings.join(" "));
+  const onPlan = evaluateTraps(traps, { n: "Dragon Fodder" }, { ...base, blinkOrTokens: false, creatureHeavy: false, tribal: "Goblin" });
+  assert.equal(onPlan.warnings.some((line) => /off-plan/i.test(line)), false);
+  const teysa = recommend(readJson("data/fixtures/teysa-karlov-1536180.json"), db, { bracket: 3, top: 80 });
+  for (const name of ["Hushbringer", "Torpor Orb", "Humility"]) {
+    assert.equal(teysa.recommendations.some((card) => card.name === name), false, name);
+  }
 });
 
 test("Teysa's lead theme is sacrifice, not lifegain", () => {

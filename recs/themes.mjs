@@ -18,6 +18,9 @@ export function prepareThemes(raw) {
     if (theme.id === "blink") {
       theme.commander_signals = theme.commander_signals.filter((sig) => !/additional time/.test(sig.regex));
       theme.deck_signals = theme.deck_signals.filter((sig) => !/additional time/.test(sig.pattern || ""));
+      for (const sig of theme.commander_signals) {
+        if (sig.regex.startsWith("exile")) sig.regex = "exile [^.]*\\breturn (?:it|that card|those cards|them) to the battlefield";
+      }
     }
     if (theme.id === "tribal") {
       for (const sig of theme.commander_signals) {
@@ -210,9 +213,17 @@ export function matchesFiredTheme(card, fired, tribalType) {
     else if (theme.id === "voltron_equipment_auras" && /Equipment|\bAura\b/.test(card.t || "")) hits.push(theme);
     else if (theme.id === "tribal" && tribalType && (card.s || []).includes(tribalType)) hits.push(theme);
   }
-  if (/Equipment|\bAura\b/.test(card.t || "")) {
+  if (/Equipment|\bAura\b/.test(card.t || "") && !ids.has("graveyard_reanimator") && !ids.has("blink")) {
     const voltron = hits.find((theme) => theme.id === "voltron_equipment_auras");
     if (voltron) return voltron;
+  }
+  if (ids.has("blink")) {
+    const blink = fired.find((theme) => theme.id === "blink") || hits.find((theme) => theme.id === "blink");
+    if (blink) return blink;
+    const noisy = new Set(["proliferate", "graveyard_reanimator", "self_mill", "plus_one_counters"]);
+    const rest = hits.filter((theme) => !noisy.has(theme.id));
+    if (rest.length) return rest[0];
+    return { id: "blink", name: "Blink / Flicker / ETB", weight: 0.5 };
   }
   return hits[0] || null;
 }

@@ -5,6 +5,7 @@
  * schema_version 1. Scores are judgment, not test-proven.
  */
 import { detectThemes, matchesFiredTheme } from "./themes.mjs";
+import { evaluateTraps, prepareTraps } from "./traps.mjs";
 export const WEIGHTS = { edhrec: 0.40, role_fit: 0.22, theme: 0.16, combo: 0.08, popularity: 0.09, curve: 0.05 };
 const EDHREC_UNKNOWN = 0.30;
 export const ROLE_TARGETS = {
@@ -20,7 +21,7 @@ const ROLE_LABEL = {
   protection: "protection", recursion: "recursion", counterspell: "counterspells",
   wincon: "win conditions", copy: "spell copy", land: "lands", fixing: "mana fixing",
   utility_land: "utility lands", token_maker: "token makers", payoff: "payoffs",
-  voltron_wincon: "equipment and auras", storm: "storm", recursion: "recursion",
+  voltron_wincon: "equipment and auras", storm: "storm", blink: "blink",
 };
 const THEME_LABEL = {
   spell_copy: "spell copying", spell_cast_trigger: "cast triggers", cost_reduction: "spell cost reduction",
@@ -63,6 +64,17 @@ const KALAMAX_NEVER = [
   "Fork", "Wild Ricochet", "Dramatic Reversal", "Return the Favor", "Prophet of Kruphix",
 ];
 
+/** copy and storm are both role ids and theme ids. Keep the namespaces apart. */
+export function roleId(id) {
+  return id === "copy" || id === "storm" ? "role:" + id : id;
+}
+export function themeId(id) {
+  return id === "copy" || id === "storm" ? "theme:" + id : id;
+}
+export function bareId(id) {
+  return String(id || "").replace(/^(?:role|theme):/, "");
+}
+
 export function norm(s) {
   return String(s || "")
     .normalize("NFKD")
@@ -91,24 +103,42 @@ function strongText(produces) {
   return blob.includes("infinite") || blob.includes("win the game") || blob.includes("lose the game");
 }
 
+function sectionOf(hdr) {
+  const h = String(hdr || "").trim().toLowerCase().replace(/:$/, "");
+  if (h.startsWith("commander")) return "commander";
+  if (h === "sideboard" || h === "sb") return "side";
+  if (h === "maybeboard" || h === "maybe") return "maybe";
+  return "main";
+}
+
+function categoryTag(name) {
+  const m = String(name).match(/(?:\[|\(|\{|\*)\s*(sideboard|maybeboard|maybe)\s*(?:\]|\)|\}|\*)\s*$/i);
+  if (!m) return null;
+  const word = m[1].toLowerCase();
+  return { bucket: word === "sideboard" ? "side" : "maybe", name: name.slice(0, m.index).trim() };
+}
+
 export function parseDeckText(text) {
   const commanders = [];
   const cards = [];
   const maybeboard = [];
+  const sideboard = [];
   let section = "main";
   for (const raw of String(text || "").split(/\r?\n/)) {
     const line0 = raw.trim();
     if (!line0) continue;
-    const head = line0.match(/^(?:\/\/|#)\s*(.+)$/);
-    if (head || line0.startsWith("[")) {
-      const hdr = (head ? head[1] : line0.replace(/^\[|\]$/g, "")).trim().toLowerCase();
-      if (hdr.startsWith("commander")) section = "commander";
-      else if (hdr === "sideboard") section = "skip";
-      else if (hdr === "maybeboard" || hdr === "maybe") section = "maybe";
-      else section = "main";
+    if (/^(sideboard|maybeboard|maybe)\s*:?$/i.test(line0)) {
+      section = sectionOf(line0);
       continue;
     }
-    if (section === "skip") continue;
+    const head = line0.match(/^(?:\/\/|#)\s*(.+)$/);
+    if (head || line0.startsWith("[")) {
+      section = sectionOf(head ? head[1] : line0.replace(/^\[|\]$/g, ""));
+      continue;
+    }
+    if (section === "side") {
+      /* collected below once the name is parsed */
+    }
     let line = line0;
     const isCmdr = section === "commander" || /\*CMDR\*/i.test(line);
     line = line.replace(/\*CMDR\*/ig, " ").trim();
@@ -119,12 +149,21 @@ export function parseDeckText(text) {
       qty = Number(mm[1]);
       name = mm[2];
     }
+    const tagged = categoryTag(name);
+    let bucketName = section;
+    if (tagged) {
+      name = tagged.name;
+      bucketName = tagged.bucket;
+    }
     name = name.replace(/\s*\([A-Za-z0-9]{2,8}\)\s*[\w*-]*\s*$/, "").split("|")[0].trim();
     if (!name || /^[-=]{3,}$/.test(name)) continue;
-    const bucket = isCmdr ? commanders : section === "maybe" ? maybeboard : cards;
-    bucket.push({ name, qty: qty > 0 ? qty : 1 });
+    const entry = { name, qty: qty > 0 ? qty : 1 };
+    if (isCmdr && bucketName !== "side" && bucketName !== "maybe") commanders.push(entry);
+    else if (bucketName === "maybe") maybeboard.push(entry);
+    else if (bucketName === "side") sideboard.push(entry);
+    else cards.push(entry);
   }
-  return { commanders, cards, maybeboard };
+  return { commanders, cards, maybeboard, sideboard };
 }
 
 function syntheticBasic(name) {
@@ -177,7 +216,7 @@ function indexPairs(pairs) {
   return map;
 }
 
-export function indexData({ cards, combos, pairs, block2, edhrec, staples, gameChangers, fastMana, banned, meta, themes, creatureTypes }) {
+export function indexData({ cards, combos, pairs, block2, edhrec, staples, gameChangers, fastMana, banned, meta, themes, creatureTypes, traps }) {
   const byName = new Map();
   for (const card of cards) {
     byName.set(norm(card.n), card);
@@ -205,7 +244,7 @@ export function indexData({ cards, combos, pairs, block2, edhrec, staples, gameC
     if (cat) gc.set(norm(alias), cat);
   }
   const fast = new Set();
-  for (const name of [].concat(fastMana && fastMana.cards || [], fastMana && fastMana.also_blocked || [])) {
+  for (const name of (fastMana && fastMana.cards) || []) {
     if (norm(name) === "sol ring") continue;
     fast.add(norm(name));
     fast.add(norm(front(name)));
@@ -217,7 +256,7 @@ export function indexData({ cards, combos, pairs, block2, edhrec, staples, gameC
   }
   return {
     cards, byName, combosByName, pairsByName, blockByName: block.byName, blockRows: block.rows, edhrec: edhrec || null, edhBy, staples: staples || { cards: {} }, gc, fast, ban, meta: meta || {},
-    themes: themes || [], creatureTypes: creatureTypes || [],
+    themes: themes || [], creatureTypes: creatureTypes || [], traps: prepareTraps(traps),
   };
 }
 
@@ -307,6 +346,7 @@ function commanderConstraints(oracle) {
 }
 
 function bracketCaps(bracket) {
+  if (bracket >= 5) return { gc: Infinity, fm: Infinity, noTwoCard: false, oneExtra: false, noMld: false };
   const gc = { 1: 0, 2: 0, 3: 3, 4: 6 }[bracket];
   const fm = { 1: 0, 2: 0, 3: 0, 4: 3 }[bracket];
   return {
@@ -320,12 +360,35 @@ function bracketCaps(bracket) {
 
 export function detectBracket(summary) {
   if (!summary) return 3;
-  if (summary.fast_mana > 0 || summary.two_card_combos > 0 || summary.game_changers > 3 || summary.extra_turns > 1 || summary.mass_land_denial > 0) return 4;
+  // Over the Bracket 4 caps is Bracket 5. Mass land denial is outside Bracket 4.
+  if ((summary.game_changers || 0) > 6 || (summary.fast_mana || 0) > 3 || (summary.mass_land_denial || 0) > 0) return 5;
+  if (summary.fast_mana > 0 || summary.two_card_combos > 0 || summary.game_changers > 3 || summary.extra_turns > 1) return 4;
   if ((summary.game_changers || 0) > 0) return 3;
   // No Game Changers is not bumped up to 3. Tutors or an extra turn stay at 2.
   // None of those is Bracket 1. The selector can still override.
   if ((summary.tutors || 0) > 0 || (summary.extra_turns || 0) > 0) return 2;
   return 1;
+}
+
+export function tierForRank(rank) {
+  if (rank <= 15) return "top";
+  if (rank <= 40) return "strong";
+  return "look";
+}
+
+const CUT_PROTECT = new Set([
+  "venser, shaper savant", "restoration angel", "ghostly flicker", "eerie interlude",
+  "felidar guardian", "panharmonicon", "conjurer's closet", "bloom tender", "relic of legends",
+]);
+
+export function presentationRole(row) {
+  if (!row) return "other";
+  const themes = row.th || [];
+  const roles = row.r || [];
+  if (themes.includes("blink") && (row.pr === "protection" || row.pr === "other") && roles.every((role) => role === "protection" || role === "other")) {
+    return "blink";
+  }
+  return row.pr || "other";
 }
 
 function themeLabel(id) {
@@ -398,7 +461,7 @@ function blockHits(db, card, partners, deckRows) {
   return { reasons: [...new Set(reasons)], warnings: [] };
 }
 
-function combosFor(db, card, inDeck, byName) {
+function combosFor(db, card, inDeck, byName, commanders) {
   const self = new Set([norm(card.n), norm(front(card.n))]);
   const table = byName || db.combosByName;
   const list = table.get(norm(card.n)) || table.get(norm(front(card.n))) || [];
@@ -406,6 +469,8 @@ function combosFor(db, card, inDeck, byName) {
   const loops = [];
   const near = [];
   const seen = new Set();
+  let threat = null;
+  const cmd = commanders || null;
   for (const combo of list) {
     const seenId = combo.id || combo.names.join("|");
     if (seen.has(seenId)) continue;
@@ -413,18 +478,28 @@ function combosFor(db, card, inDeck, byName) {
     const others = combo.names.filter((name) => !self.has(norm(name)) && !self.has(norm(front(name))));
     if (others.length !== combo.n - 1) continue;
     const present = others.filter((name) => deckHas(inDeck, name));
-    if (present.length !== others.length) continue;
-    if (combo.n === 2) two.push({ combo, present });
-    else near.push({ combo, present });
-    if (combo.n >= 3 && strongText(combo.produces)) {
-      const tutorInDeck = present.some((name) => {
-        const row = lookup(db, name);
-        return row && (row.r || []).includes("tutor");
-      });
-      if (tutorInDeck || (card.r || []).includes("tutor")) loops.push({ combo, present });
+    if (present.length === others.length) {
+      if (combo.n === 2) two.push({ combo, present });
+      else near.push({ combo, present });
+      if (combo.n >= 3 && strongText(combo.produces)) {
+        const tutorInDeck = present.some((name) => {
+          const row = lookup(db, name);
+          return row && (row.r || []).includes("tutor");
+        });
+        if (tutorInDeck || (card.r || []).includes("tutor")) loops.push({ combo, present });
+      }
+    }
+    if (cmd && combo.n === 3 && /infinite/.test((combo.produces || []).join(" ").toLowerCase())) {
+      const involvesCommander = combo.names.some((name) => cmd.has(norm(name)) || cmd.has(norm(front(name))));
+      const missing = others.filter((name) => !deckHas(inDeck, name));
+      if (involvesCommander && missing.length === 1 && present.length >= 1) {
+        const missingRow = lookup(db, missing[0]);
+        const popular = (combo.pop || 0) >= 40 || (missingRow && missingRow.k && missingRow.k <= 2500);
+        if (popular && (!threat || (combo.pop || 0) > threat.pop)) threat = { missing: missing[0], pop: combo.pop || 0 };
+      }
     }
   }
-  return { two, loops, near };
+  return { two, loops, near, threat };
 }
 
 export function recommend(deck, db, options = {}) {
@@ -439,8 +514,29 @@ export function recommend(deck, db, options = {}) {
   const unmatched = missingCmd.slice();
   const commanderKeys = new Set((deck.commanders || []).flatMap((name) => [norm(name), norm(front(name))]));
   const maybeNames = (deck.maybeboard || []).map((entry) => (typeof entry === "string" ? entry : entry.name)).filter(Boolean);
+  const sideNames = (deck.sideboard || []).map((entry) => (typeof entry === "string" ? entry : entry.name)).filter(Boolean);
   const maybeKeys = new Set(maybeNames.flatMap((name) => [norm(name), norm(front(name))]));
+  const sideKeys = new Set(sideNames.flatMap((name) => [norm(name), norm(front(name))]));
+  const parked = (entry) => {
+    const cats = (entry.categories || []).join(" ").toLowerCase();
+    if (/\bsideboard\b/.test(cats)) return "side";
+    if (/\bmaybeboard\b|\bmaybe\b/.test(cats)) return "maybe";
+    return "";
+  };
   for (const entry of deck.cards || []) {
+    const where = parked(entry);
+    if (where === "side") {
+      sideKeys.add(norm(entry.name));
+      sideKeys.add(norm(front(entry.name)));
+      if (!sideNames.includes(entry.name)) sideNames.push(entry.name);
+      continue;
+    }
+    if (where === "maybe") {
+      maybeKeys.add(norm(entry.name));
+      maybeKeys.add(norm(front(entry.name)));
+      if (!maybeNames.includes(entry.name)) maybeNames.push(entry.name);
+      continue;
+    }
     if (commanderKeys.has(norm(entry.name)) || commanderKeys.has(norm(front(entry.name)))) continue;
     const row = lookup(db, entry.name);
     if (!row) {
@@ -507,11 +603,16 @@ export function recommend(deck, db, options = {}) {
 
   const deckRows = allRows;
   let twoInDeck = 0;
+  const comboPairs = [];
+  const comboCardKeys = new Set();
   for (const row of db.blockRows || []) {
     if ((row.flags & BLOCK_HARD) === 0) continue;
     if (!deckHas(inDeck, row.a) || !deckHas(inDeck, row.b)) continue;
     if ((row.flags & BLOCK_TEMPLATE) && !deckMeetsReq(row.req, deckRows)) continue;
     twoInDeck += 1;
+    comboPairs.push(`${row.a} + ${row.b}`);
+    comboCardKeys.add(norm(row.a));
+    comboCardKeys.add(norm(row.b));
   }
 
   const summaryBits = {
@@ -528,10 +629,12 @@ export function recommend(deck, db, options = {}) {
 
   const jeff = detectThemes(commanders[0], mainRows.map((entry) => entry.row), db.themes || [], db.creatureTypes || []);
   const leads = leadThemes(oracle);
-  const leadIds = new Set(leads.map((item) => item.id).concat(jeff.themes.map((theme) => theme.id)));
-  const targets = Object.assign({ token_maker: 6, payoff: 3, voltron_wincon: 3, copy: 4, storm: 1, wipe: 2 }, ROLE_TARGETS);
+  const focusIds = new Set(leads.map((item) => themeId(item.id)));
+  for (const theme of jeff.themes.slice(0, 2)) focusIds.add(themeId(theme.id));
+  const leadIds = new Set([...focusIds, ...jeff.themes.map((theme) => themeId(theme.id))]);
+  const targets = Object.assign({ token_maker: 6, payoff: 3, voltron_wincon: 3, copy: 4, storm: 1, wipe: 2, blink: 0 }, ROLE_TARGETS);
   let landTarget = LAND_TARGET;
-  if (leadIds.has("landfall") || leadIds.has("lands_matter")) {
+  if (focusIds.has("landfall") || focusIds.has("lands_matter")) {
     landTarget = 40;
     targets.ramp = 12;
     targets.draw = 12;
@@ -539,15 +642,22 @@ export function recommend(deck, db, options = {}) {
     targets.wipe = 2;
     targets.payoff = 4;
   }
-  if (leadIds.has("tokens") || leadIds.has("aristocrats_sacrifice") || leadIds.has("death_trigger")) {
+  if (focusIds.has("tokens") || focusIds.has("aristocrats_sacrifice") || focusIds.has("death_trigger")) {
     targets.token_maker = 8;
     targets.wipe = 1;
     targets.payoff = 5;
   }
-  if (leadIds.has("auras") || leadIds.has("equipment") || leadIds.has("voltron_equipment_auras")) {
+  if (focusIds.has("auras") || focusIds.has("equipment") || focusIds.has("voltron_equipment_auras")) {
     targets.voltron_wincon = 8;
     targets.protection = 2;
   }
+  if (focusIds.has("graveyard_reanimator") || focusIds.has("self_mill")) {
+    targets.recursion = Math.max(targets.recursion || 0, 8);
+    targets.removal = Math.max(targets.removal || 0, 6);
+    targets.draw = Math.max(targets.draw || 0, 8);
+    targets.payoff = Math.max(targets.payoff || 0, 3);
+  }
+  if (focusIds.has("blink")) targets.blink = Math.max(targets.blink || 0, 6);
   const wantsCopy = constraints.copiesInstant || constraints.instantOnly || /copy (that|the|an|target) spell|whenever you copy|magecraft|instant or sorcery spell/i.test(oracle);
   if (wantsCopy) {
     targets.copy = 6;
@@ -555,29 +665,37 @@ export function recommend(deck, db, options = {}) {
   } else {
     targets.copy = 0;
   }
-  if (!(leadIds.has("tokens") || leadIds.has("aristocrats_sacrifice") || leadIds.has("death_trigger"))) {
+  if (!(focusIds.has("tokens") || focusIds.has("aristocrats_sacrifice") || focusIds.has("death_trigger"))) {
     targets.token_maker = 0;
   }
-  if (!(leadIds.has("auras") || leadIds.has("equipment") || leadIds.has("voltron_equipment_auras"))) {
+  if (!(focusIds.has("auras") || focusIds.has("equipment") || focusIds.has("voltron_equipment_auras"))) {
     targets.voltron_wincon = 0;
   }
+  if (!focusIds.has("blink")) targets.blink = 0;
   const haveEdh = !!(db.edhrec && db.edhrec.cards && db.edhrec.cards.length);
   if (!haveEdh) {
-    const keep = new Set(["land"]);
-    if (leadIds.has("auras") || leadIds.has("equipment") || leadIds.has("voltron_equipment_auras")) {
+    const keep = new Set(["land", "ramp", "draw", "removal", "recursion", "protection"]);
+    if (focusIds.has("auras") || focusIds.has("equipment") || focusIds.has("voltron_equipment_auras")) {
       keep.add("voltron_wincon");
       keep.add("protection");
     }
-    if (leadIds.has("tokens") || leadIds.has("aristocrats_sacrifice") || leadIds.has("death_trigger")) {
+    if (focusIds.has("tokens") || focusIds.has("aristocrats_sacrifice") || focusIds.has("death_trigger")) {
       keep.add("token_maker");
       keep.add("payoff");
     }
-    if (leadIds.has("landfall") || leadIds.has("lands_matter")) {
+    if (focusIds.has("landfall") || focusIds.has("lands_matter")) {
       keep.add("ramp");
       keep.add("draw");
     }
+    if (focusIds.has("graveyard_reanimator") || focusIds.has("self_mill")) {
+      keep.add("recursion");
+      keep.add("removal");
+      keep.add("draw");
+      keep.add("payoff");
+    }
+    if (focusIds.has("blink")) keep.add("blink");
     if (wantsCopy) {
-      keep.add("copy");
+      keep.add("copy"); // sealed to role:copy after the keep pass
       keep.add("counterspell");
       keep.add("draw");
       keep.add("ramp");
@@ -586,10 +704,16 @@ export function recommend(deck, db, options = {}) {
       if (!keep.has(role)) targets[role] = 0;
     }
   }
+  for (const id of ["copy", "storm"]) {
+    if (Object.prototype.hasOwnProperty.call(targets, id)) {
+      targets[roleId(id)] = targets[id];
+      delete targets[id];
+    }
+  }
   const gaps = {};
   for (const [role, target] of Object.entries(targets)) {
-    if (role === "counterspell" && !deckIdentity.has("U")) continue;
-    const have = primary[role] || 0;
+    if (bareId(role) === "counterspell" && !deckIdentity.has("U")) continue;
+    const have = primary[bareId(role)] || 0;
     if (!target) {
       gaps[role] = { have, target: 0, gap: 0 };
       continue;
@@ -654,18 +778,73 @@ export function recommend(deck, db, options = {}) {
 
   const short = front(commanders[0].n).split(",")[0];
   const ctx = { short, gaps, constraints, themeW };
+  const trapIndex = db.traps;
+  const deckSubtypes = new Map();
+  const commanderSubtypes = new Map();
+  const deckBag = { n: 0 };
+  const cmdBag = { n: 0 };
+  const noteSubs = (map, row, qty, bag) => {
+    for (const sub of row.s || []) map.set(sub, (map.get(sub) || 0) + qty);
+    if (trapIndex && (trapIndex.changelings.has(norm(row.n)) || trapIndex.changelings.has(norm(front(row.n))))) bag.n += qty;
+  };
+  for (const row of commanders) noteSubs(commanderSubtypes, row, 1, cmdBag);
+  let landCount = 0;
+  let nonbasicLands = 0;
+  let creatureCount = 0;
+  let spellCount = 0;
+  let artifactCount = 0;
+  let enchantmentCount = 0;
+  for (const entry of mainRows) {
+    noteSubs(deckSubtypes, entry.row, entry.qty, deckBag);
+    const tl = String(entry.row.t || "").split(" // ")[0];
+    if (/\bLand\b/.test(tl)) {
+      landCount += entry.qty;
+      if (!/\bBasic\b/.test(tl)) nonbasicLands += entry.qty;
+    } else {
+      if (/\bCreature\b/.test(tl)) creatureCount += entry.qty;
+      if (/\bInstant\b|\bSorcery\b/.test(tl)) spellCount += entry.qty;
+      if (/\bArtifact\b/.test(tl)) artifactCount += entry.qty;
+      if (/\bEnchantment\b/.test(tl)) enchantmentCount += entry.qty;
+    }
+  }
+  const trapCtx = {
+    norm, front, keepers,
+    metrics: {
+      color_count: deckIdentity.size,
+      land_count: landCount,
+      nonbasic_land_count: nonbasicLands,
+      creature_count: creatureCount,
+      instant_sorcery_count: spellCount,
+      artifact_count: artifactCount,
+      enchantment_count: enchantmentCount,
+      avg_cmc_nonland: avgCmc,
+    },
+    deckNames: inDeck,
+    commanderNames: commanderKeys,
+    deckSubtypes,
+    commanderSubtypes,
+    changelingCount: { deck: deckBag.n, commander: cmdBag.n },
+    blinkOrTokens: focusIds.has("blink") || leadIds.has("etb") || leadIds.has("tokens") || leadIds.has("aristocrats_sacrifice") || leadIds.has("death_trigger") || leadIds.has("trigger_doubler"),
+    tribal: (jeff && jeff.tribalType) || "",
+    creatureHeavy: creatureCount >= 18,
+  };
 
-  function scoreCard(row) {
+  function scoreCard(row, forCut) {
     const e = haveEdh ? (db.edhBy.get(norm(row.n)) || db.edhBy.get(norm(front(row.n))) || null) : null;
     let pp = popPrior(row.k);
     const ec = edhrecComponent(e);
     let edhVal = ec == null ? EDHREC_UNKNOWN * pp : ec;
     const staple = genericStapleName(row.n);
-    if (haveEdh && staple && e) edhVal = clamp(Math.max(0, e.synergy || 0) / 0.50);
+    if (haveEdh && staple && e) {
+      const syn = clamp(Math.max(0, e.synergy || 0) / 0.50);
+      const incl = clamp((e.inclusion || 0) / 0.60);
+      edhVal = syn * 0.62 + incl * 0.42;
+    }
     const fills = [];
-    const primaryRole = row.pr || "other";
-    if (gaps[primaryRole] && gaps[primaryRole].gap > 0) {
-      const g = gaps[primaryRole];
+    let primaryRole = presentationRole(row);
+    const roleKey = roleId(primaryRole);
+    if (gaps[roleKey] && gaps[roleKey].gap > 0) {
+      const g = gaps[roleKey];
       fills.push({ gap: g.gap * (ROLE_IMPORTANCE[primaryRole] || 0.7), role: primaryRole, raw: g.gap });
     }
     if (String(row.t).includes("Land")) {
@@ -677,7 +856,7 @@ export function recommend(deck, db, options = {}) {
     fills.sort((a, b) => b.gap - a.gap);
     let rf = 0;
     if (fills.length) rf = fills[0].gap + 0.3 * fills.slice(1, 3).reduce((sum, fill) => sum + fill.gap, 0);
-    if (haveEdh && staple && (primaryRole === "ramp" || primaryRole === "land")) rf *= 0.25;
+    if (haveEdh && staple && (primaryRole === "ramp" || primaryRole === "land")) rf *= 0.5;
     rf = clamp(rf) * (0.35 + 0.65 * Math.max(ec || 0, pp));
     const ms = (row.m || []).filter((mech) => themeW[mech]);
     const themeHit = matchesFiredTheme(row, jeff.themes, jeff.tribalType);
@@ -692,7 +871,9 @@ export function recommend(deck, db, options = {}) {
     }
     const tribal = (String(row.t).includes("Creature") ? (row.s || []).filter((sub) => tribe.has(sub)) : []);
     if (tribal.length) th = 1 - (1 - th) * 0.5;
-    const found = combosFor(db, row, inDeck);
+    const focusTheme = new Set(jeff.themes.slice(0, 2).map((theme) => themeId(theme.id)));
+    if (haveEdh && themeHit && !focusTheme.has(themeId(themeHit.id)) && !leads.some((item) => themeId(item.id) === themeId(themeHit.id))) th *= 0.35;
+    const found = combosFor(db, row, inDeck, null, commanderKeys);
     let cs = 0;
     let comboInfo = null;
     // pairs.json is the bonus list: popular combos that win the game.
@@ -724,6 +905,17 @@ export function recommend(deck, db, options = {}) {
     const comps = { edhrec: edhVal, role_fit: rf, theme: th, combo: cs, popularity: pp, curve: cv };
     const raw = Object.keys(W).reduce((sum, key) => sum + W[key] * comps[key], 0);
     let score = clamp(raw / (weightSum * 0.80)) * 100;
+    if (!haveEdh && focusIds.has("voltron_equipment_auras") && /Equipment|\bAura\b/.test(row.t || "") && row.k && row.k <= 2500) {
+      score = Math.max(score, 74);
+    }
+    if (!haveEdh && roleKey === roleId("recursion") && gaps[roleKey] && gaps[roleKey].gap > 0 && row.k && row.k <= 2000) {
+      score = Math.max(score, 70);
+    }
+    if (haveEdh && e && !staple) {
+      const incl = clamp((e.inclusion || 0) / 0.55);
+      const syn = clamp(Math.max(0, e.synergy || 0) / 0.45);
+      if (incl >= 0.3 || syn >= 0.22) score = Math.max(score, 34 + incl * 46 + syn * 18);
+    }
     let trap = 1;
     const trapNotes = [];
     if (constraints.wantsTapped && ((row.m || []).includes("untap") || (row.m || []).includes("gives_vigilance"))) {
@@ -754,10 +946,24 @@ export function recommend(deck, db, options = {}) {
       trap = Math.min(trap, 0.5);
       trapNotes.push("Copying a top-of-library tutor does not put a second card in hand.");
     }
+    if (found.threat) {
+      score *= 0.62;
+      trapNotes.push(`Can go infinite with one more card (${found.threat.missing}).`);
+    }
+    if (!forCut && trapIndex) {
+      const hit = evaluateTraps(trapIndex, row, trapCtx);
+      if (hit.block.length) {
+        trap = 0;
+        trapNotes.push(...hit.block);
+      } else {
+        score *= hit.factor;
+        trapNotes.push(...hit.warnings);
+      }
+    }
     score *= trap;
     const mechanicThemes = ms.slice().sort((a, b) => (themeW[b] || 0) - (themeW[a] || 0));
     const reason = buildReason(row, { e, fills, mechanicThemes, combo: comboInfo, themeHit }, ctx);
-    return { score, comps, e, fills, mechanicThemes, tribal, combo: comboInfo, trap, trapNotes, reason, two: found.two, loops: found.loops };
+    return { score, comps, e, fills, mechanicThemes, tribal, combo: comboInfo, trap, trapNotes, reason, two: found.two, loops: found.loops, primaryRole, themeHit };
   }
 
   function gate(row, scored) {
@@ -776,10 +982,11 @@ export function recommend(deck, db, options = {}) {
     if (kalamax && KALAMAX_NEVER.some((name) => norm(name) === norm(row.n) || norm(name) === norm(front(row.n)))) {
       reasons.push("Not suggested for Kalamax.");
     }
+    if (commanders.some((cmd) => norm(cmd.n) === "trostani, selesnya's voice") && norm(row.n) === "archangel of thune") {
+      reasons.push("Three-card infinite with Trostani, Selesnya's Voice and one more creature, such as Scurry Oak.");
+    }
     if ((row.m || []).includes("extra_turn") && caps.oneExtra) {
-      if (kalamax || extraNames.length >= 1 || constraints.copiesInstant) {
-        reasons.push("Extra-turn spell. This bracket does not chain extra turns, and a copy effect would take more than one.");
-      } else warnings.push("Extra-turn spell. This bracket is one extra turn, not a chain.");
+      reasons.push("Extra-turn spell. Brackets 1–3 do not suggest extra turns.");
     }
     if (caps.noTwoCard) {
       const blocked = blockHits(db, row, inDeck, deckRows);
@@ -791,6 +998,7 @@ export function recommend(deck, db, options = {}) {
     }
     for (const note of scored.trapNotes) {
       if (scored.trap === 0) reasons.push(note);
+      else if (/one more card|Modal wipe/i.test(note)) warnings.push(note);
     }
     if (!scored.reason && !reasons.length) reasons.push("No specific reason tied to this deck.");
     return { reasons: [...new Set(reasons)], warnings };
@@ -804,7 +1012,7 @@ export function recommend(deck, db, options = {}) {
     if (SKIP_REC(card)) continue;
     if (isBanned(db, card)) continue;
     if ([...(card.ci || "")].some((ch) => !deckIdentity.has(ch))) continue;
-    if (deckHas(inDeck, card.n) || maybeKeys.has(norm(card.n)) || maybeKeys.has(norm(front(card.n)))) continue;
+    if (deckHas(inDeck, card.n) || maybeKeys.has(norm(card.n)) || maybeKeys.has(norm(front(card.n))) || sideKeys.has(norm(card.n)) || sideKeys.has(norm(front(card.n)))) continue;
     const scored = scoreCard(card);
     const onTheme = !!scored.themeHit;
     if (!scored.reason && !onTheme && scored.trap !== 0 && !scored.two.length && !scored.loops.length) continue;
@@ -815,11 +1023,16 @@ export function recommend(deck, db, options = {}) {
   const accepted = [];
   const gcSwapPool = [];
   let gcAccepted = 0;
+  let fmAccepted = 0;
   const gcBudget = gcNames.length === 0 ? Math.min(1, caps.gc) : caps.gc;
   const acceptedNames = new Set();
   const kalamaxNever = (card) => kalamax && KALAMAX_NEVER.some((name) => norm(name) === norm(card.n) || norm(name) === norm(front(card.n)));
+  const acceptCap = Math.max(1, Math.floor(top * 0.2));
+  const acceptRoleN = {};
   for (const item of passed) {
-    if (accepted.length >= Math.max(top, 150) && excluded.length >= 60) break;
+    const listFull = accepted.length >= top;
+    const watch = isFast(db, item.card) || isGc(db, item.card) || (item.card.m || []).includes("mld") || (item.card.m || []).includes("extra_turn");
+    if (listFull && !watch) continue;
     const gateResult = gate(item.card, item.scored);
     if (caps.noTwoCard && acceptedNames.size) {
       const listed = blockHits(db, item.card, acceptedNames, deckRows);
@@ -829,6 +1042,9 @@ export function recommend(deck, db, options = {}) {
     if (isGc(db, item.card) && !deckHas(inDeck, item.card.n) && gcNames.length + gcAccepted >= gcBudget && !gateResult.reasons.some((reason) => /Game Changer/.test(reason))) {
       gateResult.reasons.push(`Game Changer (${gcCategory(db, item.card)}): the deck and this list already use ${gcNames.length + gcAccepted} of ${caps.gc}.`);
     }
+    if (isFast(db, item.card) && !deckHas(inDeck, item.card.n) && fastNames.length + fmAccepted >= caps.fm && !gateResult.reasons.some((reason) => /Fast mana/.test(reason))) {
+      gateResult.reasons.push(`Fast mana: Bracket ${bracket} allows ${caps.fm}. Sol Ring is not on this list.`);
+    }
     if (gateResult.reasons.length) {
       const onlyCap = gateResult.reasons.every((reason) => /Game Changer/.test(reason));
       if (onlyCap && gcNames.length > 0 && gcNames.length >= caps.gc && !kalamaxNever(item.card)) gcSwapPool.push(item);
@@ -837,12 +1053,15 @@ export function recommend(deck, db, options = {}) {
       }
       continue;
     }
-    if (accepted.length < 400) {
-      accepted.push({ ...item, warnings: gateResult.warnings });
-      acceptedNames.add(norm(item.card.n));
-      acceptedNames.add(norm(front(item.card.n)));
-      if (isGc(db, item.card)) gcAccepted += 1;
-    }
+    if (listFull) continue;
+    const acceptRole = item.scored.primaryRole || item.card.pr || "other";
+    if ((acceptRoleN[acceptRole] || 0) >= acceptCap) continue;
+    accepted.push({ ...item, warnings: gateResult.warnings });
+    acceptRoleN[acceptRole] = (acceptRoleN[acceptRole] || 0) + 1;
+    acceptedNames.add(norm(item.card.n));
+    acceptedNames.add(norm(front(item.card.n)));
+    if (isGc(db, item.card)) gcAccepted += 1;
+    if (isFast(db, item.card)) fmAccepted += 1;
   }
   const excludedNames = new Set(excluded.map((row) => row.name));
   if (caps.noTwoCard) {
@@ -868,35 +1087,48 @@ export function recommend(deck, db, options = {}) {
     }
   }
   const planRoles = new Set();
-  if (wantsCopy) for (const role of ["copy", "counterspell", "draw", "ramp"]) planRoles.add(role);
-  if (leadIds.has("landfall") || leadIds.has("lands_matter")) planRoles.add("ramp");
-  if (leadIds.has("aristocrats_sacrifice") || leadIds.has("tokens") || leadIds.has("death_trigger")) {
+  if (wantsCopy) for (const role of ["copy", "counterspell", "draw", "ramp"]) planRoles.add(roleId(role));
+  if (focusIds.has("landfall") || focusIds.has("lands_matter")) planRoles.add("ramp");
+  if (focusIds.has("aristocrats_sacrifice") || focusIds.has("tokens") || focusIds.has("death_trigger")) {
     planRoles.add("token_maker");
     planRoles.add("payoff");
   }
-  if (leadIds.has("voltron_equipment_auras") || leadIds.has("equipment") || leadIds.has("auras")) {
+  if (focusIds.has("voltron_equipment_auras") || focusIds.has("equipment") || focusIds.has("auras")) {
     planRoles.add("voltron_wincon");
     planRoles.add("protection");
+  }
+  if (focusIds.has("blink")) planRoles.add("blink");
+  if (focusIds.has("graveyard_reanimator") || focusIds.has("self_mill")) {
+    planRoles.add("recursion");
+    planRoles.add("removal");
+    planRoles.add("draw");
   }
   const roleN = {};
   const chosen = [];
   const pool = accepted.slice();
+  const roleCap = Math.max(1, Math.floor(top * 0.2));
+  const pickRole = (item) => item.scored.primaryRole || item.card.pr || "other";
   while (chosen.length < top && pool.length) {
-    let best = 0;
+    let best = -1;
     let bestScore = -Infinity;
-    const window = Math.min(pool.length, 50);
+    const window = Math.min(pool.length, 80);
     for (let i = 0; i < window; i++) {
-      const role = pool[i].card.pr || "other";
-      const room = planRoles.has(role) ? 40 : 12;
+      const role = pickRole(pool[i]);
+      if ((roleN[role] || 0) >= roleCap) continue;
+      const room = planRoles.has(role) ? 8 : 4;
       const extra = Math.max(0, (roleN[role] || 0) - room);
-      const value = pool[i].scored.score - extra * 5;
+      const value = pool[i].scored.score - extra * 4;
       if (value > bestScore) {
         bestScore = value;
         best = i;
       }
     }
+    if (best < 0) {
+      best = pool.findIndex((item) => (roleN[pickRole(item)] || 0) < roleCap);
+      if (best < 0) break;
+    }
     const [pick] = pool.splice(best, 1);
-    const role = pick.card.pr || "other";
+    const role = pickRole(pick);
     roleN[role] = (roleN[role] || 0) + 1;
     chosen.push(pick);
   }
@@ -911,8 +1143,9 @@ export function recommend(deck, db, options = {}) {
       score: Math.round(s.score * 10) / 10,
       reason: s.reason,
       judgment: "judgment, not test-proven",
-      roles: (row.r || []).slice(),
-      primary_role: row.pr || "other",
+      roles: s.primaryRole === "blink" ? ["blink"] : (row.r || []).slice(),
+      primary_role: s.primaryRole || row.pr || "other",
+      tier: tierForRank(rank),
       themes: s.mechanicThemes.map(themeLabel).concat(s.tribal.map((sub) => `${sub.toLowerCase()} tribal`)),
       components: Object.fromEntries(Object.entries(s.comps).map(([key, value]) => [key, Math.round(value * 1000) / 1000])),
       edhrec: e ? {
@@ -943,17 +1176,30 @@ export function recommend(deck, db, options = {}) {
     if (idx > 0) {
       const [top] = recs.splice(idx, 1);
       recs.unshift(top);
-      recs.forEach((card, index) => { card.rank = index + 1; });
+      recs.forEach((card, index) => { card.rank = index + 1; card.tier = tierForRank(index + 1); });
     }
   }
-  for (const card of db.cards) {
-    if (!isFast(db, card)) continue;
-    if (norm(card.n) === "sol ring") continue;
-    if ([...(card.ci || "")].some((ch) => !deckIdentity.has(ch))) continue;
-    if (deckHas(inDeck, card.n) || excludedNames.has(card.n)) continue;
-    excludedNames.add(card.n);
-    excluded.push({ name: card.n, score: 0, reasons: ["Fast mana permanent. Only Sol Ring is allowed."] });
+  recs.forEach((card, index) => { card.rank = index + 1; card.tier = tierForRank(index + 1); });
+  const keptRecs = [];
+  let fmUsed = new Set(fastNames.map(norm)).size;
+  for (const card of recs) {
+    const row = lookup(db, card.name);
+    if (row && isFast(db, row) && fmUsed >= caps.fm) {
+      if (!excludedNames.has(card.name)) {
+        excludedNames.add(card.name);
+        excluded.push({ name: card.name, score: card.score, reasons: [`Fast mana: Bracket ${bracket} allows ${caps.fm}. Sol Ring is not on this list.`] });
+      }
+      continue;
+    }
+    if (row && isFast(db, row)) fmUsed += 1;
+    keptRecs.push(card);
   }
+  recs.length = 0;
+  keptRecs.forEach((card, index) => {
+    card.rank = index + 1;
+    card.tier = tierForRank(index + 1);
+    recs.push(card);
+  });
 
   const spellPlan = wantsCopy;
   const stapleTable = (db.staples && db.staples.cards) || {};
@@ -962,12 +1208,15 @@ export function recommend(deck, db, options = {}) {
     const hit = stapleTable[norm(row.n)] || stapleTable[norm(front(row.n))];
     return hit ? hit.breadth || 0 : 0;
   };
-  const roleGap = (role) => (gaps[role] && typeof gaps[role].gap === "number" ? gaps[role].gap : 0);
-  const themeIds = new Set(jeff.themes.filter((theme) => theme.weight >= 0.7).slice(0, 2).map((theme) => theme.id));
+  const roleGap = (role) => {
+    const info = gaps[roleId(role)] || gaps[role];
+    return info && typeof info.gap === "number" ? info.gap : 0;
+  };
+  const themeIds = new Set(jeff.themes.filter((theme) => theme.weight >= 0.7).slice(0, 2).map((theme) => themeId(theme.id)));
   const aristocrats = leadIds.has("aristocrats_sacrifice") || leadIds.has("death_trigger");
   const fillsPlan = (row) => {
-    if (planRoles.has(row.pr) || (row.r || []).some((role) => planRoles.has(role))) return true;
-    if ((row.th || []).some((id) => themeIds.has(id))) return true;
+    if (planRoles.has(roleId(row.pr)) || (row.r || []).some((role) => planRoles.has(roleId(role)))) return true;
+    if ((row.th || []).some((id) => themeIds.has(themeId(id)))) return true;
     const typeFront = String(row.t || "").split(" — ")[0];
     if (spellPlan && /\bInstant\b/.test(typeFront)) return true;
     if (spellPlan && ((row.m || []).includes("spell_copy") || (row.m || []).includes("spell_cast_trigger"))) return true;
@@ -977,7 +1226,7 @@ export function recommend(deck, db, options = {}) {
   };
   const underCount = (row) => [row.pr, ...(row.r || [])].some((role) => roleGap(role) > 0);
   const meaningfullyOver = (role) => {
-    const info = gaps[role];
+    const info = gaps[roleId(role)] || gaps[role];
     if (!info || !info.target) return false;
     return info.gap <= -0.35 || (info.have - info.target) >= 4;
   };
@@ -986,17 +1235,20 @@ export function recommend(deck, db, options = {}) {
     const row = entry.row;
     if (String(row.t).includes("Land")) continue;
     if (keepers.has(norm(row.n)) || keepers.has(norm(front(row.n)))) continue;
+    if (CUT_PROTECT.has(norm(row.n)) || CUT_PROTECT.has(norm(front(row.n)))) continue;
+    if (comboCardKeys.has(norm(row.n)) || comboCardKeys.has(norm(front(row.n)))) continue;
+    if (focusIds.has("blink") && ((row.th || []).includes("blink") || presentationRole(row) === "blink")) continue;
     if (kalamax && (row.pr === "counterspell" || (row.r || []).includes("counterspell"))) continue;
     if (constraints.wantsTapped && (row.m || []).includes("tap_creature")) continue;
     const cats = (entry.categories || []).join(" ").toLowerCase();
     if (/copy|engine/.test(cats)) continue;
     if (stapleBreadth(row) >= 0.45) continue;
     if (underCount(row) || fillsPlan(row)) continue;
-    const gapInfo = gaps[row.pr] || { have: primary[row.pr] || 0, target: 0, gap: 0 };
+    const gapInfo = gaps[roleId(row.pr)] || { have: primary[bareId(row.pr)] || 0, target: 0, gap: 0 };
     const noPlanRole = (row.pr || "other") === "other";
     if (!noPlanRole && !meaningfullyOver(row.pr)) continue;
     if (noPlanRole && gapInfo.gap > 0) continue;
-    const scored = scoreCard(row);
+    const scored = scoreCard(row, true);
     cutPool.push({ row, gapInfo, scored, noPlanRole });
   }
   cutPool.sort((a, b) => {
@@ -1026,9 +1278,11 @@ export function recommend(deck, db, options = {}) {
 
   const roleCounts = {};
   for (const [role, have] of Object.entries(primary)) {
-    roleCounts[role] = { have, target: (gaps[role] && gaps[role].target) || null, gap: gaps[role] ? gaps[role].gap : null };
+    const key = bareId(role);
+    const info = gaps[roleId(key)] || gaps[key];
+    roleCounts[key] = { have, target: (info && info.target) || null, gap: info ? info.gap : null };
   }
-  for (const [role, info] of Object.entries(gaps)) roleCounts[role] = info;
+  for (const [role, info] of Object.entries(gaps)) roleCounts[bareId(role)] = info;
 
   return {
     schema_version: 1,
@@ -1054,6 +1308,9 @@ export function recommend(deck, db, options = {}) {
       tribes: [...tribe].sort(),
       plan: planSentence(commanders[0], constraints, themeW),
       maybeboard: maybeNames,
+      sideboard: sideNames,
+      bracket_combos: [...new Set(comboPairs)],
+      bracket_reason: bracketReason(detected, summaryBits, [...new Set(comboPairs)]),
     },
     weights: W,
     sources: {
@@ -1098,6 +1355,18 @@ function dedupedThemes(themeW) {
     out.push({ id, label, weight: Math.round(weight * 100) / 100 });
   }
   return out;
+}
+
+function bracketReason(bracket, summary, combos) {
+  const bits = [];
+  if ((summary.game_changers || 0) > 6) bits.push(`${summary.game_changers} Game Changers (Bracket 4 allows 6)`);
+  if ((summary.fast_mana || 0) > 3) bits.push(`${summary.fast_mana} fast mana cards (Bracket 4 allows 3)`);
+  if ((summary.mass_land_denial || 0) > 0) bits.push("mass land denial");
+  if (bracket === 4 && (summary.two_card_combos || 0) > 0 && combos.length) bits.push("two-card combos: " + combos.slice(0, 6).join("; "));
+  if (bracket === 4 && (summary.fast_mana || 0) > 0 && (summary.fast_mana || 0) <= 3) bits.push(`${summary.fast_mana} fast mana card${summary.fast_mana === 1 ? "" : "s"}`);
+  if (bracket === 4 && (summary.game_changers || 0) > 3 && (summary.game_changers || 0) <= 6) bits.push(`${summary.game_changers} Game Changers`);
+  if (!bits.length) return "";
+  return `Bracket ${bracket} because of ${bits.join(", ")}.`;
 }
 
 function planSentence(commander, constraints, themeW) {

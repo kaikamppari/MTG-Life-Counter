@@ -17,22 +17,6 @@
   "Mox Opal",
   "Serra's Sanctum"
  ],
- "also_blocked": [
-  "Lotus Petal",
-  "Lotus Bloom",
-  "City of Traitors",
-  "Crystal Vein",
-  "Mana Crypt",
-  "Jeweled Lotus",
-  "Basalt Monolith",
-  "Mox Pearl",
-  "Mox Sapphire",
-  "Mox Jet",
-  "Mox Ruby",
-  "Mox Emerald",
-  "Black Lotus",
-  "Tolarian Academy",
-  "Mox Tantalite"
- ],
- "policy": "Block every fast-mana permanent except Sol Ring. Dave's 15 other permanents are already in this list. Rituals and Spirit Guides are not permanents, so they are not blocked."
+ "also_blocked": [],
+ "policy": "Bracket fast mana is only the 12 Permanent Fast Mana cards from the WotC Dec 14 2026 article. Sol Ring is not one of them. Mana Crypt, Jeweled Lotus, Basalt Monolith, Lotus Bloom, and Crystal Vein are not on that list, so they are not bracket fast mana. Banned cards stay on banned.json. Rituals and Spirit Guides are not permanents, so they are not blocked."
 }
