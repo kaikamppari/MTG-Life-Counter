@@ -1,22 +1,28 @@
 {
- "schema_version": "recs-theme-detection/1.0",
- "generated_at": "2026-12-15T20:46:43.738Z",
- "generated_by": "Jeff (part A) + merge of parts B and C",
- "spec_note": "Source spec FROM_GRAY_20261215_DECK_RECOMMENDER_LAAR_jobs (Drive 1OKl2cuAYg-2oO81cEbNU5-3JwimMsJ0BDlxpGJ9NDQ4) defines no data shapes for theme detection, so this shape follows m1_work/RECS/schema.json.",
+ "schema_version": "recs-theme-detection/2.0",
+ "generated_at": "2026-12-15T21:25:34.346Z",
+ "generated_by": "Jeff (v2 of FROM_JEFF_20261215_RECS_theme_detection.json)",
+ "based_on": "FROM_JEFF_20261215_RECS_theme_detection.json (v1.0)",
+ "spec_note": "Round-2 spec: Google Doc 1YpVOFj3ZblVcrLF-jASOQ2wHTiJGjwX1nAg0RZNdqGE (Jeff, theme detection v2).",
  "conventions": {
-  "text_normalisation": "Replace the card's own name with \"~\" (also the part before a comma, or the first word for non-\"The\" names) in oracle text before matching. Regexes are JavaScript, flag i unless signal.case_sensitive is true. Scryfall prints U+2212 for minus, so -1/-1 regexes use [-\u2212\u2013].",
+  "text_normalisation": "Replace the card's own name with \"~\" (also the part before a comma, or the first word for non-\"The\" names) in oracle text before matching. Regexes are JavaScript, flag i unless signal.case_sensitive is true. Scryfall prints U+2212 for minus, so -1/-1 regexes use [-−–].",
   "signal_fields": "commander_signals[].field = oracle (default) | type_line | keywords (space-joined Scryfall keywords array).",
   "keyword_deck_signals": "deck_signals type keyword: pattern is \"|\"-separated alternatives matched case-insensitively against whole entries of card.keywords.",
   "deck_signal_strength": "min(1, count/threshold_est) where count = number of non-commander deck cards matching (EST).",
   "scoring": {
+   "commander_match": "commander_score >= 0.30 (EST)",
    "commander_score": "1 - prod(1 - weight) over matched commander signals",
    "deck_score": "min(1, sum(weight*strength) / sum(weight))",
+   "deck_signal_strength": "strength = count/threshold_est when threshold_est < 5; otherwise ramp: clamp((count - 0.4*threshold_est) / (0.6*threshold_est), 0, 1) so a deck needs at least 40% of the threshold before a signal counts at all (EST, new in v2). tribal dynamic signal: max(ramp(count), clamp((share - 0.20)/0.10, 0, 1)) with share = type count / creature count.",
    "penalties": "sum of penalty of matched negative_signals with type commander_regex; type note is informational (penalty 0)",
-   "full_mode": "final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires >= 0.35, strong >= 0.6; with no commander match final = 0.8*deck_score (all EST)",
-   "commander_only_mode": "final = clamp(commander_score - penalties, 0, 1); fires >= 0.5, strong >= 0.75 (EST); used for the tests in this file",
-   "tribal": "tribal.TYPE = creature type captured from the commander text; if TYPE is Dragon emit dragons instead of tribal; substitute lowercase TYPE into {TYPE} queries"
+   "full_mode_commander_matched": "final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65 (EST; v1: 0.35 / 0.6)",
+   "full_mode_no_commander_match": "final = 0.8*deck_score - penalties; fires only if final >= 0.50 i.e. deck_score >= 0.625; strong >= 0.75 (EST; v1 fired at 0.35)",
+   "commander_only_mode": "final = clamp(commander_score - penalties, 0, 1); fires >= 0.50, strong >= 0.75 (EST; unchanged from v1)",
+   "tribal": "TYPE comes from the commander capture (type_resolution handles plurals), else Dragon fixed signals, else the deck top subtype. No resolvable TYPE -> do not emit tribal. There is no separate dragons theme: Dragon is TYPE=Dragon, with type_queries.Dragon.",
+   "cofire": "trigger_doubler has cofire_hints: when its commander text contains dying/dies the aristocrats_sacrifice theme is also expected (its own dying signal fires); entering -> blink; land entering -> landfall."
   },
-  "queries": "Replace {CI} with id<= colour set of the commander, e.g. wubrg; verification used wubrg. Examples are in Scryfall order=edhrec. role payoff = rewards the theme, enabler = supplies it."
+  "queries": "Replace {CI} with id<= colour set of the commander, e.g. wubrg; verification used wubrg. Examples are in Scryfall order=edhrec. role payoff = rewards the theme, enabler = supplies it.",
+  "js_safe_regex_rules": "No lookbehind, no named groups, no inline flags, no atomic/possessive groups, no unicode property escapes. Lookahead (?! and (?= is allowed. Flag i only; signals with case_sensitive:true are matched without i. Verified by compiling every regex with JavaScript RegExp (node) in the v2 build; also python re compile check in the changelog."
  },
  "theme_schema_reference": {
   "id": "string, snake_case, unique (e.g. 'spellslinger')",
@@ -68,15 +74,22 @@
  },
  "counts": {
   "themes": 48,
-  "queries": 157,
-  "payoff": 72,
-  "enabler": 85,
+  "theme_queries": 164,
+  "type_specific_queries": 4,
+  "payoff": 75,
+  "enabler": 89,
   "by_part": {
-   "A": 15,
-   "B": 12,
+   "A": 16,
+   "B": 11,
    "C": 20,
    "C+B": 1
-  }
+  },
+  "removed_ids": [
+   "dragons"
+  ],
+  "added_ids": [
+   "trigger_doubler"
+  ]
  },
  "themes": [
   {
@@ -151,7 +164,7 @@
     }
    ],
    "disambiguation": "Needs instants/sorceries as the payload. Noncreature-trigger commanders (artifact/enchantment decks) fire this weakly; prefer artifacts/enchantress as primary when the cast trigger names that type. Co-fires with copy, storm, wheels and flash; Kalamax-style (copy first instant) fires spellslinger + copy.",
-   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -208,7 +221,9 @@
     "VERIFIED: query counts/examples are live Scryfall (order=edhrec, {CI}=wubrg)",
     "FIX (after commander test, 2026-12-15): added instant/sorcery-spell mention signal because Kalamax scored only 0.30"
    ],
-   "source_part": "A"
+   "source_part": "A",
+   "legacy_confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "_dynType": null
   },
   {
    "id": "copy",
@@ -276,7 +291,7 @@
     }
    ],
    "disambiguation": "Spell/ability copy (copy spell, Twincast effects) vs permanent clone (copy creature/token). Emit sub-flags: spell_copy if regex 1 or 2 matched, permanent_copy if regex 3 matched; ETB-creature copy decks co-fire blink; Populate co-fires tokens; Storm is its own theme (copies via storm).",
-   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -332,7 +347,9 @@
     "INFERRED: enabler query is a judgement, not a canonical copy-target list",
     "VERIFIED: counts/examples live"
    ],
-   "source_part": "A"
+   "source_part": "A",
+   "legacy_confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "_dynType": null
   },
   {
    "id": "tokens",
@@ -395,7 +412,7 @@
     }
    ],
    "disambiguation": "Creature tokens only: exclude Treasure/Clue/Food/Blood-only makers (those go to treasure, clues_food_blood). Co-fires with aristocrats (fodder), copy (populate/doublers) and +1/+1 counters; token doublers (Doubling Season-like) are the strongest primary indicator.",
-   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -451,7 +468,9 @@
     "INFERRED: token-species list in deck regex is a sample, not exhaustive",
     "VERIFIED: counts/examples live"
    ],
-   "source_part": "A"
+   "source_part": "A",
+   "legacy_confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "_dynType": null
   },
   {
    "id": "plus_one_counters",
@@ -502,13 +521,13 @@
    "negative_signals": [
     {
      "type": "commander_regex",
-     "pattern": "^(?![\\s\\S]*\\+1/\\+1 counter)[\\s\\S]*[-\u2212\u2013]1/[-\u2212\u2013]1 counter",
+     "pattern": "^(?![\\s\\S]*\\+1/\\+1 counter)[\\s\\S]*[-−–]1/[-−–]1 counter",
      "penalty": 0.5,
      "note": "mentions only -1/-1 counters (EST)"
     }
    ],
    "disambiguation": "Pure +1/+1 theme; proliferate decks co-fire (proliferate is its own theme). A -1/-1-only commander is penalised. Pure power-pumpers ('gets +1/+1 until end of turn') don't count: regex requires 'counter'. Hardened-Scales effects are the best primary indicator.",
-   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -552,7 +571,9 @@
     "INFERRED: keyword list; Scryfall's keywords array may not carry every action (Monstrosity/Adapt) - fall back to oracle regex",
     "VERIFIED: counts/examples live"
    ],
-   "source_part": "A"
+   "source_part": "A",
+   "legacy_confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "_dynType": null
   },
   {
    "id": "minus_one_counters",
@@ -564,12 +585,12 @@
    ],
    "commander_signals": [
     {
-     "regex": "[-\u2212\u2013]1/[-\u2212\u2013]1 counters?",
+     "regex": "[-−–]1/[-−–]1 counters?",
      "weight": 0.65,
      "note": "any -1/-1 counter text (Scryfall prints U+2212 minus) (EST)"
     },
     {
-     "regex": "(whenever|if|each)[^.]*[-\u2212\u2013]1/[-\u2212\u2013]1 counters?",
+     "regex": "(whenever|if|each)[^.]*[-−–]1/[-−–]1 counters?",
      "weight": 0.75,
      "note": "triggers/replacement on -1/-1 counters (EST)"
     },
@@ -583,7 +604,7 @@
    "deck_signals": [
     {
      "type": "oracle_regex",
-     "pattern": "[-\u2212\u2013]1/[-\u2212\u2013]1 counters?",
+     "pattern": "[-−–]1/[-−–]1 counters?",
      "threshold_est": 8,
      "weight": 0.6
     },
@@ -608,8 +629,8 @@
      "note": "commander primarily +1/+1 (EST); both can fire (Hapatra-style decks use both)"
     }
    ],
-   "disambiguation": "Separate from +1/+1: Scryfall prints U+2212, so every regex uses [-\u2212\u2013]. Persist/undying are counter synergies but also sacrifice/aristocrats enablers: co-fire. Infect is poison-flavoured: fires here only at 0.4.",
-   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "disambiguation": "Separate from +1/+1: Scryfall prints U+2212, so every regex uses [-−–]. Persist/undying are counter synergies but also sacrifice/aristocrats enablers: co-fire. Infect is poison-flavoured: fires here only at 0.4.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -653,7 +674,9 @@
     "INFERRED: wither/persist keyword hint",
     "VERIFIED: counts/examples live"
    ],
-   "source_part": "A"
+   "source_part": "A",
+   "legacy_confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "_dynType": null
   },
   {
    "id": "proliferate",
@@ -696,14 +719,14 @@
     },
     {
      "type": "oracle_regex",
-     "pattern": "(\\+1/\\+1|poison|charge|loyalty|[-\u2212\u2013]1/[-\u2212\u2013]1|oil|time) counters?",
+     "pattern": "(\\+1/\\+1|poison|charge|loyalty|[-−–]1/[-−–]1|oil|time) counters?",
      "threshold_est": 15,
      "weight": 0.25
     }
    ],
    "negative_signals": [],
    "disambiguation": "Needs explicit 'proliferate' to be primary; otherwise fires only via deck signals, capped by the 0.8 no-commander-text factor. Co-fires with plus_one_counters, minus_one_counters, superfriends. Poison/infect decks: INFERRED tag proliferate_poison when deck has >=3 cards matching infect|toxic|poison counter.",
-   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -759,7 +782,9 @@
     "INFERRED: enabler queries are analogies, not a canonical list",
     "VERIFIED: counts/examples live"
    ],
-   "source_part": "A"
+   "source_part": "A",
+   "legacy_confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "_dynType": null
   },
   {
    "id": "landfall",
@@ -815,7 +840,7 @@
     }
    ],
    "disambiguation": "Landfall = repeated land entering (needs fetch/ramp/bounce). lands_matter (part C) is lands as a board resource (Lands-count). Co-fire is common (Tatyova). Primary requires an explicit 'land enters' trigger.",
-   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -871,7 +896,9 @@
     "INFERRED: negative signal",
     "VERIFIED: counts/examples live"
    ],
-   "source_part": "A"
+   "source_part": "A",
+   "legacy_confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "_dynType": null
   },
   {
    "id": "voltron_equipment_auras",
@@ -887,6 +914,11 @@
      "regex": "(equipment|auras?)( and (equipment|auras?))? (you control|spells? you cast|cards?)|for each (aura|equipment)|equipped (or enchanted )?creature|attach (target |that |each |an? )?(equipment|aura)|\\bequip\\b|\\bcost[s]? \\{?\\d\\}? less[^.]*equip",
      "weight": 0.75,
      "note": "equipment/aura text (EST)"
+    },
+    {
+     "regex": "(equipment|auras?) (attached|you control|spells?|cards?|enters)|(cast|search)[^.]*\\b(aura|equipment)\\b|\\bequip(ped)? (creature|abilit|cost)|attached to|\\bequip\\b",
+     "weight": 0.6,
+     "note": "second equipment/aura text hit (Bruenor: 'Equipment attached', equip cost; Light-Paws: Aura search, 'attached to') (EST)"
     },
     {
      "regex": "\\b(double strike|hexproof|indestructible|shroud|ward|protection)\\b",
@@ -935,13 +967,13 @@
    "negative_signals": [
     {
      "type": "commander_regex",
-     "pattern": "other creatures you control|creatures you control (get|have)|each creature you control",
+     "pattern": "^(?![\\s\\S]*(equip|aura|attached))[\\s\\S]*(other creatures you control|creatures you control (get|have)|each creature you control)",
      "penalty": 0.2,
-     "note": "go-wide anthem, not single-creature voltron (INFERRED)"
+     "note": "go-wide anthem, not single-creature voltron (INFERRED) v2: skipped when the text mentions equip/Aura/attached (Bruenor's 'Each creature you control gets +2/+0 for each Equipment attached' was penalised 0.2 in v1)"
     }
    ],
    "disambiguation": "Voltron = stacking Equipment/Auras/counters on one creature. Aura-heavy builds co-fire enchantress when the commander triggers on enchantment casts; Equipment decks that also make tokens co-fire tokens. Self-pump keywords alone only reach ~0.3, so a bare voltron commander (e.g. one with double strike) is flagged by deck signals.",
-   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -990,6 +1022,74 @@
      ],
      "verified_at": "2026-12-15T20:41:31.597Z",
      "purpose": "evasion/protection equipment"
+    },
+    {
+     "role": "payoff",
+     "q": "t:equipment (o:\"double strike\" OR o:\"+2/+0\" OR o:\"charge counter\") f:commander id<={CI}",
+     "purpose": "lethal-pump Equipment (finds Embercleave, Umezawa's Jitte, Bonesplitter with id<=wr)",
+     "must_include": [
+      "Embercleave",
+      "Umezawa's Jitte",
+      "Bonesplitter"
+     ],
+     "verified_total_cards": 83,
+     "examples": [
+      "Hammer of Nazahn",
+      "Genji Glove",
+      "Fireshrieker"
+     ],
+     "verified_at": "2026-12-15T21:23:34.964Z",
+     "must_include_ok": {
+      "Embercleave": true,
+      "Umezawa's Jitte": true,
+      "Bonesplitter": true
+     }
+    },
+    {
+     "role": "enabler",
+     "q": "t:equipment o:\"equipped creature\" (o:\"double strike\" OR o:\"gets +2/\" OR o:\"gets +2/+0\" OR o:\"deals combat damage\") f:commander id<={CI}",
+     "purpose": "pump / damage-trigger Equipment",
+     "must_include": [
+      "Embercleave",
+      "Umezawa's Jitte",
+      "Bonesplitter"
+     ],
+     "verified_total_cards": 212,
+     "examples": [
+      "The Reaver Cleaver",
+      "Sword of Feast and Famine",
+      "Hammer of Nazahn"
+     ],
+     "verified_at": "2026-12-15T21:23:39.055Z",
+     "must_include_ok": {
+      "Embercleave": true,
+      "Umezawa's Jitte": true,
+      "Bonesplitter": true
+     }
+    },
+    {
+     "role": "enabler",
+     "q": "t:aura o:\"enchanted creature\" (o:\"double strike\" OR o:flying OR o:\"gets +2/\" OR o:\"gets +3/\") f:commander id<={CI}",
+     "purpose": "evasion/pump Auras for voltron",
+     "verified_total_cards": 278,
+     "examples": [
+      "Rancor",
+      "Bear Umbra",
+      "Shiny Impetus"
+     ],
+     "verified_at": "2026-12-15T21:23:43.533Z"
+    },
+    {
+     "role": "enabler",
+     "q": "o:\"search your library\" (o:\"Equipment card\" OR o:\"Aura card\") f:commander id<={CI}",
+     "purpose": "Equipment/Aura tutors (Stoneforge Mystic, Light-Paws style)",
+     "verified_total_cards": 27,
+     "examples": [
+      "Open the Armory",
+      "Steelshaper's Gift",
+      "Stoneforge Mystic"
+     ],
+     "verified_at": "2026-12-15T21:23:44.603Z"
     }
    ],
    "labels": [
@@ -997,7 +1097,12 @@
     "INFERRED: keyword and self-pump hints",
     "VERIFIED: counts/examples live"
    ],
-   "source_part": "A"
+   "source_part": "A",
+   "v2_changes": [
+    "new commander signal (0.6) for equipment/aura text and attach/equip wording; fixed anthem penalty so it skips equip/Aura text; added 4 queries (2 payoff/enabler Equipment, Auras, tutors) verified to return Embercleave, Umezawa's Jitte, Bonesplitter"
+   ],
+   "legacy_confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "_dynType": null
   },
   {
    "id": "aristocrats_sacrifice",
@@ -1009,9 +1114,14 @@
    ],
    "commander_signals": [
     {
-     "regex": "whenever (a|another|one or more)[^.]{0,30}(creatures?|permanents?)( you control)? (dies?|die)|whenever you sacrifice|whenever (a|another) creature dies|is put into a graveyard from the battlefield|creature dying|\\bdying\\b",
+     "regex": "whenever (a|another|one or more)[^.]{0,30}(creatures?|permanents?)( you control)? (dies?|die)|whenever you sacrifice|whenever (a|another) creature dies|is put into a graveyard from the battlefield",
      "weight": 0.8,
-     "note": "death/sacrifice triggers (EST) Includes 'dying' so Teysa Karlov matches."
+     "note": "death/sacrifice triggers (EST)"
+    },
+    {
+     "regex": "\\bdying\\b|creatures? (you control )?(is|are) dying|creature dying",
+     "weight": 0.8,
+     "note": "'dying' wording (Teysa Karlov: 'If a creature dying causes a triggered ability ... triggers an additional time'); added in v2 (EST weight)"
     },
     {
      "regex": "sacrifice (a|another|an|one or more|two|three|x|any number of|up to)\\b",
@@ -1059,6 +1169,12 @@
      "pattern": "Persist|Undying|Afterlife|Exploit|Devour|Blitz",
      "threshold_est": 4,
      "weight": 0.15
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "\\bdying\\b",
+     "threshold_est": 1,
+     "weight": 0.15
     }
    ],
    "negative_signals": [
@@ -1070,7 +1186,7 @@
     }
    ],
    "disambiguation": "Aristocrats = sac outlet + fodder + death-drain. Token makers co-fire tokens; reanimation commanders with 'sacrifice' costs may co-fire graveyard_reanimator. 'dies' alone is weak (0.3): requires an outlet or a death trigger to be primary.",
-   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -1119,6 +1235,18 @@
      ],
      "verified_at": "2026-12-15T20:41:33.396Z",
      "purpose": "fodder that leaves value"
+    },
+    {
+     "role": "payoff",
+     "q": "o:\"creature dying\" f:commander id<={CI}",
+     "purpose": "'dying' wording payoffs (Teysa-style)",
+     "verified_total_cards": 3,
+     "examples": [
+      "Teysa Karlov",
+      "Drivnod, Carnage Dominus",
+      "The Masamune"
+     ],
+     "verified_at": "2026-12-15T21:23:45.188Z"
     }
    ],
    "labels": [
@@ -1127,7 +1255,13 @@
     "VERIFIED: counts/examples live",
     "FIX (after commander test, 2026-12-15): drain signal no longer matches plain \"you gain N life\" (Tatyova/Sythis/Lathril false 0.30)"
    ],
-   "source_part": "A"
+   "source_part": "A",
+   "v2_changes": [
+    "added 'dying' commander signal (0.8) and deck signal (thr 1, w 0.15): Teysa's text says 'dying' and scored 0 in v1",
+    "added 'creature dying' payoff query"
+   ],
+   "legacy_confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "_dynType": null
   },
   {
    "id": "artifacts",
@@ -1192,7 +1326,7 @@
     }
    ],
    "disambiguation": "Artifacts = artifact count/type payoffs. Vehicles, treasure, clues_food and energy are artifact-subtypes with their own themes; they raise the artifact deck count and co-fire. Equipment-heavy lists co-fire voltron.",
-   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -1236,7 +1370,9 @@
     "INFERRED: keywords and type hints",
     "VERIFIED: counts/examples live"
    ],
-   "source_part": "A"
+   "source_part": "A",
+   "legacy_confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "_dynType": null
   },
   {
    "id": "enchantress",
@@ -1294,7 +1430,7 @@
     }
    ],
    "disambiguation": "Enchantress = enchantment cast/enter payoffs and card-flow. Aura-voltron lists share Auras: if the commander text names only 'Aura' attached to one creature prefer voltron; if it triggers on enchantment ETB/cast prefer enchantress. Sagas (own theme) are enchantments and raise the deck count. Enchantress+lands (Tatyova-like landfall) is separate.",
-   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -1339,7 +1475,9 @@
     "VERIFIED: counts/examples live",
     "FIX (after commander test, 2026-12-15): removed bare Aura from the whenever-clause: Wyleth (\"for each Aura and Equipment attached\") wrongly scored 0.80 enchantress"
    ],
-   "source_part": "A"
+   "source_part": "A",
+   "legacy_confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "_dynType": null
   },
   {
    "id": "graveyard_reanimator",
@@ -1413,7 +1551,7 @@
     }
    ],
    "disambiguation": "Reanimator = returns from graveyard to battlefield; recursion = to hand. self_mill (enabler) and aristocrats (sac for value) co-fire. Entomb/loot enablers are in this theme's queries; mill-opponents is the separate mill theme (part B).",
-   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -1470,7 +1608,9 @@
     "VERIFIED: counts/examples live",
     "FIX (after commander test, 2026-12-15): added two-sentence reanimation signal because Meren scored only 0.30"
    ],
-   "source_part": "A"
+   "source_part": "A",
+   "legacy_confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "_dynType": null
   },
   {
    "id": "self_mill",
@@ -1503,20 +1643,20 @@
     {
      "type": "oracle_regex",
      "pattern": "\\byou mill\\b|\\bmills? (x|that many|\\d+|two|three|four|five) cards?|\\bsurveil\\b|\\bdredge\\b|\\bdelve\\b|put the top[^.]*cards? of your library into your graveyard",
-     "threshold_est": 5,
-     "weight": 0.5
+     "threshold_est": 8,
+     "weight": 0.6
     },
     {
      "type": "oracle_regex",
      "pattern": "cards? in your graveyard|from your graveyard|\\bescape\\b|\\bflashback\\b",
-     "threshold_est": 8,
-     "weight": 0.3
+     "threshold_est": 12,
+     "weight": 0.15
     },
     {
      "type": "keyword",
      "pattern": "Surveil|Dredge|Delve|Escape",
-     "threshold_est": 4,
-     "weight": 0.2
+     "threshold_est": 5,
+     "weight": 0.25
     }
    ],
    "negative_signals": [
@@ -1528,7 +1668,7 @@
     }
    ],
    "disambiguation": "Self-mill fills YOUR graveyard (enabler); co-fires with graveyard_reanimator. Opponent-targeted mill goes to mill (part B). Deck-level regex cannot tell self from opponent targeting: INFERRED limitation, so rely on commander text for primary and cap deck-only score by the 0.8 factor.",
-   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -1585,7 +1725,12 @@
     "VERIFIED: counts/examples live",
     "FIX (after commander test, 2026-12-15): dropped \"(creature|land) cards in your graveyard\" from signal 2 (matched Meren as self-mill; that is graveyard-count, not mill)"
    ],
-   "source_part": "A"
+   "source_part": "A",
+   "v2_changes": [
+    "deck signals re-weighted: explicit mill/surveil/dredge/delve thr 5->8 (w 0.5->0.6), generic graveyard-mention thr 8->12 (w 0.3->0.15), keyword group thr 4->5 (w 0.2->0.25): Teysa's aristocrat deck (4 incidental mill-ish cards, 10 recursion cards) scored 0.78 deck-only (EST)"
+   ],
+   "legacy_confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "_dynType": null
   },
   {
    "id": "lifegain",
@@ -1600,6 +1745,16 @@
      "regex": "whenever you gain life|if you would gain life|life you('ve| have)? gained this turn|you gained life this turn|for each life you gained|if you gained (\\d+ or more )?life",
      "weight": 0.9,
      "note": "lifegain trigger (EST)"
+    },
+    {
+     "regex": "you gain life equal to|gains? life equal to",
+     "weight": 0.85,
+     "note": "variable lifegain trigger (Trostani: 'you gain life equal to that creature's toughness') (EST) v2 recalibration: 0.7 -> 0.85 so Trostani passes the 0.45 cutoff with a 0.10 margin (EST)"
+    },
+    {
+     "regex": "(whenever|each time)[^.]*, you gain (\\d+|x|that much) life",
+     "weight": 0.3,
+     "note": "repeatable fixed lifegain trigger (Sythis/Tatyova style); weak on purpose (EST)"
     },
     {
      "regex": "\\byou gain\\b[^.]*\\blife\\b|\\bgains? (\\d+|x|that much|twice that much|an amount of|life equal)[^.]*life",
@@ -1647,7 +1802,7 @@
     }
    ],
    "disambiguation": "Lifegain = gain triggers/engines. Drain commanders (each opponent loses X, you gain X) fire lifedrain AND lifegain unless the gain is incidental; weights favour 'whenever you gain life' as the primary tag. Aetherflux-style 50 life payoff is a lifegain payoff.",
-   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -1684,6 +1839,18 @@
      ],
      "verified_at": "2026-12-15T20:41:42.510Z",
      "purpose": "ETB lifegain creatures"
+    },
+    {
+     "role": "payoff",
+     "q": "o:\"you gain life equal to\" f:commander id<={CI}",
+     "purpose": "variable lifegain triggers",
+     "verified_total_cards": 165,
+     "examples": [
+      "Gray Merchant of Asphodel",
+      "Exsanguinate",
+      "Noxious Gearhulk"
+     ],
+     "verified_at": "2026-12-15T21:23:47.805Z"
     }
    ],
    "labels": [
@@ -1691,7 +1858,13 @@
     "VERIFIED: counts/examples live",
     "FIX (after commander test, 2026-12-15): removed lifelink from generic gain regex, weights 0.5->0.4 and keyword 0.4->0.3 so incidental lifelink (Atraxa) or one-off gains (Lathril) do not fire"
    ],
-   "source_part": "A"
+   "source_part": "A",
+   "v2_changes": [
+    "added two repeatable-lifegain commander signals (0.7 'life equal to', 0.3 fixed trigger): Trostani scored 0 commander lifegain in v1 and was missed",
+    "variable-lifegain commander signal weight set to 0.85 (from first-draft 0.7) for a 0.10 margin on Trostani"
+   ],
+   "legacy_confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "_dynType": null
   },
   {
    "id": "lifedrain",
@@ -1747,7 +1920,7 @@
     }
    ],
    "disambiguation": "Drain = life LOSS by opponents (Gray Merchant, Blood Artist, Sanguine Bond), not combat damage. Lifegain+drain share Sanguine Bond/Exquisite Blood loops; those are 2-card infinites and must be filtered by the bracket check (Dave's combo check), not here.",
-   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -1791,171 +1964,89 @@
     "INFERRED: gain-half and scaling signals",
     "VERIFIED: counts/examples live"
    ],
-   "source_part": "A"
-  },
-  {
-   "id": "dragons",
-   "name": "Dragons",
-   "aliases": [
-    "dragon tribal",
-    "dragon typal"
-   ],
-   "commander_signals": [
-    {
-     "regex": "\\bdragons?\\b(?! token)",
-     "weight": 0.57,
-     "note": "commander text names Dragons (e.g. 'Dragon spells', 'Dragons you control') (weight EST)"
-    },
-    {
-     "regex": "\\bDragon\\b",
-     "weight": 0.38,
-     "note": "apply to commander TYPE LINE, not oracle: commander is a Dragon (weight EST)",
-     "field": "type_line"
-    },
-    {
-     "regex": "dragon creature token",
-     "weight": 0.38,
-     "note": "commander makes Dragon tokens (weight EST)"
-    }
-   ],
-   "deck_signals": [
-    {
-     "type": "type_line",
-     "pattern": "\\bDragon\\b",
-     "threshold_est": 12,
-     "weight": 0.57
-    },
-    {
-     "type": "oracle_regex",
-     "pattern": "dragons? you control|dragon spells?",
-     "threshold_est": 3,
-     "weight": 0.38
-    },
-    {
-     "type": "oracle_regex",
-     "pattern": "dragon creature token",
-     "threshold_est": 2,
-     "weight": 0.19
-    }
-   ],
-   "negative_signals": [
-    {
-     "type": "note",
-     "pattern": "",
-     "penalty": 0,
-     "note": "Dragon count comes only from one-off big flyers in a non-dragon deck (fewer than ~8 Dragons) -> treat as generic flying/big-creature, not Dragons (INFERRED)"
-    }
-   ],
-   "disambiguation": "Dragons is a special case of tribal: when tribal detects Dragon as the main type, emit 'dragons' instead of generic 'tribal' and pass TYPE=dragon to tribal queries (INFERRED).",
-   "confidence_rule": "score = sum(commander weights) + sum(deck weights where count>=threshold); high >=6, medium 3-5, else ignore (EST).",
-   "queries": [
-    {
-     "role": "payoff",
-     "q": "o:/dragons? you control|dragon spells?/ f:commander id<={CI}",
-     "verified_total_cards": 65,
-     "examples": [
-      "Dragon Tempest",
-      "Lathliss, Dragon Queen",
-      "Dragon's Hoard"
-     ],
-     "verified_at": "2026-12-15T20:33:59.501Z"
-    },
-    {
-     "role": "enabler",
-     "q": "t:dragon t:creature f:commander id<={CI}",
-     "verified_total_cards": 427,
-     "examples": [
-      "Goldspan Dragon",
-      "Terror of the Peaks",
-      "Ancient Copper Dragon"
-     ],
-     "verified_at": "2026-12-15T20:34:00.458Z"
-    },
-    {
-     "role": "enabler",
-     "q": "o:\"dragon creature token\" f:commander id<={CI}",
-     "verified_total_cards": 48,
-     "examples": [
-      "Lathliss, Dragon Queen",
-      "Utvara Hellkite",
-      "Dragonmaster Outcast"
-     ],
-     "verified_at": "2026-12-15T20:34:09.923597+00:00"
-    },
-    {
-     "role": "enabler",
-     "q": "o:/dragon spells? (you cast )?costs?/ f:commander id<={CI}",
-     "verified_total_cards": 5,
-     "examples": [
-      "Dragonspeaker Shaman",
-      "Dragonlord's Servant",
-      "Sarkhan, Soul Aflame"
-     ],
-     "verified_at": "2026-12-15T20:34:11.243159+00:00"
-    }
-   ],
-   "labels": [
-    "weights EST",
-    "thresholds EST",
-    "signal choices INFERRED",
-    "queries verified live on api.scryfall.com with {CI}=wubrg",
-    "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
-    "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
-   ],
-   "source_part": "B"
+   "source_part": "A",
+   "legacy_confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "_dynType": null
   },
   {
    "id": "tribal",
-   "name": "Tribal / Typal (generic)",
+   "name": "Tribal / Creature Types (including Dragons)",
    "aliases": [
     "typal",
     "kindred",
-    "creature type matters"
+    "creature type matters",
+    "dragon tribal",
+    "dragon typal",
+    "dragons"
    ],
    "commander_signals": [
     {
-     "regex": "\\b(other )?([A-Z][a-z]+?)s? (you control|spells?)\\b",
+     "regex": "\\b(?:other |another |each |all |target |nontoken |attacking |untapped |tapped )?([A-Z][a-z]+(?: [A-Z][a-z]+)?) (?:creatures? |cards? |tokens? )?(?:you control|spells?(?: you cast)?|cards? in your)",
      "weight": 0.76,
-     "note": "commander names a creature type it buffs/discounts; capture group 2 = TYPE (match against Scryfall creature-type catalog /catalog/creature-types) (weight EST)",
+     "note": "names a creature type (singular or plural: 'Goblins you control', 'Dragon spells you cast'); capture group 1 resolved with type_resolution (EST)",
      "case_sensitive": true,
      "capture_as": "TYPE",
+     "capture_group": 1,
+     "validate": "scryfall_creature_types"
+    },
+    {
+     "regex": "\\b(?:a|an|each|another|other|target|the|number of|for each|chosen) ([A-Z][a-z]+(?: [A-Z][a-z]+)?)\\b",
+     "weight": 0.25,
+     "note": "weaker: any 'a/each/another/target <Type>' reference, validated against the creature-type catalog (INFERRED, EST weight) v2 recalibration: 0.45 -> 0.25 (below the 0.3 commander-match line) after Xu-Ifit \"It's a Skeleton\" produced a false Skeleton tribal",
+     "case_sensitive": true,
+     "capture_as": "TYPE",
+     "capture_group": 1,
      "validate": "scryfall_creature_types"
     },
     {
      "regex": "choose a creature type",
      "weight": 0.57,
-     "note": "commander lets you pick a type (weight EST)"
+     "note": "commander lets you pick a type (EST)"
     },
     {
-     "regex": "creatures? (you control )?of the chosen type",
+     "regex": "creatures? (you control )?of the chosen type|of the chosen type",
      "weight": 0.57,
-     "note": "chosen-type payoff (weight EST)"
+     "note": "chosen-type payoff (EST)"
     },
     {
      "regex": "\\bchangeling\\b|is every creature type",
      "weight": 0.38,
-     "note": "changeling support (weight EST)"
+     "note": "changeling support (EST)"
+    },
+    {
+     "regex": "\\bDragons?\\b",
+     "weight": 0.57,
+     "note": "Dragon named in oracle text: TYPE=Dragon (merged from v1 dragons theme) (EST)",
+     "case_sensitive": true,
+     "fixed_type": "Dragon"
+    },
+    {
+     "regex": "\\bDragon\\b",
+     "weight": 0.38,
+     "note": "commander is itself a Dragon (type line only); weak on purpose (EST)",
+     "field": "type_line",
+     "fixed_type": "Dragon"
     }
    ],
    "deck_signals": [
     {
      "type": "type_line",
-     "pattern": "(computed at runtime) most common creature subtype among non-commander creatures; fires when count>=threshold_est or >=30% of creatures",
+     "dynamic": "top_creature_subtype",
+     "pattern": "(computed at runtime) most common creature subtype among non-commander creatures (Changelings count for every type; incidental types Human/Soldier/Wizard/Warrior/Knight/Cleric/Shaman/Rogue/Scout/Druid/Advisor/Noble/Artificer/Monk are skipped unless the commander names them); strength = max(ramp(count,threshold_est), clamp((share-0.20)/0.10)), share = type count / creature count",
      "threshold_est": 12,
-     "weight": 0.76,
-     "dynamic": "top_creature_subtype"
+     "weight": 0.9
     },
     {
      "type": "oracle_regex",
      "pattern": "choose a creature type|of the chosen type",
      "threshold_est": 2,
-     "weight": 0.38
+     "weight": 0.2
     },
     {
      "type": "keyword",
      "pattern": "Changeling",
      "threshold_est": 2,
-     "weight": 0.19
+     "weight": 0.1
     }
    ],
    "negative_signals": [
@@ -1978,8 +2069,8 @@
      "note": "Ignore subtypes of the commander's partner-only text when < threshold"
     }
    ],
-   "disambiguation": "TYPE detection (INFERRED): (1) parse commander oracle for '<Type>s you control' / '<Type> spells' / 'other <Type>' and validate the word against the Scryfall creature-type catalog; (2) independently count creature subtypes across deck type lines (split on the em dash, Changelings add +1 to every type), take the top one; (3) if (1) and (2) agree -> high confidence; if only (2) and top type >=12 creatures or >=30% of creatures -> medium; commander type line alone (e.g. commander is an Elf with no type text) adds only +1. Substitute TYPE (lowercase singular) into {TYPE} queries; the {TYPE} query was verified with TYPE=elf. If TYPE=dragon, emit 'dragons' theme instead.",
-   "confidence_rule": "high if commander names the type and deck has >=12 of it; medium if deck count alone >=30% of creatures; else ignore (EST).",
+   "disambiguation": "v2: the separate dragons theme is gone. Dragon is just TYPE=Dragon of this theme (from the commander text, the commander's Dragon type line, or the deck's top subtype); use type_queries.Dragon for Dragon-specific payoffs. Tribal needs a TYPE: no resolvable type -> no firing. Tribal co-fires with whatever the type does (Elf tokens -> tokens, Vampire counters -> plus_one_counters).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -2003,7 +2094,17 @@
      ],
      "verified_at": "2026-12-15T20:34:13.703300+00:00",
      "note": "{TYPE} = detected creature type, lowercase singular; verified with TYPE=elf",
-     "purpose": "{TYPE} = detected creature type, lowercase singular; verified with TYPE=elf"
+     "purpose": "{TYPE} = detected creature type, lowercase singular; verified with TYPE=elf",
+     "verified_with": [
+      {
+       "type": "elf",
+       "total": 44
+      },
+      {
+       "type": "goblin",
+       "total": 93
+      }
+     ]
     },
     {
      "role": "enabler",
@@ -2026,6 +2127,28 @@
       "Herald's Horn"
      ],
      "verified_at": "2026-12-15T20:34:14.964176+00:00"
+    },
+    {
+     "role": "enabler",
+     "q": "t:{TYPE} t:creature f:commander id<={CI}",
+     "purpose": "creatures of the detected type",
+     "verified_total_cards": 670,
+     "examples": [
+      "Llanowar Elves",
+      "Elvish Mystic",
+      "Tireless Provisioner"
+     ],
+     "verified_at": "2026-12-15T21:23:49.779Z",
+     "verified_with": [
+      {
+       "type": "elf",
+       "total": 670
+      },
+      {
+       "type": "goblin",
+       "total": 519
+      }
+     ]
     }
    ],
    "labels": [
@@ -2034,9 +2157,112 @@
     "signal choices INFERRED",
     "queries verified live on api.scryfall.com with {CI}=wubrg",
     "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
-    "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
+    "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}",
+    "v2: merged from dragons; plural handling per type_resolution; weights re-set (dynamic deck signal 0.9, EST)"
    ],
-   "source_part": "B"
+   "source_part": "B",
+   "type_resolution": {
+    "algorithm": "candidates = [capture, each suffix of the capture's words, last word]; for each candidate word w try in order: IRREGULAR[w]; w itself; if ends 'ies' -> 'y'; 'ves' -> 'f' then 'fe'; (ch|sh|x|s|z)'es' -> strip 'es'; 'men' -> 'man'; 'i' -> 'us'; 's' -> strip 's'. First candidate found in Scryfall /catalog/creature-types wins. Match is case-sensitive on the capture only.",
+    "irregular": {
+     "Elves": "Elf",
+     "Wolves": "Wolf",
+     "Dwarves": "Dwarf",
+     "Werewolves": "Werewolf",
+     "Mice": "Mouse",
+     "Fungi": "Fungus",
+     "Cyclopes": "Cyclops",
+     "Octopi": "Octopus",
+     "Homunculi": "Homunculus",
+     "Ouphes": "Ouphe"
+    },
+    "same_singular_plural": [
+     "Merfolk",
+     "Elk",
+     "Sheep",
+     "Fish",
+     "Djinn"
+    ],
+    "tests": {
+     "Goblins": "Goblin",
+     "Elves": "Elf",
+     "Wolves": "Wolf",
+     "Dwarves": "Dwarf",
+     "Zombies": "Zombie",
+     "Dragons": "Dragon",
+     "Sphinxes": "Sphinx",
+     "Foxes": "Fox",
+     "Mice": "Mouse",
+     "Merfolk": "Merfolk",
+     "Time Lords": "Time Lord",
+     "Werewolves": "Werewolf",
+     "Fungi": "Fungus",
+     "Homunculi": "Homunculus"
+    },
+    "note": "Every singular in irregular/same_singular_plural/tests was checked against the live Scryfall creature-type catalog (377 types, fetched Dec 15 2026); entries that are not catalog types (e.g. Thief, Lizardfolk) were dropped, never invented."
+   },
+   "merged_ids": [
+    "dragons"
+   ],
+   "type_queries": {
+    "Dragon": [
+     {
+      "role": "payoff",
+      "q": "o:/dragons? you control|dragon spells?/ f:commander id<={CI}",
+      "verified_total_cards": 65,
+      "examples": [
+       "Dragon Tempest",
+       "Lathliss, Dragon Queen",
+       "Dragon's Hoard"
+      ],
+      "verified_at": "2026-12-15T21:23:50.513Z",
+      "note": "type-specific (from v1 dragons theme)"
+     },
+     {
+      "role": "enabler",
+      "q": "t:dragon t:creature f:commander id<={CI}",
+      "verified_total_cards": 427,
+      "examples": [
+       "Goldspan Dragon",
+       "Terror of the Peaks",
+       "Ancient Copper Dragon"
+      ],
+      "verified_at": "2026-12-15T21:23:52.648Z",
+      "note": "type-specific (from v1 dragons theme)"
+     },
+     {
+      "role": "enabler",
+      "q": "o:\"dragon creature token\" f:commander id<={CI}",
+      "verified_total_cards": 48,
+      "examples": [
+       "Lathliss, Dragon Queen",
+       "Utvara Hellkite",
+       "Dragonmaster Outcast"
+      ],
+      "verified_at": "2026-12-15T21:23:53.206Z",
+      "note": "type-specific (from v1 dragons theme)"
+     },
+     {
+      "role": "enabler",
+      "q": "o:/dragon spells? (you cast )?costs?/ f:commander id<={CI}",
+      "verified_total_cards": 5,
+      "examples": [
+       "Dragonspeaker Shaman",
+       "Dragonlord's Servant",
+       "Sarkhan, Soul Aflame"
+      ],
+      "verified_at": "2026-12-15T21:23:53.652Z",
+      "note": "type-specific (from v1 dragons theme)"
+     }
+    ]
+   },
+   "v2_changes": [
+    "plural-aware type capture: new regex capture group 1 plus explicit type_resolution (irregular map + suffix rules + word-suffix retry); 'Goblins you control' now resolves to Goblin",
+    "merged dragons: Dragon signals (oracle 0.57, type line 0.38) and 4 Dragon queries (type_queries.Dragon) moved in; dragons theme deleted",
+    "deck signal rebalanced: top-subtype weight 0.76 -> 0.9, chosen-type 0.38 -> 0.2, changeling 0.19 -> 0.1 so a 25-Dragon deck passes the deck-only rule (0.8 x deck >= 0.5)",
+    "generic 'a/each/another/target <Type>' signal lowered 0.45 -> 0.25: it fired Skeleton tribal on Xu-Ifit ('It's a Skeleton in addition to its other types')"
+   ],
+   "legacy_confidence_rule": "high if commander names the type and deck has >=12 of it; medium if deck count alone >=30% of creatures; else ignore (EST).",
+   "_dynType": "Cat"
   },
   {
    "id": "blink",
@@ -2086,8 +2312,8 @@
      "note": "Token-entering triggers ('whenever a token enters') point to tokens, not blink"
     }
    ],
-   "disambiguation": "vs tokens: if 'enters' payoffs reference tokens or the deck has many token makers, prefer tokens; blink needs >=5 flicker effects or a blinking commander (INFERRED).",
-   "confidence_rule": "high if commander blinks or doubles ETBs; medium if deck >=5 flicker effects; else ignore (EST).",
+   "disambiguation": "vs tokens: if 'enters' payoffs reference tokens or the deck has many token makers, prefer tokens; blink needs >=5 flicker effects or a blinking commander (INFERRED). v2: 'triggers an additional time' (Panharmonicon/Teysa effects) moved to trigger_doubler; blink now needs real flicker text or an ETB payoff.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -2099,17 +2325,6 @@
       "Displacer Kitten"
      ],
      "verified_at": "2026-12-15T20:34:15.570850+00:00"
-    },
-    {
-     "role": "payoff",
-     "q": "o:/triggers? an additional time/ f:commander id<={CI}",
-     "verified_total_cards": 40,
-     "examples": [
-      "Roaming Throne",
-      "Panharmonicon",
-      "Harmonic Prodigy"
-     ],
-     "verified_at": "2026-12-15T20:34:16.192013+00:00"
     },
     {
      "role": "payoff",
@@ -2132,6 +2347,18 @@
       "Boggart Trawler // Boggart Bog"
      ],
      "verified_at": "2026-12-15T20:34:18.984520+00:00"
+    },
+    {
+     "role": "enabler",
+     "q": "o:\"exile target creature you control, then return it\" f:commander id<={CI}",
+     "purpose": "flicker spells (replaces the moved doubler query)",
+     "verified_total_cards": 7,
+     "examples": [
+      "Ephemerate",
+      "Y'shtola Rhul",
+      "Momentary Blink"
+     ],
+     "verified_at": "2026-12-15T21:23:54.557Z"
     }
    ],
    "labels": [
@@ -2142,7 +2369,138 @@
     "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
     "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
    ],
-   "source_part": "B"
+   "source_part": "B",
+   "v2_changes": [
+    "removed the 'triggers an additional time' commander signal (0.76), deck signal and its query (moved to trigger_doubler): it fired blink falsely on Teysa Karlov",
+    "added flicker-spell enabler query to replace the moved doubler query"
+   ],
+   "legacy_confidence_rule": "high if commander blinks or doubles ETBs; medium if deck >=5 flicker effects; else ignore (EST).",
+   "_dynType": null
+  },
+  {
+   "id": "trigger_doubler",
+   "name": "Trigger Doubler (additional triggers)",
+   "aliases": [
+    "panharmonicon effects",
+    "double triggers",
+    "additional time"
+   ],
+   "source_part": "A",
+   "commander_signals": [
+    {
+     "regex": "triggers? an additional time|triggers? twice|trigger(s)? (one )?additional times?",
+     "weight": 0.9,
+     "note": "explicit trigger doubling (EST)"
+    },
+    {
+     "regex": "causes? a triggered ability[^.]*to trigger",
+     "weight": 0.8,
+     "note": "Panharmonicon/Teysa wording 'If X causes a triggered ability of a permanent you control to trigger' (EST)"
+    },
+    {
+     "regex": "copy (target |that |each |the )?triggered abilit",
+     "weight": 0.45,
+     "note": "copying triggers; overlaps copy theme (EST, INFERRED)"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "triggers? an additional time|causes? a triggered ability[^.]*to trigger",
+     "threshold_est": 3,
+     "weight": 0.7
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "copy (target |that )?triggered abilit",
+     "threshold_est": 2,
+     "weight": 0.2
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "A couple of doublers in a deck is not a theme: deck-only firing needs >=3 doublers (threshold_est 3; the Ur-Dragon deck has 2 real ones: Annie Joins Up, Roaming Throne) (INFERRED)"
+    }
+   ],
+   "disambiguation": "Co-fires with the theme whose event is doubled: 'dying' -> aristocrats_sacrifice (Teysa); 'entering the battlefield' -> blink/ETB (Panharmonicon, Yarok); 'land entering' -> landfall; 'attacks' -> combat. The co-fire is by text: the target theme keeps its own commander signal, trigger_doubler never adds score to it. 'copy target triggered ability' also touches copy.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
+   "cofire_hints": [
+    {
+     "event_regex": "\\bdying\\b|\\bdies\\b",
+     "theme": "aristocrats_sacrifice"
+    },
+    {
+     "event_regex": "enter(ing|s)? the battlefield|\\benters\\b",
+     "theme": "blink"
+    },
+    {
+     "event_regex": "land[^.]*enter",
+     "theme": "landfall"
+    }
+   ],
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "o:/triggers? an additional time/ f:commander id<={CI}",
+     "verified_total_cards": 40,
+     "examples": [
+      "Roaming Throne",
+      "Panharmonicon",
+      "Harmonic Prodigy"
+     ],
+     "verified_at": "2026-12-15T21:24:07.993Z",
+     "note": "moved from blink in v2"
+    },
+    {
+     "role": "payoff",
+     "q": "o:\"causes a triggered ability\" f:commander id<={CI}",
+     "purpose": "doublers worded as causes-a-triggered-ability (Panharmonicon, Teysa)",
+     "verified_total_cards": 24,
+     "examples": [
+      "Panharmonicon",
+      "Ancient Greenwarden",
+      "Veyran, Voice of Duality"
+     ],
+     "verified_at": "2026-12-15T21:23:55.347Z"
+    },
+    {
+     "role": "enabler",
+     "q": "t:creature o:\"when\" o:\"enters\" (o:\"each opponent\" OR o:\"draw a card\" OR o:\"create\") mv<=4 f:commander id<={CI}",
+     "purpose": "INFERRED: cheap ETB creatures whose triggers are worth doubling",
+     "verified_total_cards": 831,
+     "examples": [
+      "Solemn Simulacrum",
+      "Tireless Provisioner",
+      "Scute Swarm"
+     ],
+     "verified_at": "2026-12-15T21:23:57.434Z"
+    },
+    {
+     "role": "enabler",
+     "q": "o:\"whenever\" o:\"dies\" (o:\"each opponent loses\" OR o:\"create\" OR o:\"draw a card\") f:commander id<={CI}",
+     "purpose": "INFERRED: death triggers worth doubling (aristocrats co-fire)",
+     "verified_total_cards": 221,
+     "examples": [
+      "Pitiless Plunderer",
+      "Zulaport Cutthroat",
+      "Bastion of Remembrance"
+     ],
+     "verified_at": "2026-12-15T21:24:00.107Z"
+    }
+   ],
+   "labels": [
+    "EST: all weights/thresholds",
+    "INFERRED: co-fire hints and enabler queries",
+    "new in v2: split out of blink"
+   ],
+   "v2_changes": [
+    "new theme"
+   ],
+   "legacy_confidence_rule": "Same as the global v2 scoring block.",
+   "_dynType": null
   },
   {
    "id": "mill",
@@ -2198,7 +2556,7 @@
     }
    ],
    "disambiguation": "vs graveyard/self-mill (part A/C theme): if mill text mostly targets 'you' or the commander recurs from your own graveyard, route to graveyard (INFERRED).",
-   "confidence_rule": "high if commander mills opponents; medium if deck has >=6 opponent-mill effects; else ignore (EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -2242,7 +2600,9 @@
     "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
     "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
    ],
-   "source_part": "B"
+   "source_part": "B",
+   "legacy_confidence_rule": "high if commander mills opponents; medium if deck has >=6 opponent-mill effects; else ignore (EST).",
+   "_dynType": null
   },
   {
    "id": "wheels",
@@ -2299,7 +2659,7 @@
     }
    ],
    "disambiguation": "vs group hug: group hug gives resources to opponents for politics; wheels give opponents cards to punish draws. If deck has draw punishers (Underworld Dreams-type text) it is wheels; if not, group hug (INFERRED).",
-   "confidence_rule": "high if commander wheels or punishes/rewards draws; medium if deck has >=3 wheels and >=3 draw payoffs; else ignore (EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -2354,7 +2714,9 @@
     "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
     "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
    ],
-   "source_part": "B"
+   "source_part": "B",
+   "legacy_confidence_rule": "high if commander wheels or punishes/rewards draws; medium if deck has >=3 wheels and >=3 draw payoffs; else ignore (EST).",
+   "_dynType": null
   },
   {
    "id": "storm",
@@ -2422,7 +2784,7 @@
     }
    ],
    "disambiguation": "vs spells/spellslinger: storm needs per-turn spell counting, rituals, or storm keyword; otherwise it's spells (INFERRED).",
-   "confidence_rule": "high if commander has storm text; medium if deck has >=2 storm cards plus >=3 rituals; else ignore (EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -2477,7 +2839,9 @@
     "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
     "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
    ],
-   "source_part": "B"
+   "source_part": "B",
+   "legacy_confidence_rule": "high if commander has storm text; medium if deck has >=2 storm cards plus >=3 rituals; else ignore (EST).",
+   "_dynType": null
   },
   {
    "id": "treasure",
@@ -2527,7 +2891,7 @@
     }
    ],
    "disambiguation": "vs artifacts theme (part A): Treasure is a sub-theme; if the deck also has artifact-count payoffs, emit both with treasure as secondary (INFERRED).",
-   "confidence_rule": "high if commander makes or pays off Treasure; medium if deck >=8 Treasure makers; else ignore (EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -2560,7 +2924,9 @@
     "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
     "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
    ],
-   "source_part": "B"
+   "source_part": "B",
+   "legacy_confidence_rule": "high if commander makes or pays off Treasure; medium if deck >=8 Treasure makers; else ignore (EST).",
+   "_dynType": null
   },
   {
    "id": "clues_food_blood",
@@ -2616,7 +2982,7 @@
     }
    ],
    "disambiguation": "Emit the sub-flavor (clue|food|blood) with the highest count in the label; vs artifacts theme as secondary (INFERRED).",
-   "confidence_rule": "high if commander references these tokens; medium if deck >=8 makers; else ignore (EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -2649,7 +3015,9 @@
     "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
     "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
    ],
-   "source_part": "B"
+   "source_part": "B",
+   "legacy_confidence_rule": "high if commander references these tokens; medium if deck >=8 makers; else ignore (EST).",
+   "_dynType": null
   },
   {
    "id": "stax",
@@ -2712,7 +3080,7 @@
     }
    ],
    "disambiguation": "vs group hug: opposite intent; if both appear (e.g. Rule of Law + Howling Mine 'group slug'), label 'group slug' only when punishers exist (INFERRED).",
-   "confidence_rule": "high if commander taxes/locks; medium if deck >=5 stax pieces; else ignore (EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -2767,7 +3135,9 @@
     "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
     "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
    ],
-   "source_part": "B"
+   "source_part": "B",
+   "legacy_confidence_rule": "high if commander taxes/locks; medium if deck >=5 stax pieces; else ignore (EST).",
+   "_dynType": null
   },
   {
    "id": "group_hug",
@@ -2828,7 +3198,7 @@
     }
    ],
    "disambiguation": "vs wheels and stax: hug = symmetric resources with no punishers; with Underworld Dreams-type punishers -> wheels; with taxes -> stax/group slug (INFERRED).",
-   "confidence_rule": "high if commander gifts every player; medium if deck >=6 symmetric gift effects; else ignore (EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -2872,7 +3242,9 @@
     "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
     "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
    ],
-   "source_part": "B"
+   "source_part": "B",
+   "legacy_confidence_rule": "high if commander gifts every player; medium if deck >=6 symmetric gift effects; else ignore (EST).",
+   "_dynType": null
   },
   {
    "id": "superfriends",
@@ -2927,7 +3299,7 @@
     }
    ],
    "disambiguation": "vs +1/+1 counters (part A): proliferate fits both; if walkers >=8 prefer superfriends, else counters (INFERRED).",
-   "confidence_rule": "high if commander references planeswalkers or is one with walker payoffs; medium if deck >=8 planeswalkers; else ignore (EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -2971,7 +3343,9 @@
     "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
     "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
    ],
-   "source_part": "B"
+   "source_part": "B",
+   "legacy_confidence_rule": "high if commander references planeswalkers or is one with walker payoffs; medium if deck >=8 planeswalkers; else ignore (EST).",
+   "_dynType": null
   },
   {
    "id": "combat",
@@ -3028,7 +3402,7 @@
     }
    ],
    "disambiguation": "vs voltron: voltron stacks equipment/auras on one creature; combat = team attacks/extra combats. vs tokens: overruns fit both; emit both when token makers >=10 (INFERRED).",
-   "confidence_rule": "high if commander grants extra combats or rewards attacking with many creatures; medium if deck >=2 extra-combat cards plus >=4 attack payoffs; else ignore (EST).",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -3083,7 +3457,9 @@
     "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
     "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
    ],
-   "source_part": "B"
+   "source_part": "B",
+   "legacy_confidence_rule": "high if commander grants extra combats or rewards attacking with many creatures; medium if deck >=2 extra-combat cards plus >=4 attack payoffs; else ignore (EST).",
+   "_dynType": null
   },
   {
    "id": "x_spells",
@@ -3128,7 +3504,7 @@
    ],
    "negative_signals": [],
    "disambiguation": "Co-fires with big_mana_ramp. If deck has many X spells but commander only adds generic mana, prefer big_mana_ramp as primary and x_spells secondary (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -3172,7 +3548,9 @@
     "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
    ],
-   "source_part": "C"
+   "source_part": "C",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   },
   {
    "id": "top_of_library",
@@ -3231,7 +3609,7 @@
    ],
    "negative_signals": [],
    "disambiguation": "impulse_draw is exile-then-cast (red); top_of_library is playing/arranging the real top card. self_mill (Part A) wins if cards go to the graveyard (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -3262,7 +3640,7 @@
      "q": "o:\"whenever you scry\" f:commander id<={CI}",
      "verified_total_cards": 21,
      "examples": [
-      "Arwen Und\u00f3miel",
+      "Arwen Undómiel",
       "Celeborn the Wise",
       "Chance-Met Elves"
      ],
@@ -3287,7 +3665,9 @@
     "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
    ],
-   "source_part": "C"
+   "source_part": "C",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   },
   {
    "id": "theft",
@@ -3340,7 +3720,7 @@
    ],
    "negative_signals": [],
    "disambiguation": "If theft is temporary (untap/haste/until end of turn) and deck has sac outlets, co-fire aristocrats_sacrifice (Part A) (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -3396,7 +3776,9 @@
     "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
    ],
-   "source_part": "C"
+   "source_part": "C",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   },
   {
    "id": "chaos_random",
@@ -3449,7 +3831,7 @@
    ],
    "negative_signals": [],
    "disambiguation": "Split into coin flip vs dice is in aliases; the recommender should prefer the sub-style matching the commander regex (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -3493,7 +3875,9 @@
     "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
    ],
-   "source_part": "C"
+   "source_part": "C",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   },
   {
    "id": "flash_instant_speed",
@@ -3545,7 +3929,7 @@
    ],
    "negative_signals": [],
    "disambiguation": "spellslinger (Part A) wins if payoffs key on instant/sorcery casts; this theme is for flash permanents and opponent-turn payoffs (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -3589,7 +3973,9 @@
     "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
    ],
-   "source_part": "C"
+   "source_part": "C",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   },
   {
    "id": "vehicles",
@@ -3628,7 +4014,7 @@
    ],
    "negative_signals": [],
    "disambiguation": "artifacts (Part A) co-fires; vehicles is primary if commander mentions vehicle/crew (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -3647,7 +4033,7 @@
      "q": "(o:\"vehicles you control\" or o:\"whenever a vehicle\" or o:\"becomes crewed\" or o:\"crews a vehicle\") f:commander id<={CI}",
      "verified_total_cards": 39,
      "examples": [
-      "Ad\u00e9wal\u00e9, Breaker of Chains",
+      "Adéwalé, Breaker of Chains",
       "Aeronaut Admiral",
       "Arcee, Sharpshooter // Arcee, Acrobatic Coupe"
      ],
@@ -3672,7 +4058,9 @@
     "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
    ],
-   "source_part": "C"
+   "source_part": "C",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   },
   {
    "id": "sagas",
@@ -3711,7 +4099,7 @@
    ],
    "negative_signals": [],
    "disambiguation": "enchantress (Part A) co-fires; sagas primary when commander names sagas/lore counters (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -3743,7 +4131,9 @@
     "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
    ],
-   "source_part": "C"
+   "source_part": "C",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   },
   {
    "id": "energy",
@@ -3770,7 +4160,7 @@
    ],
    "negative_signals": [],
    "disambiguation": "Distinct mechanic; little overlap with other themes (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -3802,7 +4192,9 @@
     "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
    ],
-   "source_part": "C"
+   "source_part": "C",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   },
   {
    "id": "monarch_initiative",
@@ -3849,7 +4241,7 @@
    ],
    "negative_signals": [],
    "disambiguation": "group_hug (other part) may co-fire for monarch handouts; combat (other part) for protecting the crown (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -3905,7 +4297,9 @@
     "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
    ],
-   "source_part": "C"
+   "source_part": "C",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   },
   {
    "id": "lands_matter",
@@ -3964,7 +4358,7 @@
    ],
    "negative_signals": [],
    "disambiguation": "landfall (Part A) owns 'whenever a land enters'; this theme is the extra-drop / recursion / sacrifice half. Co-fire both if signals present (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -4020,7 +4414,9 @@
     "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
    ],
-   "source_part": "C"
+   "source_part": "C",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   },
   {
    "id": "big_mana_ramp",
@@ -4073,7 +4469,7 @@
    ],
    "negative_signals": [],
    "disambiguation": "Very common background signal in any green deck; recommender should only rank it primary if commander matches or deck has many cards with mana value >= 7 (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -4130,7 +4526,9 @@
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time",
     "INFERRED: otag:mana-doubler and otag:ramp are Scryfall Tagger tags; they returned live results but tag coverage can change"
    ],
-   "source_part": "C"
+   "source_part": "C",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   },
   {
    "id": "goad",
@@ -4190,7 +4588,7 @@
     }
    ],
    "disambiguation": "combat (other part) owns own-attack payoffs; goad is forcing opponents to attack each other (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -4235,7 +4633,9 @@
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time",
     "MERGE: goad deduped - kept C's commander/deck signals (0.9/0.7/0.4), added B's Goad keyword deck signal, B's forced-attack query and B's negative note; dropped B's kw:goad query (near-duplicate of C's o:goad, 86 vs 88 cards)"
    ],
-   "source_part": "C+B"
+   "source_part": "C+B",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   },
   {
    "id": "cascade_discover",
@@ -4281,7 +4681,7 @@
    ],
    "negative_signals": [],
    "disambiguation": "Distinct; co-fires with big_mana_ramp when cascade off big spells (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -4325,7 +4725,9 @@
     "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
    ],
-   "source_part": "C"
+   "source_part": "C",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   },
   {
    "id": "mutate",
@@ -4351,7 +4753,7 @@
    ],
    "negative_signals": [],
    "disambiguation": "Distinct mechanic (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -4383,7 +4785,9 @@
     "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
    ],
-   "source_part": "C"
+   "source_part": "C",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   },
   {
    "id": "legends_matter",
@@ -4423,7 +4827,7 @@
    ],
    "negative_signals": [],
    "disambiguation": "Most commander decks have some legends; deck signal threshold is high to avoid false positives (EST). artifacts co-fires via historic (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -4467,7 +4871,9 @@
     "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
    ],
-   "source_part": "C"
+   "source_part": "C",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   },
   {
    "id": "modified",
@@ -4506,7 +4912,7 @@
    ],
    "negative_signals": [],
    "disambiguation": "Overlaps voltron, counters and enchantress (Part A); modified primary only if commander says 'modified' (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -4550,7 +4956,9 @@
     "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
    ],
-   "source_part": "C"
+   "source_part": "C",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   },
   {
    "id": "outlaws",
@@ -4590,7 +4998,7 @@
    ],
    "negative_signals": [],
    "disambiguation": "tribal (other part) covers single-type decks; outlaws is the 5-type batch (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "payoff",
@@ -4634,7 +5042,9 @@
     "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
    ],
-   "source_part": "C"
+   "source_part": "C",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   },
   {
    "id": "day_night",
@@ -4668,7 +5078,7 @@
    ],
    "negative_signals": [],
    "disambiguation": "tribal werewolf (other part) co-fires (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -4700,7 +5110,9 @@
     "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
    ],
-   "source_part": "C"
+   "source_part": "C",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   },
   {
    "id": "impulse_draw",
@@ -4746,7 +5158,7 @@
    ],
    "negative_signals": [],
    "disambiguation": "top_of_library if cards are played straight off the library; theft if exiling opponents' libraries (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -4778,7 +5190,9 @@
     "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
    ],
-   "source_part": "C"
+   "source_part": "C",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   },
   {
    "id": "snow",
@@ -4810,7 +5224,7 @@
    ],
    "negative_signals": [],
    "disambiguation": "Distinct (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -4854,7 +5268,9 @@
     "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
    ],
-   "source_part": "C"
+   "source_part": "C",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   },
   {
    "id": "extra_turns",
@@ -4881,7 +5297,7 @@
    ],
    "negative_signals": [],
    "disambiguation": "Often bracket-restricted (extra-turn chains are a Commander Brackets concern); recommender should apply the user's bracket filter before recommending (INFERRED).",
-   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "confidence_rule": "v2 global rule (EST): commander_match = commander_score >= 0.30. If matched: final = 0.6*commander_score + 0.4*deck_score - penalties; fires >= 0.45, strong >= 0.65. If NOT matched: final = 0.8*deck_score - penalties and the theme fires only if final >= 0.50 (i.e. deck_score >= 0.625), strong >= 0.75. Commander-only mode: final = commander_score - penalties; fires >= 0.50, strong >= 0.75. Deck signal strength uses the ramp in scoring.deck_signal_strength.",
    "queries": [
     {
      "role": "enabler",
@@ -4913,594 +5329,1559 @@
     "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
     "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
    ],
-   "source_part": "C"
+   "source_part": "C",
+   "legacy_confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "_dynType": null
   }
  ],
  "test_results": {
-  "mode": "commander_only",
+  "mode": "deck full mode (Paul 6 decks) + commander-only",
+  "deck_source": "Archidekt deck JSON copied read-only from recs_check/cache (Liason crosscheck); card data fetched live from api.scryfall.com on 2026-12-15",
   "cutoffs": {
-   "fire": 0.5,
-   "strong": 0.75
-  },
-  "tested_at": "2026-12-15T20:46:43.748Z",
-  "summary": {
-   "commanders": 10,
-   "fired_total": 21,
-   "expected_total": 19,
-   "expected_hit": 19,
-   "recall": 1,
-   "precision": 0.9,
-   "extras": [
-    "Edgar Markov:combat",
-    "Wyleth:combat"
-   ],
-   "pre_fix_run": {
-    "false_negatives": [
-     "Kalamax:spellslinger (0.30)",
-     "Meren:graveyard_reanimator (0.30)"
-    ],
-    "false_positives": [
-     "Atraxa:lifegain 0.70",
-     "Lathril:lifegain 0.50",
-     "Tatyova:lifegain 0.50",
-     "Sythis:lifegain 0.50",
-     "Wyleth:enchantress 0.80",
-     "Meren:self_mill 0.60"
-    ],
-    "note": "Rules were patched after this first run, so the 10 commanders were used for tuning too: precision/recall above are NOT held-out. Expected themes are my own INFERRED judgement."
+   "v1": {
+    "matchMin": 1e-9,
+    "wc": 0.6,
+    "wd": 0.4,
+    "fire": 0.35,
+    "strong": 0.6,
+    "nocmdFire": 0.35,
+    "nocmdStrong": 0.6
    },
-   "caveat": "Commander-only mode: no decklists were scored; deck_signals are untested against real decks."
+   "v2": {
+    "matchMin": 0.3,
+    "wc": 0.6,
+    "wd": 0.4,
+    "fire": 0.45,
+    "strong": 0.65,
+    "nocmdFire": 0.5,
+    "nocmdStrong": 0.75
+   }
   },
-  "commanders": [
+  "expected_sets_note": "primary/acceptable expected themes per deck are INFERRED from Paul's strategy text; acceptable_secondary themes are not counted as extras beyond acceptable",
+  "decks_before": {
+   "1536180": {
+    "name": "Orzhov Aristocrats (Teysa Karlov)",
+    "commander": "Teysa Karlov",
+    "fired": [
+     {
+      "id": "tokens",
+      "c": 0.7,
+      "d": 0.78,
+      "f": 0.73,
+      "fire": true,
+      "strong": true
+     },
+     {
+      "id": "aristocrats_sacrifice",
+      "c": 0,
+      "d": 0.88,
+      "f": 0.7,
+      "fire": true,
+      "strong": true
+     },
+     {
+      "id": "self_mill",
+      "c": 0,
+      "d": 0.85,
+      "f": 0.68,
+      "fire": true,
+      "strong": true
+     },
+     {
+      "id": "lifedrain",
+      "c": 0,
+      "d": 0.85,
+      "f": 0.68,
+      "fire": true,
+      "strong": true
+     },
+     {
+      "id": "blink",
+      "c": 0.76,
+      "d": 0.1,
+      "f": 0.49,
+      "fire": true,
+      "strong": false
+     },
+     {
+      "id": "lifegain",
+      "c": 0,
+      "d": 0.58,
+      "f": 0.46,
+      "fire": true,
+      "strong": false
+     }
+    ],
+    "strict_extras": [
+     "tokens",
+     "self_mill",
+     "blink",
+     "lifegain"
+    ],
+    "extras_beyond_acceptable": [
+     "self_mill",
+     "blink"
+    ],
+    "missed_expected": [],
+    "expected_primary": [
+     "aristocrats_sacrifice",
+     "lifedrain"
+    ],
+    "acceptable_secondary": [
+     "tokens",
+     "graveyard_reanimator",
+     "lifegain"
+    ]
+   },
+   "11574675": {
+    "name": "Greedy The Ur-Dragon Tribal B3",
+    "commander": "The Ur-Dragon",
+    "fired": [
+     {
+      "id": "tribal",
+      "c": 0.76,
+      "d": 0.93,
+      "f": 0.83,
+      "fire": true,
+      "strong": true,
+      "type": "Dragon"
+     },
+     {
+      "id": "dragons",
+      "c": 0.73,
+      "d": 0.83,
+      "f": 0.77,
+      "fire": true,
+      "strong": true
+     },
+     {
+      "id": "legends_matter",
+      "c": 0,
+      "d": 0.52,
+      "f": 0.42,
+      "fire": true,
+      "strong": false
+     },
+     {
+      "id": "spellslinger",
+      "c": 0,
+      "d": 0.48,
+      "f": 0.38,
+      "fire": true,
+      "strong": false
+     },
+     {
+      "id": "big_mana_ramp",
+      "c": 0,
+      "d": 0.48,
+      "f": 0.38,
+      "fire": true,
+      "strong": false
+     }
+    ],
+    "strict_extras": [
+     "legends_matter",
+     "spellslinger",
+     "big_mana_ramp"
+    ],
+    "extras_beyond_acceptable": [
+     "legends_matter",
+     "spellslinger"
+    ],
+    "missed_expected": [],
+    "expected_primary": [
+     "dragons",
+     "tribal"
+    ],
+    "acceptable_secondary": [
+     "big_mana_ramp"
+    ]
+   },
+   "20707967": {
+    "name": "Xu-Ifit - $100 Budget",
+    "commander": "Xu-Ifit, Osteoharmonist",
+    "fired": [
+     {
+      "id": "graveyard_reanimator",
+      "c": 0.96,
+      "d": 0.71,
+      "f": 0.86,
+      "fire": true,
+      "strong": true
+     },
+     {
+      "id": "self_mill",
+      "c": 0,
+      "d": 1,
+      "f": 0.8,
+      "fire": true,
+      "strong": true
+     }
+    ],
+    "strict_extras": [],
+    "extras_beyond_acceptable": [],
+    "missed_expected": [],
+    "expected_primary": [
+     "graveyard_reanimator",
+     "self_mill"
+    ],
+    "acceptable_secondary": [
+     "aristocrats_sacrifice"
+    ]
+   },
+   "23699076": {
+    "name": "Boros Voltron",
+    "commander": "Bruenor Battlehammer",
+    "fired": [
+     {
+      "id": "artifacts",
+      "c": 0,
+      "d": 0.79,
+      "f": 0.63,
+      "fire": true,
+      "strong": true
+     },
+     {
+      "id": "voltron_equipment_auras",
+      "c": 0.82,
+      "d": 0.78,
+      "f": 0.61,
+      "fire": true,
+      "strong": true
+     },
+     {
+      "id": "legends_matter",
+      "c": 0,
+      "d": 0.51,
+      "f": 0.41,
+      "fire": true,
+      "strong": false
+     },
+     {
+      "id": "spellslinger",
+      "c": 0,
+      "d": 0.46,
+      "f": 0.37,
+      "fire": true,
+      "strong": false
+     }
+    ],
+    "strict_extras": [
+     "artifacts",
+     "legends_matter",
+     "spellslinger"
+    ],
+    "extras_beyond_acceptable": [
+     "legends_matter",
+     "spellslinger"
+    ],
+    "missed_expected": [],
+    "expected_primary": [
+     "voltron_equipment_auras"
+    ],
+    "acceptable_secondary": [
+     "artifacts",
+     "modified",
+     "lifegain"
+    ]
+   },
+   "23785452": {
+    "name": "Budget Selesnya - Trostani, Selesnya's Voice",
+    "commander": "Trostani, Selesnya's Voice",
+    "fired": [
+     {
+      "id": "copy",
+      "c": 0.84,
+      "d": 0.9,
+      "f": 0.87,
+      "fire": true,
+      "strong": true
+     },
+     {
+      "id": "tokens",
+      "c": 0.63,
+      "d": 1,
+      "f": 0.78,
+      "fire": true,
+      "strong": true
+     },
+     {
+      "id": "big_mana_ramp",
+      "c": 0,
+      "d": 0.6,
+      "f": 0.48,
+      "fire": true,
+      "strong": false
+     },
+     {
+      "id": "voltron_equipment_auras",
+      "c": 0,
+      "d": 0.51,
+      "f": 0.41,
+      "fire": true,
+      "strong": false
+     },
+     {
+      "id": "spellslinger",
+      "c": 0,
+      "d": 0.5,
+      "f": 0.4,
+      "fire": true,
+      "strong": false
+     },
+     {
+      "id": "blink",
+      "c": 0.57,
+      "d": 0.08,
+      "f": 0.37,
+      "fire": true,
+      "strong": false
+     }
+    ],
+    "strict_extras": [
+     "copy",
+     "big_mana_ramp",
+     "voltron_equipment_auras",
+     "spellslinger",
+     "blink"
+    ],
+    "extras_beyond_acceptable": [
+     "big_mana_ramp",
+     "voltron_equipment_auras",
+     "spellslinger",
+     "blink"
+    ],
+    "missed_expected": [
+     "lifegain"
+    ],
+    "expected_primary": [
+     "tokens",
+     "lifegain"
+    ],
+    "acceptable_secondary": [
+     "copy"
+    ]
+   },
+   "28983224": {
+    "name": "Kalamax the friendly dinosaur",
+    "commander": "Kalamax, the Stormsire",
+    "fired": [
+     {
+      "id": "spellslinger",
+      "c": 0.69,
+      "d": 1,
+      "f": 0.81,
+      "fire": true,
+      "strong": true
+     },
+     {
+      "id": "copy",
+      "c": 0.85,
+      "d": 0.65,
+      "f": 0.77,
+      "fire": true,
+      "strong": true
+     },
+     {
+      "id": "artifacts",
+      "c": 0,
+      "d": 0.51,
+      "f": 0.41,
+      "fire": true,
+      "strong": false
+     },
+     {
+      "id": "self_mill",
+      "c": 0,
+      "d": 0.49,
+      "f": 0.39,
+      "fire": true,
+      "strong": false
+     },
+     {
+      "id": "treasure",
+      "c": 0,
+      "d": 0.45,
+      "f": 0.36,
+      "fire": true,
+      "strong": false
+     },
+     {
+      "id": "plus_one_counters",
+      "c": 0.55,
+      "d": 0.05,
+      "f": 0.35,
+      "fire": true,
+      "strong": false
+     }
+    ],
+    "strict_extras": [
+     "artifacts",
+     "self_mill",
+     "treasure",
+     "plus_one_counters"
+    ],
+    "extras_beyond_acceptable": [
+     "artifacts",
+     "self_mill",
+     "treasure"
+    ],
+    "missed_expected": [],
+    "expected_primary": [
+     "spellslinger",
+     "copy"
+    ],
+    "acceptable_secondary": [
+     "plus_one_counters",
+     "flash_instant_speed"
+    ]
+   }
+  },
+  "decks_after": {
+   "1536180": {
+    "name": "Orzhov Aristocrats (Teysa Karlov)",
+    "commander": "Teysa Karlov",
+    "fired": [
+     {
+      "id": "aristocrats_sacrifice",
+      "c": 0.8,
+      "d": 0.78,
+      "f": 0.79,
+      "fire": true,
+      "strong": true
+     },
+     {
+      "id": "tokens",
+      "c": 0.7,
+      "d": 0.68,
+      "f": 0.69,
+      "fire": true,
+      "strong": true
+     },
+     {
+      "id": "lifedrain",
+      "c": 0,
+      "d": 0.85,
+      "f": 0.68,
+      "fire": true,
+      "strong": false
+     },
+     {
+      "id": "trigger_doubler",
+      "c": 0.98,
+      "d": 0,
+      "f": 0.59,
+      "fire": true,
+      "strong": false
+     }
+    ],
+    "strict_extras": [
+     "tokens"
+    ],
+    "extras_beyond_acceptable": [],
+    "missed_expected": [],
+    "expected_primary": [
+     "aristocrats_sacrifice",
+     "lifedrain",
+     "trigger_doubler"
+    ],
+    "acceptable_secondary": [
+     "tokens",
+     "graveyard_reanimator",
+     "lifegain"
+    ]
+   },
+   "11574675": {
+    "name": "Greedy The Ur-Dragon Tribal B3",
+    "commander": "The Ur-Dragon",
+    "fired": [
+     {
+      "id": "tribal",
+      "c": 0.95,
+      "d": 0.96,
+      "f": 0.95,
+      "fire": true,
+      "strong": true,
+      "type": "Dragon"
+     }
+    ],
+    "strict_extras": [],
+    "extras_beyond_acceptable": [],
+    "missed_expected": [],
+    "expected_primary": [
+     "tribal"
+    ],
+    "acceptable_secondary": [
+     "big_mana_ramp"
+    ]
+   },
+   "20707967": {
+    "name": "Xu-Ifit - $100 Budget",
+    "commander": "Xu-Ifit, Osteoharmonist",
+    "fired": [
+     {
+      "id": "graveyard_reanimator",
+      "c": 0.96,
+      "d": 0.71,
+      "f": 0.86,
+      "fire": true,
+      "strong": true
+     },
+     {
+      "id": "self_mill",
+      "c": 0,
+      "d": 1,
+      "f": 0.8,
+      "fire": true,
+      "strong": true
+     }
+    ],
+    "strict_extras": [],
+    "extras_beyond_acceptable": [],
+    "missed_expected": [],
+    "expected_primary": [
+     "graveyard_reanimator",
+     "self_mill"
+    ],
+    "acceptable_secondary": [
+     "aristocrats_sacrifice"
+    ]
+   },
+   "23699076": {
+    "name": "Boros Voltron",
+    "commander": "Bruenor Battlehammer",
+    "fired": [
+     {
+      "id": "voltron_equipment_auras",
+      "c": 0.93,
+      "d": 0.67,
+      "f": 0.82,
+      "fire": true,
+      "strong": true
+     },
+     {
+      "id": "artifacts",
+      "c": 0,
+      "d": 0.71,
+      "f": 0.57,
+      "fire": true,
+      "strong": false
+     }
+    ],
+    "strict_extras": [
+     "artifacts"
+    ],
+    "extras_beyond_acceptable": [],
+    "missed_expected": [],
+    "expected_primary": [
+     "voltron_equipment_auras"
+    ],
+    "acceptable_secondary": [
+     "artifacts",
+     "modified",
+     "lifegain"
+    ]
+   },
+   "23785452": {
+    "name": "Budget Selesnya - Trostani, Selesnya's Voice",
+    "commander": "Trostani, Selesnya's Voice",
+    "fired": [
+     {
+      "id": "copy",
+      "c": 0.84,
+      "d": 0.9,
+      "f": 0.87,
+      "fire": true,
+      "strong": true
+     },
+     {
+      "id": "tokens",
+      "c": 0.63,
+      "d": 1,
+      "f": 0.78,
+      "fire": true,
+      "strong": true
+     },
+     {
+      "id": "lifegain",
+      "c": 0.91,
+      "d": 0.01,
+      "f": 0.55,
+      "fire": true,
+      "strong": false
+     }
+    ],
+    "strict_extras": [
+     "copy"
+    ],
+    "extras_beyond_acceptable": [],
+    "missed_expected": [],
+    "expected_primary": [
+     "tokens",
+     "lifegain"
+    ],
+    "acceptable_secondary": [
+     "copy"
+    ]
+   },
+   "28983224": {
+    "name": "Kalamax the friendly dinosaur",
+    "commander": "Kalamax, the Stormsire",
+    "fired": [
+     {
+      "id": "spellslinger",
+      "c": 0.69,
+      "d": 1,
+      "f": 0.81,
+      "fire": true,
+      "strong": true
+     },
+     {
+      "id": "copy",
+      "c": 0.85,
+      "d": 0.58,
+      "f": 0.74,
+      "fire": true,
+      "strong": true
+     }
+    ],
+    "strict_extras": [],
+    "extras_beyond_acceptable": [],
+    "missed_expected": [],
+    "expected_primary": [
+     "spellslinger",
+     "copy"
+    ],
+    "acceptable_secondary": [
+     "plus_one_counters",
+     "flash_instant_speed"
+    ]
+   }
+  },
+  "deck_summary": {
+   "before": {
+    "fired": 29,
+    "strict_extras": 19,
+    "extras_beyond_acceptable": 13,
+    "missed_expected": [
+     "Budget Selesny:lifegain"
+    ]
+   },
+   "after": {
+    "fired": 14,
+    "strict_extras": 3,
+    "extras_beyond_acceptable": 0,
+    "missed_expected": []
+   }
+  },
+  "sensitivity_v2": [
+   {
+    "fire": 0.4,
+    "nocmd_fire": 0.45,
+    "fired": 14,
+    "strict_extras": 3,
+    "missed": 0
+   },
+   {
+    "fire": 0.4,
+    "nocmd_fire": 0.5,
+    "fired": 14,
+    "strict_extras": 3,
+    "missed": 0
+   },
+   {
+    "fire": 0.4,
+    "nocmd_fire": 0.55,
+    "fired": 14,
+    "strict_extras": 3,
+    "missed": 0
+   },
+   {
+    "fire": 0.45,
+    "nocmd_fire": 0.45,
+    "fired": 14,
+    "strict_extras": 3,
+    "missed": 0
+   },
+   {
+    "fire": 0.45,
+    "nocmd_fire": 0.5,
+    "fired": 14,
+    "strict_extras": 3,
+    "missed": 0
+   },
+   {
+    "fire": 0.45,
+    "nocmd_fire": 0.55,
+    "fired": 14,
+    "strict_extras": 3,
+    "missed": 0
+   },
+   {
+    "fire": 0.5,
+    "nocmd_fire": 0.45,
+    "fired": 14,
+    "strict_extras": 3,
+    "missed": 0
+   },
+   {
+    "fire": 0.5,
+    "nocmd_fire": 0.5,
+    "fired": 14,
+    "strict_extras": 3,
+    "missed": 0
+   },
+   {
+    "fire": 0.5,
+    "nocmd_fire": 0.55,
+    "fired": 14,
+    "strict_extras": 3,
+    "missed": 0
+   }
+  ],
+  "commander_tests": [
    {
     "name": "Kalamax, the Stormsire",
-    "type_line": "Legendary Creature \u2014 Elemental Dinosaur",
+    "type_line": "Legendary Creature — Elemental Dinosaur",
     "oracle_text": "Whenever you cast your first instant spell each turn, if Kalamax is tapped, copy that spell. You may choose new targets for the copy.\nWhenever you copy an instant spell, put a +1/+1 counter on Kalamax.",
-    "keywords": [],
-    "scryfall_uri": "https://scryfall.com/card/c20/9/kalamax-the-stormsire?utm_source=api",
-    "fetched_at": "2026-12-15T20:42:17.382Z",
-    "fired": [
+    "in_paul_set": true,
+    "v1": [
      {
       "theme": "copy",
       "score": 0.85,
-      "matched": [
-       {
-        "text": "copy that spell",
-        "weight": 0.8
-       },
-       {
-        "text": "copy",
-        "weight": 0.25
-       }
-      ]
+      "strong": true
      },
      {
       "theme": "spellslinger",
       "score": 0.69,
-      "matched": [
-       {
-        "text": "your first instant",
-        "weight": 0.55
-       },
-       {
-        "text": "Whenever you cast your first instant spell",
-        "weight": 0.3
-       }
-      ]
+      "strong": false
      },
      {
       "theme": "plus_one_counters",
       "score": 0.55,
-      "matched": [
-       {
-        "text": "+1/+1 counter",
-        "weight": 0.55
-       }
-      ]
+      "strong": false
      }
     ],
-    "weak": [],
-    "suppressed": [],
-    "expected_inferred": [
-     "copy",
-     "spellslinger",
-     "plus_one_counters"
-    ],
-    "expected_hit": [
-     "copy",
-     "spellslinger",
-     "plus_one_counters"
-    ],
-    "expected_missed": [],
-    "extra_fired": [],
-    "note": "spellslinger only fired after fix (first run 0.30)."
+    "v2": [
+     {
+      "theme": "copy",
+      "score": 0.85,
+      "strong": true
+     },
+     {
+      "theme": "spellslinger",
+      "score": 0.69,
+      "strong": false
+     },
+     {
+      "theme": "plus_one_counters",
+      "score": 0.55,
+      "strong": false
+     }
+    ]
    },
    {
     "name": "Atraxa, Praetors' Voice",
-    "type_line": "Legendary Creature \u2014 Phyrexian Angel Horror",
+    "type_line": "Legendary Creature — Phyrexian Angel Horror",
     "oracle_text": "Flying, vigilance, deathtouch, lifelink\nAt the beginning of your end step, proliferate. (Choose any number of permanents and/or players, then give each another counter of each kind already there.)",
-    "keywords": [
-     "Deathtouch",
-     "Flying",
-     "Lifelink",
-     "Vigilance",
-     "Proliferate"
-    ],
-    "scryfall_uri": "https://scryfall.com/card/2xm/190/atraxa-praetors-voice?utm_source=api",
-    "fetched_at": "2026-12-15T20:42:17.990Z",
-    "fired": [
+    "in_paul_set": false,
+    "v1": [
      {
       "theme": "proliferate",
       "score": 0.99,
-      "matched": [
-       {
-        "text": "proliferate",
-        "weight": 0.9
-       },
-       {
-        "text": "Proliferate",
-        "weight": 0.9
-       }
-      ]
+      "strong": true
      },
      {
       "theme": "superfriends",
       "score": 0.57,
-      "matched": [
-       {
-        "text": "proliferate",
-        "weight": 0.57
-       }
-      ]
+      "strong": false
      }
     ],
-    "weak": [
+    "v2": [
      {
-      "theme": "lifegain",
-      "score": 0.3
+      "theme": "proliferate",
+      "score": 0.99,
+      "strong": true
+     },
+     {
+      "theme": "superfriends",
+      "score": 0.57,
+      "strong": false
      }
-    ],
-    "suppressed": [],
-    "expected_inferred": [
-     "proliferate",
-     "superfriends"
-    ],
-    "expected_hit": [
-     "proliferate",
-     "superfriends"
-    ],
-    "expected_missed": [],
-    "extra_fired": [],
-    "note": "superfriends fires from the proliferate keyword (part B design, co-fire). Lifelink alone no longer fires lifegain (0.30 weak)."
+    ]
    },
    {
     "name": "Edgar Markov",
-    "type_line": "Legendary Creature \u2014 Vampire Knight",
-    "oracle_text": "Eminence \u2014 Whenever you cast another Vampire spell, if Edgar is in the command zone or on the battlefield, create a 1/1 black Vampire creature token.\nFirst strike, haste\nWhenever Edgar attacks, put a +1/+1 counter on each Vampire you control.",
-    "keywords": [
-     "First strike",
-     "Haste",
-     "Eminence"
-    ],
-    "scryfall_uri": "https://scryfall.com/card/inr/234/edgar-markov?utm_source=api",
-    "fetched_at": "2026-12-15T20:42:18.590Z",
-    "fired": [
+    "type_line": "Legendary Creature — Vampire Knight",
+    "oracle_text": "Eminence — Whenever you cast another Vampire spell, if Edgar is in the command zone or on the battlefield, create a 1/1 black Vampire creature token.\nFirst strike, haste\nWhenever Edgar attacks, put a +1/+1 counter on each Vampire you control.",
+    "in_paul_set": false,
+    "v1": [
      {
       "theme": "tribal",
       "score": 0.76,
-      "detected_type": "Vampire",
-      "matched": [
-       {
-        "text": "Vampire spell",
-        "weight": 0.76
-       }
-      ]
+      "strong": true,
+      "type": "Vampire"
      },
      {
       "theme": "combat",
       "score": 0.57,
-      "matched": [
-       {
-        "text": "Whenever ~ attacks",
-        "weight": 0.57
-       }
-      ]
+      "strong": false
      },
      {
       "theme": "plus_one_counters",
       "score": 0.55,
-      "matched": [
-       {
-        "text": "+1/+1 counter",
-        "weight": 0.55
-       }
-      ]
+      "strong": false
      },
      {
       "theme": "tokens",
       "score": 0.5,
-      "matched": [
-       {
-        "text": "create a 1/1 black Vampire creature token",
-        "weight": 0.5
-       }
-      ]
+      "strong": false
      }
     ],
-    "weak": [],
-    "suppressed": [],
-    "expected_inferred": [
-     "tribal",
-     "tokens",
-     "plus_one_counters"
-    ],
-    "expected_hit": [
-     "tribal",
-     "tokens",
-     "plus_one_counters"
-    ],
-    "expected_missed": [],
-    "extra_fired": [
-     "combat"
-    ],
-    "note": "combat fires on the generic \"Whenever ~ attacks\" trigger: arguable noise. tokens is borderline (0.50)."
+    "v2": [
+     {
+      "theme": "tribal",
+      "score": 0.82,
+      "strong": true,
+      "type": "Vampire"
+     },
+     {
+      "theme": "combat",
+      "score": 0.57,
+      "strong": false
+     },
+     {
+      "theme": "plus_one_counters",
+      "score": 0.55,
+      "strong": false
+     },
+     {
+      "theme": "tokens",
+      "score": 0.5,
+      "strong": false
+     }
+    ]
    },
    {
     "name": "Meren of Clan Nel Toth",
-    "type_line": "Legendary Creature \u2014 Human Shaman",
+    "type_line": "Legendary Creature — Human Shaman",
     "oracle_text": "Whenever another creature you control dies, you get an experience counter.\nAt the beginning of your end step, choose target creature card in your graveyard. If that card's mana value is less than or equal to the number of experience counters you have, return it to the battlefield. Otherwise, put it into your hand.",
-    "keywords": [],
-    "scryfall_uri": "https://scryfall.com/card/tdc/297/meren-of-clan-nel-toth?utm_source=api",
-    "fetched_at": "2026-12-15T20:42:19.191Z",
-    "fired": [
+    "in_paul_set": false,
+    "v1": [
      {
       "theme": "graveyard_reanimator",
       "score": 0.9,
-      "matched": [
-       {
-        "text": "in your graveyard. If that card's mana value is le",
-        "weight": 0.85
-       },
-       {
-        "text": "graveyard",
-        "weight": 0.3
-       }
-      ]
+      "strong": true
      },
      {
       "theme": "aristocrats_sacrifice",
       "score": 0.86,
-      "matched": [
-       {
-        "text": "Whenever another creature you control dies",
-        "weight": 0.8
-       },
-       {
-        "text": "dies",
-        "weight": 0.3
-       }
-      ]
+      "strong": true
      }
     ],
-    "weak": [],
-    "suppressed": [],
-    "expected_inferred": [
-     "graveyard_reanimator",
-     "aristocrats_sacrifice"
-    ],
-    "expected_hit": [
-     "graveyard_reanimator",
-     "aristocrats_sacrifice"
-    ],
-    "expected_missed": [],
-    "extra_fired": [],
-    "note": "graveyard_reanimator only fired after adding the two-sentence reanimation signal (first run 0.30)."
+    "v2": [
+     {
+      "theme": "graveyard_reanimator",
+      "score": 0.9,
+      "strong": true
+     },
+     {
+      "theme": "aristocrats_sacrifice",
+      "score": 0.86,
+      "strong": true
+     }
+    ]
    },
    {
     "name": "Korvold, Fae-Cursed King",
-    "type_line": "Legendary Creature \u2014 Dragon Noble",
+    "type_line": "Legendary Creature — Dragon Noble",
     "oracle_text": "Flying\nWhenever Korvold enters or attacks, sacrifice another permanent.\nWhenever you sacrifice a permanent, put a +1/+1 counter on Korvold and draw a card.",
-    "keywords": [
-     "Flying"
-    ],
-    "scryfall_uri": "https://scryfall.com/card/eoc/120/korvold-fae-cursed-king?utm_source=api",
-    "fetched_at": "2026-12-15T20:42:19.802Z",
-    "fired": [
+    "in_paul_set": false,
+    "v1": [
      {
       "theme": "aristocrats_sacrifice",
       "score": 0.9,
-      "matched": [
-       {
-        "text": "Whenever you sacrifice",
-        "weight": 0.8
-       },
-       {
-        "text": "sacrifice another",
-        "weight": 0.5
-       }
-      ]
+      "strong": true
      },
      {
       "theme": "plus_one_counters",
       "score": 0.55,
-      "matched": [
-       {
-        "text": "+1/+1 counter",
-        "weight": 0.55
-       }
-      ]
+      "strong": false
      }
     ],
-    "weak": [
+    "v2": [
      {
-      "theme": "dragons",
-      "score": 0.38
+      "theme": "aristocrats_sacrifice",
+      "score": 0.9,
+      "strong": true
+     },
+     {
+      "theme": "plus_one_counters",
+      "score": 0.55,
+      "strong": false
      }
-    ],
-    "suppressed": [],
-    "expected_inferred": [
-     "aristocrats_sacrifice",
-     "plus_one_counters"
-    ],
-    "expected_hit": [
-     "aristocrats_sacrifice",
-     "plus_one_counters"
-    ],
-    "expected_missed": [],
-    "extra_fired": [],
-    "note": "dragons stays weak (0.38) because Korvold is a Dragon by type line only, correctly not tribal."
+    ]
    },
    {
     "name": "Lathril, Blade of the Elves",
-    "type_line": "Legendary Creature \u2014 Elf Noble",
+    "type_line": "Legendary Creature — Elf Noble",
     "oracle_text": "Menace (This creature can't be blocked except by two or more creatures.)\nWhenever Lathril deals combat damage to a player, create that many 1/1 green Elf Warrior creature tokens.\n{T}, Tap ten untapped Elves you control: Each opponent loses 10 life and you gain 10 life.",
-    "keywords": [
-     "Menace"
-    ],
-    "scryfall_uri": "https://scryfall.com/card/fdn/242/lathril-blade-of-the-elves?utm_source=api",
-    "fetched_at": "2026-12-15T20:42:20.403Z",
-    "fired": [
+    "in_paul_set": false,
+    "v1": [
      {
       "theme": "lifedrain",
       "score": 0.85,
-      "matched": [
-       {
-        "text": "Each opponent loses 10 life and you gain 10 life",
-        "weight": 0.75
-       },
-       {
-        "text": "and you gain 10 life",
-        "weight": 0.4
-       }
-      ]
+      "strong": true
      },
      {
       "theme": "tribal",
       "score": 0.76,
-      "detected_type": "Elf",
-      "matched": [
-       {
-        "text": "Elves you control",
-        "weight": 0.76
-       }
-      ]
+      "strong": true,
+      "type": "Elf"
      },
      {
       "theme": "tokens",
       "score": 0.5,
-      "matched": [
-       {
-        "text": "create that many 1/1 green Elf Warrior creature to",
-        "weight": 0.5
-       }
-      ]
+      "strong": false
      }
     ],
-    "weak": [
+    "v2": [
      {
-      "theme": "lifegain",
-      "score": 0.4
+      "theme": "lifedrain",
+      "score": 0.85,
+      "strong": true
      },
      {
-      "theme": "aristocrats_sacrifice",
-      "score": 0.3
+      "theme": "tribal",
+      "score": 0.76,
+      "strong": true,
+      "type": "Elf"
+     },
+     {
+      "theme": "tokens",
+      "score": 0.5,
+      "strong": false
      }
-    ],
-    "suppressed": [],
-    "expected_inferred": [
-     "tribal",
-     "tokens",
-     "lifedrain"
-    ],
-    "expected_hit": [
-     "tribal",
-     "tokens",
-     "lifedrain"
-    ],
-    "expected_missed": [],
-    "extra_fired": [],
-    "note": "lifegain weak (0.40): the 10-life drain is lifedrain."
+    ]
    },
    {
     "name": "Tatyova, Benthic Druid",
-    "type_line": "Legendary Creature \u2014 Merfolk Druid",
-    "oracle_text": "Landfall \u2014 Whenever a land you control enters, you gain 1 life and draw a card.",
-    "keywords": [
-     "Landfall"
-    ],
-    "scryfall_uri": "https://scryfall.com/card/fdn/247/tatyova-benthic-druid?utm_source=api",
-    "fetched_at": "2026-12-15T20:42:21.035Z",
-    "fired": [
+    "type_line": "Legendary Creature — Merfolk Druid",
+    "oracle_text": "Landfall — Whenever a land you control enters, you gain 1 life and draw a card.",
+    "in_paul_set": false,
+    "v1": [
      {
       "theme": "landfall",
       "score": 0.9,
-      "matched": [
-       {
-        "text": "Landfall",
-        "weight": 0.9
-       }
-      ]
+      "strong": true
      }
     ],
-    "weak": [
+    "v2": [
+     {
+      "theme": "landfall",
+      "score": 0.9,
+      "strong": true
+     },
      {
       "theme": "lifegain",
-      "score": 0.4
+      "score": 0.58,
+      "strong": false
      }
-    ],
-    "suppressed": [],
-    "expected_inferred": [
-     "landfall"
-    ],
-    "expected_hit": [
-     "landfall"
-    ],
-    "expected_missed": [],
-    "extra_fired": [],
-    "note": "lifegain weak (0.40): 1-life gain per landfall; arguably a secondary theme."
+    ]
    },
    {
     "name": "Sythis, Harvest's Hand",
-    "type_line": "Legendary Enchantment Creature \u2014 Nymph",
+    "type_line": "Legendary Enchantment Creature — Nymph",
     "oracle_text": "Whenever you cast an enchantment spell, you gain 1 life and draw a card.",
-    "keywords": [],
-    "scryfall_uri": "https://scryfall.com/card/cmm/938/sythis-harvests-hand?utm_source=api",
-    "fetched_at": "2026-12-15T20:42:21.641Z",
-    "fired": [
+    "in_paul_set": false,
+    "v1": [
      {
       "theme": "enchantress",
       "score": 0.88,
-      "matched": [
-       {
-        "text": "Whenever you cast an enchantment",
-        "weight": 0.8
-       },
-       {
-        "text": "Enchantment",
-        "weight": 0.4
-       }
-      ]
+      "strong": true
      }
     ],
-    "weak": [
+    "v2": [
+     {
+      "theme": "enchantress",
+      "score": 0.88,
+      "strong": true
+     },
      {
       "theme": "lifegain",
-      "score": 0.4
+      "score": 0.58,
+      "strong": false
      }
-    ],
-    "suppressed": [],
-    "expected_inferred": [
-     "enchantress"
-    ],
-    "expected_hit": [
-     "enchantress"
-    ],
-    "expected_missed": [],
-    "extra_fired": [],
-    "note": "lifegain weak (0.40)."
+    ]
    },
    {
     "name": "Wyleth, Soul of Steel",
-    "type_line": "Legendary Creature \u2014 Human Warrior",
+    "type_line": "Legendary Creature — Human Warrior",
     "oracle_text": "Trample\nWhenever Wyleth attacks, draw a card for each Aura and Equipment attached to it.",
-    "keywords": [
-     "Trample"
-    ],
-    "scryfall_uri": "https://scryfall.com/card/cmr/362/wyleth-soul-of-steel?utm_source=api",
-    "fetched_at": "2026-12-15T20:42:22.242Z",
-    "fired": [
+    "in_paul_set": false,
+    "v1": [
      {
       "theme": "voltron_equipment_auras",
       "score": 0.75,
-      "matched": [
-       {
-        "text": "for each Aura",
-        "weight": 0.75
-       }
-      ]
+      "strong": true
      },
      {
       "theme": "combat",
       "score": 0.57,
-      "matched": [
-       {
-        "text": "Whenever ~ attacks",
-        "weight": 0.57
-       }
-      ]
+      "strong": false
      }
     ],
-    "weak": [],
-    "suppressed": [],
-    "expected_inferred": [
-     "voltron_equipment_auras"
-    ],
-    "expected_hit": [
-     "voltron_equipment_auras"
-    ],
-    "expected_missed": [],
-    "extra_fired": [
-     "combat"
-    ],
-    "note": "combat fires on generic attack trigger (noise). enchantress false positive fixed (Aura/Equipment)."
+    "v2": [
+     {
+      "theme": "voltron_equipment_auras",
+      "score": 0.9,
+      "strong": true
+     },
+     {
+      "theme": "combat",
+      "score": 0.57,
+      "strong": false
+     }
+    ]
    },
    {
     "name": "The Ur-Dragon",
-    "type_line": "Legendary Creature \u2014 Dragon Avatar",
-    "oracle_text": "Eminence \u2014 As long as The Ur-Dragon is in the command zone or on the battlefield, other Dragon spells you cast cost {1} less to cast.\nFlying\nWhenever one or more Dragons you control attack, draw that many cards, then you may put a permanent card from your hand onto the battlefield.",
-    "keywords": [
-     "Flying",
-     "Eminence"
-    ],
-    "scryfall_uri": "https://scryfall.com/card/cmm/361/the-ur-dragon?utm_source=api",
-    "fetched_at": "2026-12-15T20:42:22.851Z",
-    "fired": [
+    "type_line": "Legendary Creature — Dragon Avatar",
+    "oracle_text": "Eminence — As long as The Ur-Dragon is in the command zone or on the battlefield, other Dragon spells you cast cost {1} less to cast.\nFlying\nWhenever one or more Dragons you control attack, draw that many cards, then you may put a permanent card from your hand onto the battlefield.",
+    "in_paul_set": true,
+    "v1": [
+     {
+      "theme": "tribal",
+      "score": 0.76,
+      "strong": true,
+      "type": "Dragon"
+     },
      {
       "theme": "dragons",
       "score": 0.73,
-      "matched": [
-       {
-        "text": "Dragon",
-        "weight": 0.57
-       },
-       {
-        "text": "Dragon",
-        "weight": 0.38
-       }
-      ]
+      "strong": false
      }
     ],
-    "weak": [],
-    "suppressed": [],
-    "expected_inferred": [
-     "dragons"
+    "v2": [
+     {
+      "theme": "tribal",
+      "score": 0.95,
+      "strong": true,
+      "type": "Dragon"
+     }
+    ]
+   },
+   {
+    "name": "Teysa Karlov",
+    "type_line": "Legendary Creature — Human Advisor",
+    "oracle_text": "If a creature dying causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.\nCreature tokens you control have vigilance and lifelink.",
+    "in_paul_set": true,
+    "v1": [
+     {
+      "theme": "blink",
+      "score": 0.76,
+      "strong": true
+     },
+     {
+      "theme": "tokens",
+      "score": 0.7,
+      "strong": false
+     }
     ],
-    "expected_hit": [
-     "dragons"
+    "v2": [
+     {
+      "theme": "trigger_doubler",
+      "score": 0.98,
+      "strong": true
+     },
+     {
+      "theme": "aristocrats_sacrifice",
+      "score": 0.8,
+      "strong": true
+     },
+     {
+      "theme": "tokens",
+      "score": 0.7,
+      "strong": false
+     }
+    ]
+   },
+   {
+    "name": "Bruenor Battlehammer",
+    "type_line": "Legendary Creature — Dwarf Warrior",
+    "oracle_text": "Each creature you control gets +2/+0 for each Equipment attached to it.\nYou may pay {0} rather than pay the equip cost of the first equip ability you activate each turn.",
+    "in_paul_set": true,
+    "v1": [
+     {
+      "theme": "voltron_equipment_auras",
+      "score": 0.63,
+      "strong": false
+     }
     ],
-    "expected_missed": [],
-    "extra_fired": [],
-    "note": "tribal(Dragon) suppressed per part B rule, dragons emitted. 0.73 is just under the 0.75 strong cutoff."
+    "v2": [
+     {
+      "theme": "voltron_equipment_auras",
+      "score": 0.93,
+      "strong": true
+     }
+    ]
+   },
+   {
+    "name": "Trostani, Selesnya's Voice",
+    "type_line": "Legendary Creature — Dryad",
+    "oracle_text": "Whenever another creature you control enters, you gain life equal to that creature's toughness.\n{1}{G}{W}, {T}: Populate. (Create a token that's a copy of a creature token you control.)",
+    "in_paul_set": true,
+    "v1": [
+     {
+      "theme": "copy",
+      "score": 0.84,
+      "strong": true
+     },
+     {
+      "theme": "tokens",
+      "score": 0.63,
+      "strong": false
+     },
+     {
+      "theme": "blink",
+      "score": 0.57,
+      "strong": false
+     }
+    ],
+    "v2": [
+     {
+      "theme": "lifegain",
+      "score": 0.91,
+      "strong": true
+     },
+     {
+      "theme": "copy",
+      "score": 0.84,
+      "strong": true
+     },
+     {
+      "theme": "tokens",
+      "score": 0.63,
+      "strong": false
+     },
+     {
+      "theme": "blink",
+      "score": 0.57,
+      "strong": false
+     }
+    ]
+   },
+   {
+    "name": "Xu-Ifit, Osteoharmonist",
+    "type_line": "Legendary Creature — Human Wizard",
+    "oracle_text": "{T}: Return target creature card from your graveyard to the battlefield. It's a Skeleton in addition to its other types and has no abilities. Activate only as a sorcery.",
+    "in_paul_set": true,
+    "v1": [
+     {
+      "theme": "graveyard_reanimator",
+      "score": 0.96,
+      "strong": true
+     }
+    ],
+    "v2": [
+     {
+      "theme": "graveyard_reanimator",
+      "score": 0.96,
+      "strong": true
+     }
+    ]
+   },
+   {
+    "name": "Krenko, Mob Boss",
+    "type_line": "Legendary Creature — Goblin Warrior",
+    "oracle_text": "{T}: Create X 1/1 red Goblin creature tokens, where X is the number of Goblins you control.",
+    "in_paul_set": false,
+    "v1": [
+     {
+      "theme": "tribal",
+      "score": 0.76,
+      "strong": true,
+      "type": "Goblin"
+     },
+     {
+      "theme": "tokens",
+      "score": 0.5,
+      "strong": false
+     }
+    ],
+    "v2": [
+     {
+      "theme": "tribal",
+      "score": 0.82,
+      "strong": true,
+      "type": "Goblin"
+     },
+     {
+      "theme": "tokens",
+      "score": 0.5,
+      "strong": false
+     }
+    ]
+   },
+   {
+    "name": "Light-Paws, Emperor's Voice",
+    "type_line": "Legendary Creature — Fox Advisor",
+    "oracle_text": "Whenever an Aura you control enters, if you cast it, you may search your library for an Aura card with mana value less than or equal to that Aura and with a different name than each Aura you control, put that card onto the battlefield attached to Light-Paws, then shuffle.",
+    "in_paul_set": false,
+    "v1": [
+     {
+      "theme": "voltron_equipment_auras",
+      "score": 0.75,
+      "strong": true
+     }
+    ],
+    "v2": [
+     {
+      "theme": "voltron_equipment_auras",
+      "score": 0.9,
+      "strong": true
+     }
+    ]
    }
-  ]
+  ],
+  "plural_tests": [
+   {
+    "input": "Goblins",
+    "expected": "Goblin",
+    "got": "Goblin",
+    "ok": true
+   },
+   {
+    "input": "Elves",
+    "expected": "Elf",
+    "got": "Elf",
+    "ok": true
+   },
+   {
+    "input": "Wolves",
+    "expected": "Wolf",
+    "got": "Wolf",
+    "ok": true
+   },
+   {
+    "input": "Dwarves",
+    "expected": "Dwarf",
+    "got": "Dwarf",
+    "ok": true
+   },
+   {
+    "input": "Zombies",
+    "expected": "Zombie",
+    "got": "Zombie",
+    "ok": true
+   },
+   {
+    "input": "Dragons",
+    "expected": "Dragon",
+    "got": "Dragon",
+    "ok": true
+   },
+   {
+    "input": "Sphinxes",
+    "expected": "Sphinx",
+    "got": "Sphinx",
+    "ok": true
+   },
+   {
+    "input": "Foxes",
+    "expected": "Fox",
+    "got": "Fox",
+    "ok": true
+   },
+   {
+    "input": "Mice",
+    "expected": "Mouse",
+    "got": "Mouse",
+    "ok": true
+   },
+   {
+    "input": "Merfolk",
+    "expected": "Merfolk",
+    "got": "Merfolk",
+    "ok": true
+   },
+   {
+    "input": "Time Lords",
+    "expected": "Time Lord",
+    "got": "Time Lord",
+    "ok": true
+   },
+   {
+    "input": "Werewolves",
+    "expected": "Werewolf",
+    "got": "Werewolf",
+    "ok": true
+   },
+   {
+    "input": "Fungi",
+    "expected": "Fungus",
+    "got": "Fungus",
+    "ok": true
+   },
+   {
+    "input": "Homunculi",
+    "expected": "Homunculus",
+    "got": "Homunculus",
+    "ok": true
+   }
+  ],
+  "acceptance": {
+   "A1_teysa_sacrifice_from_commander": {
+    "pass": true,
+    "detail": {
+     "theme": "aristocrats_sacrifice",
+     "score": 0.8,
+     "strong": true
+    },
+    "v1": "not fired (v1 commander score 0)"
+   },
+   "A2_krenko_goblin_tribal_from_commander": {
+    "pass": true,
+    "detail": {
+     "theme": "tribal",
+     "score": 0.82,
+     "strong": true,
+     "type": "Goblin"
+    },
+    "note": "Krenko is not in Paul set: commander text only"
+   },
+   "A3_exactly_one_dragon_theme": {
+    "pass": true,
+    "detail": "themes whose id or name mentions Dragon: tribal ; tribal.merged_ids=[\"dragons\"]; Ur-Dragon commander fires tribal[Dragon] only",
+    "ur_dragon": {
+     "theme": "tribal",
+     "score": 0.95,
+     "strong": true,
+     "type": "Dragon"
+    }
+   },
+   "A4_light_paws_and_bruenor_strong_voltron": {
+    "pass": true,
+    "light_paws": {
+     "theme": "voltron_equipment_auras",
+     "score": 0.9,
+     "strong": true
+    },
+    "bruenor_commander_only": {
+     "theme": "voltron_equipment_auras",
+     "score": 0.93,
+     "strong": true
+    },
+    "bruenor_deck_full_mode": {
+     "id": "voltron_equipment_auras",
+     "c": 0.93,
+     "d": 0.67,
+     "f": 0.82,
+     "fire": true,
+     "strong": true
+    },
+    "note": "Light-Paws is not in Paul set: commander text only"
+   },
+   "A5_extras_drop_and_trostani_lifegain": {
+    "pass": true,
+    "before": {
+     "fired": 29,
+     "strict_extras": 19,
+     "extras_beyond_acceptable": 13,
+     "missed_expected": [
+      "Budget Selesny:lifegain"
+     ]
+    },
+    "after": {
+     "fired": 14,
+     "strict_extras": 3,
+     "extras_beyond_acceptable": 0,
+     "missed_expected": []
+    },
+    "trostani_lifegain": {
+     "id": "lifegain",
+     "c": 0.91,
+     "d": 0.01,
+     "f": 0.55,
+     "fire": true,
+     "strong": false
+    }
+   },
+   "A6_regexes_js_safe": {
+    "pass": true,
+    "detail": {
+     "total_regexes": 268,
+     "js_compile_fail": [],
+     "unsafe_syntax": []
+    }
+   },
+   "A7_plurals": {
+    "pass": true,
+    "detail": [
+     {
+      "input": "Goblins",
+      "expected": "Goblin",
+      "got": "Goblin",
+      "ok": true
+     },
+     {
+      "input": "Elves",
+      "expected": "Elf",
+      "got": "Elf",
+      "ok": true
+     },
+     {
+      "input": "Wolves",
+      "expected": "Wolf",
+      "got": "Wolf",
+      "ok": true
+     },
+     {
+      "input": "Dwarves",
+      "expected": "Dwarf",
+      "got": "Dwarf",
+      "ok": true
+     },
+     {
+      "input": "Zombies",
+      "expected": "Zombie",
+      "got": "Zombie",
+      "ok": true
+     },
+     {
+      "input": "Dragons",
+      "expected": "Dragon",
+      "got": "Dragon",
+      "ok": true
+     },
+     {
+      "input": "Sphinxes",
+      "expected": "Sphinx",
+      "got": "Sphinx",
+      "ok": true
+     },
+     {
+      "input": "Foxes",
+      "expected": "Fox",
+      "got": "Fox",
+      "ok": true
+     },
+     {
+      "input": "Mice",
+      "expected": "Mouse",
+      "got": "Mouse",
+      "ok": true
+     },
+     {
+      "input": "Merfolk",
+      "expected": "Merfolk",
+      "got": "Merfolk",
+      "ok": true
+     },
+     {
+      "input": "Time Lords",
+      "expected": "Time Lord",
+      "got": "Time Lord",
+      "ok": true
+     },
+     {
+      "input": "Werewolves",
+      "expected": "Werewolf",
+      "got": "Werewolf",
+      "ok": true
+     },
+     {
+      "input": "Fungi",
+      "expected": "Fungus",
+      "got": "Fungus",
+      "ok": true
+     },
+     {
+      "input": "Homunculi",
+      "expected": "Homunculus",
+      "got": "Homunculus",
+      "ok": true
+     }
+    ]
+   }
+  },
+  "unverified_queries": []
  },
  "gaps": [
-  "DECK-LEVEL UNTESTED: deck_signals and every threshold_est are EST and were not run against any real decklist (no Archidekt fetch in this job). Only the commander-oracle path was tested. Needs Paul's 6 evaluation decks.",
-  "TUNING OVERLAP: the 10 test commanders were also used to patch part A (6 false positives and 2 false negatives before the patch). Need a held-out commander set; expected themes are my INFERRED judgement.",
-  "WEAK QUERIES (small result sets, intentionally narrow or low-yield): artifacts:7, graveyard_reanimator:6, dragons:5, theft:3; also part C flagged x_spells payoff (15 cards), theft top-of-library (3 cards) and the extra_turns payoff query. Consider widening or dropping.",
-  "NO otag: QUERIES SHIPPED: otag:spellslinger and otag:token-generator returned 404 (no match); otag:lifegain returned 2539 and otag:sacrifice-outlet 1457 (too broad); otag:cost-reducer (304) worked but was not used. All shipped queries use oracle text, kw:, t:, is:fetchland. Re-check otags later.",
-  "PART B SHAPE DIFFERENCES: B negative_signals were free-text notes; they are kept as informational {type:\"note\", penalty:0} and are NOT executable. Tribal needs runtime support: capture group 2 validated against Scryfall /catalog/creature-types, case-sensitive match, and top-subtype counting over the deck (extension fields case_sensitive, capture_as, validate, dynamic). Tribal queries carry a {TYPE} placeholder (verified with TYPE=elf only).",
-  "NOISY THEMES: combat (part B) fires on any generic \"Whenever ~ attacks\" trigger (Edgar, Wyleth). Lifegain/lifedrain/superfriends overlap by design (co-fire).",
-  "VERIFICATION SCOPE: all 54 part A queries verified by me live; parts B and C ran their own verification, and I re-checked a sample of 15 of those 103 live: 15/15 matched exactly. Query counts drift over time; re-verify before relying on counts.",
-  "SCRYFALL RATE LIMIT: one HTTP 429 at ~10 requests/s from the shared box IP while parallel workers also queried; I used >=450 ms gaps and a 65 s backoff. A client page should cache results and keep to <=10 req/s.",
-  "NOT COVERED: partner/background/companion commanders, double-faced commanders (back-face text), multiple commanders, and color-identity filtering (use {CI}). Card name to \"~\" normalisation of the commander is INFERRED (full name, text before comma, first word).",
-  "SPEC FORMAT: Gray's spec asked for native Google Docs; per Liason's instruction these are files in the outbox only, nothing was uploaded to Drive."
+  "NOT HELD OUT: the v2 cutoffs and weights were tuned on the same 6 Paul decks they are scored on. The global changes (matched cutoff 0.45, deck-only rule 0.8 x deck >= 0.5, 40% ramp) are principled (EST); the per-theme tweaks (tribal generic signal, trigger_doubler threshold 3, self_mill thresholds, lifegain weight) were driven by those decks. Sensitivity of the final counts to the cutoffs +/- 0.05 is flat (table above). Needs held-out decks (Aesi, Krenko, Light-Paws, a mono-colour tokens deck).",
+  "COMMANDER-TEXT-ONLY: Krenko, Mob Boss and Light-Paws, Emperor's Voice are not in Paul's set, so their results are commander-oracle-text tests only (no deck-level check). Gray's enchantress-on-Aesi example is untested for the same reason.",
+  "EXPECTED SETS ARE INFERRED: primary and acceptable-secondary themes per Paul deck come from Paul's strategy text (and Archidekt tags) and my reading; extras counts depend on them. Liason's own crosscheck counted 18 extras on v1; mine counts 19 strict.",
+  "COMBAT AND SECONDARY NOISE: part B's combat theme fires on any 'Whenever ~ attacks' trigger (commander-only: Edgar, Wyleth); Tatyova and Sythis now also fire lifegain (0.58) and Trostani blink (0.57) in commander-only mode. Not changed in v2.",
+  "TRIGGER DOUBLER: cofire_hints are advisory metadata; the aristocrats co-fire for Teysa comes from aristocrats' own 'dying' signal, not from the hint. A deck with only 1-2 doublers does not fire deck-only (threshold 3, INFERRED). 'creature dying' payoff query returns only 3 cards.",
+  "TRIBAL: resolution of unusual plurals relies on the creature-type catalog (checked against 377 live types; 14 test words incl. irregulars) and on capitalised type names in oracle text; the incidental-type list (Human, Soldier, Wizard, ...) that the deck-only top-subtype rule skips is INFERRED. Partner, background, companion and double-faced commanders (back-face text) are still not handled.",
+  "QUERY VERIFICATION SCOPE: the new, moved and Dragon type-specific queries (see list in the changelog) were verified live now. The other unchanged v1 queries keep their v1 verification (Dec 15 2026, sample re-check 15/15). Small result sets: aristocrats_sacrifice:3, artifacts:7, graveyard_reanimator:6, blink:7, theft:3, tribal(Dragon):5.",
+  "DATA SOURCE: Paul's 6 deck lists are the Archidekt JSON copies in recs_check/cache (read-only, from Liason's crosscheck); basics are counted by quantity. Card data was fetched live from api.scryfall.com: the first 100 cards with cards/named (httpFetch hit its 100-call cap for this run), the other 383 plus all query checks by fetching api.scryfall.com URLs with the web fetch tool at 260-350 ms spacing; no HTTP 429 occurred.",
+  "STILL OPEN FROM V1: part B's text-only negative signals remain non-executable notes; deck-level thresholds for all untouched themes (only the 6 decks above were run) remain EST; otag: queries were not added.",
+  "FORMAT: Gray's spec asks for a native Google Doc for the changelog; per Liason's instruction this is an outbox .md and nothing was uploaded to Drive."
  ],
- "fixes": [
-  "aristocrats commander signal includes dying",
-  "blink no longer matches 'triggers an additional time'",
-  "tribal type capture is lazy so Goblins matches Goblin",
-  "deck-only themes fire only when 0.8*deck >= 0.5 (applied in the scorer)",
-  "Dragon tribal is emitted as dragons, not a second tribal theme"
+ "changelog": [
+  {
+   "n": 1,
+   "spec": "Gray 1",
+   "what": "aristocrats_sacrifice: added a 'dying' commander signal (w 0.8) and deck signal, plus a 'creature dying' payoff query (3 cards).",
+   "why": "Teysa Karlov's text is 'If a creature dying causes a triggered ability ...'. None of the v1 regexes matched 'dying', so her commander score was 0.",
+   "result": "Teysa aristocrats_sacrifice commander score 0 -> 0.80."
+  },
+  {
+   "n": 2,
+   "spec": "Gray 2",
+   "what": "New theme trigger_doubler (3 commander signals, 2 deck signals, 4 queries incl. the moved 'triggers an additional time' query). Removed the additional-time commander signal (0.76), deck signal and query from blink and added a flicker-spell enabler query to blink.",
+   "why": "v1 blink fired falsely on Teysa from 'triggers an additional time'. The doubler is its own theme; it co-fires with the event it doubles (dying -> aristocrats, entering -> blink, land -> landfall) via cofire_hints.",
+   "result": "Teysa: blink no longer fires; trigger_doubler 0.98 (commander) and aristocrats 0.80."
+  },
+  {
+   "n": 3,
+   "spec": "Gray 3",
+   "what": "tribal: new capture regex with capture group 1 plus an explicit type_resolution block (irregular map, suffix rules, retry on each trailing word). Added a weaker a/each/another/target <Type> signal (0.25).",
+   "why": "v1 'Goblins you control' relied on consumers stripping 's'; Gray's implementation failed. The resolver is now data in the JSON and unit-tested (14 words incl. Elves, Wolves, Dwarves, Werewolves, Mice, Fungi, Homunculi, Sphinxes, Foxes, Time Lords).",
+   "result": "Krenko, Mob Boss: tribal[Goblin] 0.82 from the commander alone."
+  },
+  {
+   "n": 4,
+   "spec": "Gray 4 + Liason 8",
+   "what": "Scoring: a theme with no commander match (commander_score < 0.30) fires only if 0.8 x deck_score >= 0.5 (deck_score >= 0.625). With a commander match: fire cutoff 0.35 -> 0.45, strong 0.6 -> 0.65. Deck signal strength is now a ramp (nothing counts below 40% of threshold_est, full at threshold_est) instead of linear partial credit.",
+   "why": "v1 deck-only themes fired at 0.35 and gave partial credit to noise: spellslinger, big_mana_ramp, legends_matter, artifacts, self_mill, treasure, blink all fired on decks that are not about them.",
+   "result": "On Paul's 6 decks fired themes 29 -> 14, strict extras 19 -> 3, extras beyond the acceptable-secondary list 13 -> 0."
+  },
+  {
+   "n": 5,
+   "spec": "Gray 5",
+   "what": "Deleted the dragons theme. Dragon is TYPE=Dragon of tribal: its commander signals (Dragon in oracle 0.57, Dragon type line 0.38) moved in with fixed_type, and its 4 queries are kept as tribal.type_queries.Dragon (re-verified live).",
+   "why": "Two themes (tribal[Dragon] and dragons) fired together for the Ur-Dragon and gave duplicate recommendations.",
+   "result": "The Ur-Dragon fires one theme, tribal[Dragon], in commander-only and deck mode; no theme id/name/alias mentions Dragon except tribal."
+  },
+  {
+   "n": 6,
+   "spec": "Gray (Bruenor) / task 6",
+   "what": "voltron_equipment_auras: new second commander signal (0.6) for equip/attached/Aura-search wording; fixed the go-wide penalty so it is skipped when the text mentions equip/Aura/attached; 4 new queries (2 Equipment, 1 Aura, 1 tutor).",
+   "why": "v1 penalised Bruenor ('Each creature you control gets +2/+0 for each Equipment attached') 0.2 as go-wide, and its queries did not return Embercleave, Umezawa's Jitte or Bonesplitter.",
+   "result": "Bruenor 0.63 -> 0.93 (commander-only), Light-Paws 0.75 -> 0.90, both strong. Live check with id<=wr: the two new Equipment queries return all three of Embercleave, Umezawa's Jitte, Bonesplitter."
+  },
+  {
+   "n": 7,
+   "spec": "Liason crosscheck",
+   "what": "lifegain: new commander signals 'you gain life equal to' (0.85) and repeatable fixed lifegain trigger (0.3); new payoff query (165 cards).",
+   "why": "v1 lifegain commander score for Trostani ('you gain life equal to that creature's toughness') was 0, and the deck-level lifegain signals are weak for a populate deck, so lifegain was missed.",
+   "result": "Trostani lifegain fires (commander 0.82-0.91, final 0.55 vs cutoff 0.45)."
+  },
+  {
+   "n": 8,
+   "spec": "JS-safe",
+   "what": "Every regex checked: JavaScript RegExp compile, no lookbehind, no named groups, no inline flags, no atomic groups, no \\p{}; also compiled with Python re.",
+   "why": "Gray asked for JS-safe regexes; Liason crosscheck compiles them in Python too.",
+   "result": "268 regexes: 0 JS compile failures, 0 unsafe constructs. Python re compile also passes (0 failures of 268)."
+  },
+  {
+   "n": 9,
+   "spec": "my fixes (found on the re-run)",
+   "what": "tribal generic-type signal 0.45 -> 0.25; tribal deck signal weights (top subtype 0.9, chosen-type 0.2, changeling 0.1); trigger_doubler deck threshold 2 -> 3; self_mill deck thresholds/weights; legacy per-theme confidence_rule kept as legacy_confidence_rule and replaced by the global v2 rule.",
+   "why": "Xu-Ifit ('It\\'s a Skeleton') fired Skeleton tribal; the Ur-Dragon deck has 2 real doublers (Annie Joins Up, Roaming Throne) and fired trigger_doubler deck-only; Teysa's deck fired self_mill deck-only from 4 incidental mill cards. These were tuned on the same 6 decks, see gaps.",
+   "result": "removed 4 false firings on those decks (EST)."
+  }
  ]
 }

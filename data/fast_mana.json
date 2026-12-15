@@ -34,5 +34,5 @@
   "Tolarian Academy",
   "Mox Tantalite"
  ],
- "policy": "Block every fast-mana permanent except Sol Ring. The 12 WotC Permanent Fast Mana cards plus also_blocked. Sol Ring is not on either list."
+ "policy": "Block every fast-mana permanent except Sol Ring. Dave's 15 other permanents are already in this list. Rituals and Spirit Guides are not permanents, so they are not blocked."
 }

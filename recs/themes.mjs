@@ -158,7 +158,10 @@ export function detectThemes(commander, deckCards, themes, creatureTypes) {
     const signals = theme.deck_signals.filter((sig) => !sig.dynamic);
     const primary = signals.reduce((best, sig) => ((sig.weight || 0) > (best.weight || 0) ? sig : best), signals[0]);
     const tagged = nonland.filter((card) => (card.th || []).includes(theme.id)).length;
-    let deckScore = primary ? Math.min(1, tagged / (primary.threshold_est || 1)) : 0;
+    const threshold = (primary && primary.threshold_est) || 1;
+    let strength = tagged / threshold;
+    if (threshold >= 5) strength = clamp((tagged - 0.4 * threshold) / (0.6 * threshold));
+    let deckScore = Math.min(1, Math.max(0, strength));
     if (theme.id === "tribal" && tribalType) {
       const count = nonland.filter((card) => (card.s || []).includes(tribalType)).length;
       deckScore = Math.max(deckScore, Math.min(1, count / 12));
@@ -168,13 +171,12 @@ export function detectThemes(commander, deckCards, themes, creatureTypes) {
       if (!sig._rx || sig.type === "note") continue;
       if (sig._rx.test(oracle)) penalty += sig.penalty || 0;
     }
-    const deckOnly = commanderScore < 0.35;
-    const final = deckOnly ? 0.8 * deckScore : clamp(0.6 * commanderScore + 0.4 * deckScore - penalty);
-    const saturated = deckScore >= 1;
-    const share = nonland.length ? tagged / nonland.length : 0;
-    const cutoff = deckOnly ? 0.5 : 0.35;
-    // Two cards can saturate a tiny threshold. A deck-only theme also has to be a real slice of the list.
-    if (final >= cutoff && (!deckOnly || (saturated && share >= 0.15))) {
+    const matched = commanderScore >= 0.30;
+    const final = matched
+      ? clamp(0.6 * commanderScore + 0.4 * deckScore - penalty)
+      : Math.max(0, 0.8 * deckScore - penalty);
+    const cutoff = matched ? 0.45 : 0.50;
+    if (final >= cutoff) {
       fired.push({ id: theme.id, name: theme.name, weight: Math.round(final * 100) / 100 });
     }
   }

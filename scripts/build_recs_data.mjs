@@ -146,6 +146,13 @@ function refineRoles(tagged, text, tl) {
     roles.add("storm");
   }
   if (/\bcreates? [^.]{0,50}token/i.test(bare)) roles.add("token_maker");
+  const tokenClauses = bare.split(/[.]/).filter((part) => /\bcreates?\b/i.test(part) && /\btoken/i.test(part));
+  if (tokenClauses.length && tokenClauses.every((part) => /\b(?:treasure|food)\b/i.test(part) && !/\bcreature\b|\d\/\d/i.test(part))) {
+    roles.delete("token_maker");
+  }
+  if (roles.has("recursion") && /return this card|return cardname|cast this spell from (?:your|a) graveyard/i.test(bare) && !/return [^.]*\bcards?\b[^.]*graveyard/i.test(bare)) {
+    roles.delete("recursion");
+  }
   const auraPump = /Aura/.test(tl) && /enchanted creature (?:gets|has|gains)/i.test(bare);
   const equipPump = /Equipment/.test(tl) && /equipped creature (?:gets|has|gains)/i.test(bare);
   if (auraPump || equipPump) {
@@ -155,7 +162,7 @@ function refineRoles(tagged, text, tl) {
   if (/double the power of target creature|double target creature's power/i.test(bare)) roles.add("voltron_wincon");
   if (/create[s]? [^.]{0,40}treasure/i.test(bare) && !/\{t\}: add|add \{/i.test(bare)) roles.delete("ramp");
   if (/spells (?:you cast )?cost \{/i.test(bare) && !/\{t\}: add/i.test(bare)) roles.delete("ramp");
-  const order = ["counterspell", "tutor", "wipe", "removal", "protection", "copy", "storm", "token_maker", "voltron_wincon", "wincon", "payoff", "ramp", "draw", "land"];
+  const order = ["counterspell", "tutor", "wipe", "removal", "protection", "copy", "storm", "token_maker", "voltron_wincon", "wincon", "payoff", "ramp", "draw", "recursion", "land"];
   let primary = tagged.role;
   if (!roles.has(primary)) primary = order.find((role) => roles.has(role)) || "other";
   if (primary === "land" && !roles.has("land") && /\bLand\b/.test(tl.split(" // ")[0])) {

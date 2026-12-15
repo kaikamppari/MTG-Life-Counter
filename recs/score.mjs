@@ -20,7 +20,7 @@ const ROLE_LABEL = {
   protection: "protection", recursion: "recursion", counterspell: "counterspells",
   wincon: "win conditions", copy: "spell copy", land: "lands", fixing: "mana fixing",
   utility_land: "utility lands", token_maker: "token makers", payoff: "payoffs",
-  voltron_wincon: "equipment and auras", storm: "storm",
+  voltron_wincon: "equipment and auras", storm: "storm", recursion: "recursion",
 };
 const THEME_LABEL = {
   spell_copy: "spell copying", spell_cast_trigger: "cast triggers", cost_reduction: "spell cost reduction",
@@ -83,6 +83,7 @@ function strongText(produces) {
 export function parseDeckText(text) {
   const commanders = [];
   const cards = [];
+  const maybeboard = [];
   let section = "main";
   for (const raw of String(text || "").split(/\r?\n/)) {
     const line0 = raw.trim();
@@ -91,7 +92,8 @@ export function parseDeckText(text) {
     if (head || line0.startsWith("[")) {
       const hdr = (head ? head[1] : line0.replace(/^\[|\]$/g, "")).trim().toLowerCase();
       if (hdr.startsWith("commander")) section = "commander";
-      else if (hdr === "sideboard" || hdr === "maybeboard" || hdr === "maybe") section = "skip";
+      else if (hdr === "sideboard") section = "skip";
+      else if (hdr === "maybeboard" || hdr === "maybe") section = "maybe";
       else section = "main";
       continue;
     }
@@ -108,9 +110,10 @@ export function parseDeckText(text) {
     }
     name = name.replace(/\s*\([A-Za-z0-9]{2,8}\)\s*[\w*-]*\s*$/, "").split("|")[0].trim();
     if (!name || /^[-=]{3,}$/.test(name)) continue;
-    (isCmdr ? commanders : cards).push({ name, qty: qty > 0 ? qty : 1 });
+    const bucket = isCmdr ? commanders : section === "maybe" ? maybeboard : cards;
+    bucket.push({ name, qty: qty > 0 ? qty : 1 });
   }
-  return { commanders, cards };
+  return { commanders, cards, maybeboard };
 }
 
 function syntheticBasic(name) {
@@ -213,7 +216,7 @@ function lookup(db, name) {
 function deckHas(names, name) {
   return names.has(norm(name)) || names.has(norm(front(name)));
 }
-const BLOCK_HARD = 1 | 4 | 32;
+const BLOCK_HARD = 1 | 4 | 8 | 32;
 const BLOCK_TEMPLATE = 16;
 
 function cardBlob(card) {
@@ -379,7 +382,7 @@ function blockHits(db, card, partners, deckRows) {
     const key = String(row.id) + "|" + norm(row.other);
     if (seen.has(key)) continue;
     seen.add(key);
-    reasons.push(`Combos with ${row.other}.`);
+    reasons.push(`Two-card combo (bracket 3 bans) with ${row.other}.`);
   }
   return { reasons: [...new Set(reasons)], warnings: [] };
 }
@@ -424,6 +427,8 @@ export function recommend(deck, db, options = {}) {
   const mainRows = [];
   const unmatched = missingCmd.slice();
   const commanderKeys = new Set((deck.commanders || []).flatMap((name) => [norm(name), norm(front(name))]));
+  const maybeNames = (deck.maybeboard || []).map((entry) => (typeof entry === "string" ? entry : entry.name)).filter(Boolean);
+  const maybeKeys = new Set(maybeNames.flatMap((name) => [norm(name), norm(front(name))]));
   for (const entry of deck.cards || []) {
     if (commanderKeys.has(norm(entry.name)) || commanderKeys.has(norm(front(entry.name)))) continue;
     const row = lookup(db, entry.name);
@@ -785,7 +790,7 @@ export function recommend(deck, db, options = {}) {
     if (SKIP_REC(card)) continue;
     if (isBanned(db, card)) continue;
     if ([...(card.ci || "")].some((ch) => !deckIdentity.has(ch))) continue;
-    if (deckHas(inDeck, card.n)) continue;
+    if (deckHas(inDeck, card.n) || maybeKeys.has(norm(card.n)) || maybeKeys.has(norm(front(card.n)))) continue;
     const scored = scoreCard(card);
     const onTheme = !!scored.themeHit;
     if (!scored.reason && !onTheme && scored.trap !== 0 && !scored.two.length && !scored.loops.length) continue;
@@ -1016,6 +1021,7 @@ export function recommend(deck, db, options = {}) {
       themes: jeff.themes,
       tribes: [...tribe].sort(),
       plan: planSentence(commanders[0], constraints, themeW),
+      maybeboard: maybeNames,
     },
     weights: W,
     sources: {

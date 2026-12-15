@@ -218,6 +218,9 @@ function renderSummary() {
   if (deck.scryfall_flag_disagrees && deck.scryfall_flag_disagrees.length) {
     lines.push("Scryfall's game_changer flag disagrees with the Dec 14 list for: " + deck.scryfall_flag_disagrees.join(", ") + ". The Dec 14 list is what this page uses.");
   }
+  if (deck.maybeboard && deck.maybeboard.length) {
+    lines.push("Already in your maybeboard, so not recommended: " + deck.maybeboard.join(", ") + ".");
+  }
   if (deck.unmatched_cards && deck.unmatched_cards.length) {
     lines.push("Not in the card snapshot, so they were not tagged: " + deck.unmatched_cards.join(", ") + ".");
   }
@@ -357,6 +360,7 @@ async function run() {
     url: idMatch ? "https://archidekt.com/decks/" + idMatch[1] : "",
     commanders: parsed.commanders.map((row) => row.name),
     cards: parsed.cards,
+    maybeboard: (parsed.maybeboard || []).map((row) => row.name),
   };
   const bracket = bracketLocked ? bracketPick : undefined;
   result = recommend(lastDeck, db, { bracket, top: 120, cuts: 5, keepers });

@@ -16,6 +16,7 @@
   "token_maker",
   "voltron_wincon",
   "payoff",
+  "recursion",
   "wincon",
   "other"
  ],
@@ -32,7 +33,8 @@
   "wincon",
   "payoff",
   "ramp",
-  "draw"
+  "draw",
+  "recursion"
  ],
  "engine": {
   "preprocess": {
@@ -388,7 +390,31 @@
    "field": "oracle_text",
    "flags": "i",
    "pattern": "\\bcreates? [^.]{0,50}token",
-   "comment": "Makes a token. Treasure makers are tokens, not ramp."
+   "comment": "Makes a token. Treasure-only and Food-only makers are removed in the build."
+  },
+  {
+   "id": "removal-bounce",
+   "role": "removal",
+   "field": "oracle_text",
+   "flags": "i",
+   "pattern": "return (?:up to one )?target (?![^.\\n]*\\byou control\\b)[^.\\n]{0,50}\\b(?:creature|permanent|artifact|enchantment|planeswalker)\\b[^.\\n]{0,40} to (?:its|their) owner",
+   "comment": "Bounce an opponent's permanent. No lookbehind."
+  },
+  {
+   "id": "removal-shuffle",
+   "role": "removal",
+   "field": "oracle_text",
+   "flags": "i",
+   "pattern": "owner of target [^.\\n]{0,40}permanent shuffles it into|put target (?![^.\\n]*\\byou control\\b)[^.\\n]{0,40}(?:creature|permanent)[^.\\n]{0,30} on (?:top|the bottom) of (?:its|their) owner",
+   "comment": "Tuck or shuffle an opponent's permanent."
+  },
+  {
+   "id": "recursion-text",
+   "role": "recursion",
+   "field": "oracle_text",
+   "flags": "i",
+   "pattern": "\\b(?:return|put)s? [^.\\n]{0,60}\\bcards?\\b[^.\\n]{0,40}from (?:your|a|any|their) graveyards?[^.\\n]{0,40}(?:to (?:your|its owner's|their) hand|onto the battlefield|to the battlefield)|you may (?:play|cast) [^.\\n]{0,40}from (?:your|a) graveyard",
+   "comment": "Brings a card back from a graveyard. Self-only returns are dropped in the build."
   },
   {
    "id": "storm-text",
