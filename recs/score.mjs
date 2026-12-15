@@ -781,7 +781,7 @@ export function recommend(deck, db, options = {}) {
     }
     if (gateResult.reasons.length) {
       const onlyCap = gateResult.reasons.every((reason) => /Game Changer/.test(reason));
-      if (onlyCap && !kalamaxNever(item.card)) gcSwapPool.push(item);
+      if (onlyCap && gcNames.length >= caps.gc && !kalamaxNever(item.card)) gcSwapPool.push(item);
       else if (excluded.length < 80 && (item.scored.score >= 25 || gateResult.reasons.some((reason) => /Two-card combo|Fast mana|Loop a tutor|Not suggested for Kalamax|Extra-turn/.test(reason)))) {
         excluded.push({ name: item.card.n, score: Math.round(item.scored.score * 10) / 10, reasons: gateResult.reasons });
       }

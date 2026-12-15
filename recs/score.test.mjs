@@ -76,6 +76,8 @@ test("Bracket 3 blocks fast mana and combo cards, and shows Game Changers as swa
   assert.match(excluded.get("Reverberate"), /Kalamax|Alania/);
   assert.match(excluded.get("Dualcaster Mage"), /Snap/);
   assert.match(excluded.get("Narset's Reversal"), /Twinning Staff/);
+  assert.ok(swaps.size > 0);
+  assert.match([...swaps.values()][0], /Cyclonic Rift/);
   assert.equal(swaps.has("Mystical Tutor"), false);
   assert.equal(swaps.has("Force of Will"), false);
   assert.equal(swaps.has("Fierce Guardianship"), false);
@@ -240,6 +242,7 @@ test("Paul's six decks: recall@50 is reported and no never-list card is recommen
     assert.deepEqual(bad, [], deck.commanders[0] + " recommended a never-list card");
     const gcInRecs = out.recommendations.filter((card) => card.is_game_changer).length;
     assert.ok(out.deck.game_changers_in_deck + gcInRecs <= 3, deck.commanders[0] + " Game Changers " + gcInRecs);
+    if (!out.deck.game_changers_in_deck) assert.equal((out.gc_swaps || []).length, 0, deck.commanders[0] + " swap section");
   }
   console.log(lines.join("\n"));
 });
