@@ -1,0 +1,859 @@
+{
+ "id": "1536180",
+ "name": "Orzhov Aristocrats (Teysa Karlov)",
+ "url": "https://archidekt.com/decks/1536180",
+ "commanders": [
+  "Teysa Karlov"
+ ],
+ "cards": [
+  {
+   "name": "Teysa Karlov",
+   "qty": 1,
+   "categories": [
+    "Commander",
+    "Creature",
+    "Life Gain"
+   ]
+  },
+  {
+   "name": "Vault of Champions",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Fetid Heath",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Shattered Sanctum",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Orzhov Signet",
+   "qty": 1,
+   "categories": [
+    "Mana",
+    "Artifact",
+    "Mana: Colored"
+   ]
+  },
+  {
+   "name": "Excise the Imperfect",
+   "qty": 1,
+   "categories": [
+    "Removal",
+    "Removal: Noncreature",
+    "Removal: Creature",
+    "Instant",
+    "Creature Token"
+   ]
+  },
+  {
+   "name": "Silent Clearing",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Card Adv: Single-use",
+    "Life Loss (Self)"
+   ]
+  },
+  {
+   "name": "Despark",
+   "qty": 1,
+   "categories": [
+    "Removal",
+    "Removal: Noncreature",
+    "Removal: Creature",
+    "Instant"
+   ]
+  },
+  {
+   "name": "Generous Gift",
+   "qty": 1,
+   "categories": [
+    "Removal",
+    "Creature Token",
+    "Instant",
+    "Removal: Creature",
+    "Removal: Noncreature"
+   ]
+  },
+  {
+   "name": "Swords to Plowshares",
+   "qty": 1,
+   "categories": [
+    "Removal",
+    "Instant",
+    "Life Gain",
+    "Removal: Creature"
+   ]
+  },
+  {
+   "name": "Blight Mound",
+   "qty": 1,
+   "categories": [
+    "Creature Token",
+    "Enchantment",
+    "Life Gain",
+    "LTB: Nontoken"
+   ]
+  },
+  {
+   "name": "Takenuma, Abandoned Mire",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Card Adv: Single-use",
+    "GY Recursion"
+   ]
+  },
+  {
+   "name": "City of Brass",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Life Loss (Self)"
+   ]
+  },
+  {
+   "name": "Caves of Koilos",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Life Loss (Self)"
+   ]
+  },
+  {
+   "name": "Anguished Unmaking",
+   "qty": 1,
+   "categories": [
+    "Removal",
+    "Instant",
+    "Life Loss (Self)",
+    "Removal: Creature",
+    "Removal: Noncreature"
+   ]
+  },
+  {
+   "name": "Tainted Field",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Mana Confluence",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Life Loss (Self)"
+   ]
+  },
+  {
+   "name": "Marionette Apprentice",
+   "qty": 1,
+   "categories": [
+    "Life Loss (Opponent)",
+    "Creature",
+    "LTB: General",
+    "Creature Token"
+   ]
+  },
+  {
+   "name": "Bloodsoaked Champion",
+   "qty": 1,
+   "categories": [
+    "Creature: Fodder",
+    "Creature",
+    "Creature: Toughness = 1",
+    "GY Recursion"
+   ]
+  },
+  {
+   "name": "Read the Bones",
+   "qty": 1,
+   "categories": [
+    "Card Advantage",
+    "Card Adv: Single-use",
+    "Life Loss (Self)",
+    "Sorcery"
+   ]
+  },
+  {
+   "name": "Diresight",
+   "qty": 1,
+   "categories": [
+    "Card Advantage",
+    "Card Adv: Single-use",
+    "Life Loss (Self)",
+    "Sorcery"
+   ]
+  },
+  {
+   "name": "Funeral Room // Awakening Hall",
+   "qty": 1,
+   "categories": [
+    "Life Loss (Opponent)",
+    "Enchantment",
+    "Life Gain",
+    "LTB: General",
+    "GY Recursion"
+   ]
+  },
+  {
+   "name": "Mind Stone",
+   "qty": 1,
+   "categories": [
+    "Mana",
+    "Artifact",
+    "Mana: Colorless",
+    "Card Adv: Single-use"
+   ]
+  },
+  {
+   "name": "The Soul Stone",
+   "qty": 1,
+   "categories": [
+    "Mana",
+    "Artifact",
+    "Mana: Colored",
+    "GY Recursion"
+   ]
+  },
+  {
+   "name": "Bleachbone Verge",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Dark Prophecy",
+   "qty": 1,
+   "categories": [
+    "Card Advantage",
+    "Card Adv: Repeatable",
+    "Enchantment",
+    "Life Loss (Self)",
+    "LTB: General"
+   ]
+  },
+  {
+   "name": "Castle Locthwain",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Card Adv: Repeatable",
+    "Life Loss (Self)"
+   ]
+  },
+  {
+   "name": "Grim Haruspex",
+   "qty": 1,
+   "categories": [
+    "Card Advantage",
+    "Card Adv: Repeatable",
+    "LTB: Nontoken",
+    "Creature"
+   ]
+  },
+  {
+   "name": "Spymaster's Vault",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Card Adv: Repeatable"
+   ]
+  },
+  {
+   "name": "Vengeful Bloodwitch",
+   "qty": 1,
+   "categories": [
+    "Life Loss (Opponent)",
+    "LTB: General",
+    "Life Gain",
+    "Creature",
+    "Creature: Toughness = 1"
+   ]
+  },
+  {
+   "name": "Skullclamp",
+   "qty": 1,
+   "categories": [
+    "Card Advantage",
+    "Card Adv: Repeatable",
+    "Sacrifice Outlet",
+    "Artifact",
+    "LTB: General"
+   ]
+  },
+  {
+   "name": "Sign in Blood",
+   "qty": 1,
+   "categories": [
+    "Card Advantage",
+    "Card Adv: Single-use",
+    "Life Loss (Opponent)",
+    "Life Loss (Self)",
+    "Sorcery"
+   ]
+  },
+  {
+   "name": "Insatiable Avarice",
+   "qty": 1,
+   "categories": [
+    "Card Advantage",
+    "Card Adv: Single-use",
+    "Life Loss (Self)",
+    "Sorcery",
+    "Life Loss (Opponent)"
+   ]
+  },
+  {
+   "name": "Night's Whisper",
+   "qty": 1,
+   "categories": [
+    "Card Advantage",
+    "Card Adv: Single-use",
+    "Sorcery",
+    "Life Loss (Self)"
+   ]
+  },
+  {
+   "name": "Umbral Collar Zealot",
+   "qty": 1,
+   "categories": [
+    "Sacrifice Outlet",
+    "Creature",
+    "Card Adv: Repeatable"
+   ]
+  },
+  {
+   "name": "Agent Venom",
+   "qty": 1,
+   "categories": [
+    "Card Advantage",
+    "Creature",
+    "LTB: Nontoken",
+    "Card Adv: Repeatable",
+    "Life Loss (Self)"
+   ]
+  },
+  {
+   "name": "Path to Exile",
+   "qty": 1,
+   "categories": [
+    "Removal",
+    "Removal: Creature",
+    "Mana: Colored",
+    "Instant"
+   ]
+  },
+  {
+   "name": "Phyrexian Altar",
+   "qty": 1,
+   "categories": [
+    "Sacrifice Outlet",
+    "Mana: Colored",
+    "Artifact"
+   ]
+  },
+  {
+   "name": "Ashnod's Altar",
+   "qty": 1,
+   "categories": [
+    "Sacrifice Outlet",
+    "Mana: Colorless",
+    "Artifact"
+   ]
+  },
+  {
+   "name": "Arcane Signet",
+   "qty": 1,
+   "categories": [
+    "Mana",
+    "Artifact",
+    "Mana: Colored"
+   ]
+  },
+  {
+   "name": "Sifter of Skulls",
+   "qty": 1,
+   "categories": [
+    "Creature Token",
+    "LTB: Nontoken",
+    "Mana: Colorless",
+    "Creature"
+   ]
+  },
+  {
+   "name": "Fellwar Stone",
+   "qty": 1,
+   "categories": [
+    "Mana",
+    "Artifact",
+    "Mana: Colored"
+   ]
+  },
+  {
+   "name": "Talisman of Hierarchy",
+   "qty": 1,
+   "categories": [
+    "Mana",
+    "Artifact",
+    "Life Loss (Self)",
+    "Mana: Colored",
+    "Mana: Colorless"
+   ]
+  },
+  {
+   "name": "Pitiless Plunderer",
+   "qty": 1,
+   "categories": [
+    "Mana",
+    "Creature",
+    "LTB: General",
+    "Mana: Colored"
+   ]
+  },
+  {
+   "name": "Command Tower",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Isolated Chapel",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Deadly Dispute",
+   "qty": 1,
+   "categories": [
+    "Card Advantage",
+    "Instant",
+    "Card Adv: Single-use",
+    "Sacrifice (One-time)",
+    "Mana: Colored"
+   ]
+  },
+  {
+   "name": "Village Rites",
+   "qty": 1,
+   "categories": [
+    "Card Advantage",
+    "Card Adv: Single-use",
+    "Sacrifice (One-time)",
+    "Instant"
+   ]
+  },
+  {
+   "name": "Bastion of Remembrance",
+   "qty": 1,
+   "categories": [
+    "Life Loss (Opponent)",
+    "Creature Token",
+    "Enchantment",
+    "Life Gain",
+    "LTB: General"
+   ]
+  },
+  {
+   "name": "The Meathook Massacre",
+   "qty": 1,
+   "categories": [
+    "Life Loss (Opponent)",
+    "Enchantment",
+    "Life Gain",
+    "Removal: Creature",
+    "LTB: General",
+    "LTB: Opponent"
+   ]
+  },
+  {
+   "name": "Cult Conscript",
+   "qty": 1,
+   "categories": [
+    "Creature: Fodder",
+    "Creature: Toughness = 1",
+    "Creature",
+    "GY Recursion"
+   ]
+  },
+  {
+   "name": "Viscera Seer",
+   "qty": 1,
+   "categories": [
+    "Sacrifice Outlet",
+    "Creature",
+    "Creature: Toughness = 1"
+   ]
+  },
+  {
+   "name": "Oathsworn Vampire",
+   "qty": 1,
+   "categories": [
+    "Creature: Fodder",
+    "Creature",
+    "GY Recursion"
+   ]
+  },
+  {
+   "name": "Timeline Culler",
+   "qty": 1,
+   "categories": [
+    "Creature: Fodder",
+    "Creature",
+    "Life Loss (Self)",
+    "GY Recursion"
+   ]
+  },
+  {
+   "name": "Al Bhed Salvagers",
+   "qty": 1,
+   "categories": [
+    "Life Loss (Opponent)",
+    "Creature",
+    "LTB: General",
+    "Life Gain"
+   ]
+  },
+  {
+   "name": "Warren Soultrader",
+   "qty": 1,
+   "categories": [
+    "Sacrifice Outlet",
+    "Mana: Colored",
+    "Life Loss (Self)",
+    "Creature"
+   ]
+  },
+  {
+   "name": "Carrion Feeder",
+   "qty": 1,
+   "categories": [
+    "Sacrifice Outlet",
+    "Creature",
+    "Creature: Toughness = 1"
+   ]
+  },
+  {
+   "name": "Forsaken Miner",
+   "qty": 1,
+   "categories": [
+    "Creature: Fodder",
+    "GY Recursion",
+    "Creature"
+   ]
+  },
+  {
+   "name": "Nether Traitor",
+   "qty": 1,
+   "categories": [
+    "Creature: Fodder",
+    "Creature",
+    "Creature: Toughness = 1",
+    "LTB: General",
+    "GY Recursion"
+   ]
+  },
+  {
+   "name": "Reassembling Skeleton",
+   "qty": 1,
+   "categories": [
+    "Creature: Fodder",
+    "GY Recursion",
+    "Creature: Toughness = 1",
+    "Creature"
+   ]
+  },
+  {
+   "name": "Bartolom\u00e9 del Presidio",
+   "qty": 1,
+   "categories": [
+    "Sacrifice Outlet",
+    "Creature",
+    "Creature: Toughness = 1"
+   ]
+  },
+  {
+   "name": "Cruel Celebrant",
+   "qty": 1,
+   "categories": [
+    "Life Loss (Opponent)",
+    "Creature",
+    "Life Gain",
+    "LTB: General",
+    "LTB: Self"
+   ]
+  },
+  {
+   "name": "Anafenza, Unyielding Lineage",
+   "qty": 1,
+   "categories": [
+    "Creature Token",
+    "Creature"
+   ]
+  },
+  {
+   "name": "Athreos, God of Passage",
+   "qty": 1,
+   "categories": [
+    "Life Loss (Opponent)",
+    "LTB: Nontoken",
+    "Enchantment",
+    "Creature"
+   ]
+  },
+  {
+   "name": "Blood Artist",
+   "qty": 1,
+   "categories": [
+    "Life Loss (Opponent)",
+    "Creature: Toughness = 1",
+    "Life Gain",
+    "Creature",
+    "LTB: Opponent",
+    "LTB: Self",
+    "LTB: General"
+   ]
+  },
+  {
+   "name": "Midnight Reaper",
+   "qty": 1,
+   "categories": [
+    "Card Advantage",
+    "Card Adv: Repeatable",
+    "Creature",
+    "LTB: Self",
+    "Life Loss (Self)",
+    "LTB: Nontoken"
+   ]
+  },
+  {
+   "name": "Elas il-Kor, Sadistic Pilgrim",
+   "qty": 1,
+   "categories": [
+    "Life Loss (Opponent)",
+    "LTB: General",
+    "Life Gain",
+    "Creature"
+   ]
+  },
+  {
+   "name": "Zulaport Cutthroat",
+   "qty": 1,
+   "categories": [
+    "Life Loss (Opponent)",
+    "LTB: Self",
+    "LTB: General",
+    "Life Gain",
+    "Creature: Toughness = 1",
+    "Creature"
+   ]
+  },
+  {
+   "name": "Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel",
+   "qty": 1,
+   "categories": [
+    "Life Loss (Opponent)",
+    "Creature",
+    "Sacrifice Outlet",
+    "LTB: General",
+    "Card Adv: Repeatable",
+    "Life Gain",
+    "LTB: Opponent"
+   ]
+  },
+  {
+   "name": "Pawn of Ulamog",
+   "qty": 1,
+   "categories": [
+    "Creature Token",
+    "LTB: Self",
+    "LTB: Nontoken",
+    "Mana: Colorless",
+    "Creature"
+   ]
+  },
+  {
+   "name": "Susurian Voidborn",
+   "qty": 1,
+   "categories": [
+    "Life Loss (Opponent)",
+    "Creature",
+    "LTB: General",
+    "Life Gain"
+   ]
+  },
+  {
+   "name": "Luminous Broodmoth",
+   "qty": 1,
+   "categories": [
+    "Creature Token",
+    "LTB: Nontoken",
+    "Creature"
+   ]
+  },
+  {
+   "name": "Teysa, Orzhov Scion",
+   "qty": 1,
+   "categories": [
+    "Creature Token",
+    "Removal: Creature",
+    "Creature",
+    "LTB: General",
+    "Sacrifice Outlet"
+   ]
+  },
+  {
+   "name": "Elenda, the Dusk Rose",
+   "qty": 1,
+   "categories": [
+    "Creature Token",
+    "LTB: General",
+    "Creature",
+    "Creature: Toughness = 1",
+    "LTB: Self",
+    "Life Gain",
+    "Creature: Fodder"
+   ]
+  },
+  {
+   "name": "Yawgmoth, Thran Physician",
+   "qty": 1,
+   "categories": [
+    "Sacrifice Outlet",
+    "Card Adv: Repeatable",
+    "Removal: Creature",
+    "Life Loss (Self)",
+    "Creature"
+   ]
+  },
+  {
+   "name": "Corrupted Conviction",
+   "qty": 1,
+   "categories": [
+    "Card Advantage",
+    "Instant",
+    "Sacrifice (One-time)",
+    "Card Adv: Single-use"
+   ]
+  },
+  {
+   "name": "Toxic Deluge",
+   "qty": 1,
+   "categories": [
+    "Removal",
+    "Sorcery",
+    "Removal: Creature",
+    "Life Loss (Self)"
+   ]
+  },
+  {
+   "name": "Eclipsed Steppe",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Land: Swamp"
+   ]
+  },
+  {
+   "name": "Godless Shrine",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Life Loss (Self)",
+    "Land: Swamp"
+   ]
+  },
+  {
+   "name": "Turbulent Moor",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Land: Swamp"
+   ]
+  },
+  {
+   "name": "Risky Research",
+   "qty": 1,
+   "categories": [
+    "Card Advantage",
+    "Sorcery",
+    "Card Adv: Single-use",
+    "Life Loss (Self)"
+   ]
+  },
+  {
+   "name": "Damn",
+   "qty": 1,
+   "categories": [
+    "Removal",
+    "Sorcery",
+    "Removal: Creature"
+   ]
+  },
+  {
+   "name": "Plains",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Swamp",
+   "qty": 14,
+   "categories": [
+    "Land",
+    "Land: Swamp"
+   ]
+  },
+  {
+   "name": "Fell the Profane // Fell Mire",
+   "qty": 1,
+   "categories": [
+    "Removal",
+    "Land",
+    "Life Loss (Self)",
+    "Removal: Creature",
+    "Instant"
+   ]
+  },
+  {
+   "name": "Witch Enchanter // Witch-Blessed Meadow",
+   "qty": 1,
+   "categories": [
+    "Removal",
+    "Land",
+    "Creature",
+    "Removal: Noncreature",
+    "Life Loss (Self)"
+   ]
+  },
+  {
+   "name": "Boggart Trawler // Boggart Bog",
+   "qty": 1,
+   "categories": [
+    "Removal",
+    "Land",
+    "Life Loss (Self)",
+    "Creature",
+    "Creature: Toughness = 1",
+    "Removal: Noncreature"
+   ]
+  }
+ ]
+}

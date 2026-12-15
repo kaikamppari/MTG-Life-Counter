@@ -1,0 +1,577 @@
+{
+ "id": "23785452",
+ "name": "Budget Selesnya - Trostani, Selesnya's Voice",
+ "url": "https://archidekt.com/decks/23785452",
+ "commanders": [
+  "Trostani, Selesnya's Voice"
+ ],
+ "cards": [
+  {
+   "name": "Trostani, Selesnya's Voice",
+   "qty": 1,
+   "categories": [
+    "Commander"
+   ]
+  },
+  {
+   "name": "Urbis Protector",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Wayfaring Temple",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Not Forgotten",
+   "qty": 1,
+   "categories": [
+    "Recursion"
+   ]
+  },
+  {
+   "name": "Vitu-Ghazi, the City-Tree",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Trostani's Summoner",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Armada Wurm",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Zendikar Resurgent",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Intangible Virtue",
+   "qty": 1,
+   "categories": [
+    "Anthem"
+   ]
+  },
+  {
+   "name": "Forest",
+   "qty": 10,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Selesnya Charm",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Mask of Avacyn",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Horncaller's Chant",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Bant Panorama",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Crush of Wurms",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Selesnya Sanctuary",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Emmara Tandris",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Growing Ranks",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Rootborn Defenses",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Root Out",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Entreat the Angels",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Rupture Spire",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Angelic Skirmisher",
+   "qty": 1,
+   "categories": [
+    "Lifegain"
+   ]
+  },
+  {
+   "name": "Collective Blessing",
+   "qty": 1,
+   "categories": [
+    "Anthem"
+   ]
+  },
+  {
+   "name": "Blossoming Sands",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Kalonian Twingrove",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Seraph of the Masses",
+   "qty": 1,
+   "categories": [
+    "Finisher"
+   ]
+  },
+  {
+   "name": "Selesnya Keyrune",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Wilt-Leaf Liege",
+   "qty": 1,
+   "categories": [
+    "Anthem"
+   ]
+  },
+  {
+   "name": "Moonsilver Spear",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Divine Reckoning",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Hornet Queen",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Whispersilk Cloak",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Oblivion Ring",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Transguild Promenade",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Opal Palace",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Subjugator Angel",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Druid's Deliverance",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Selesnya Signet",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Rain of Thorns",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Planar Cleansing",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Hornet Nest",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Song of Freyalise",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Sundering Growth",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Myriad Landscape",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Coursers' Accord",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Call of the Herd",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Triplicate Spirits",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Selesnya Guildgate",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Evolving Wilds",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Explosive Vegetation",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Bramblecrush",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Harmonize",
+   "qty": 1,
+   "categories": [
+    "Draw"
+   ]
+  },
+  {
+   "name": "Verdant Force",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Graypelt Refuge",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Drogskol Cavalry",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Phantom General",
+   "qty": 1,
+   "categories": [
+    "Anthem"
+   ]
+  },
+  {
+   "name": "Trostani's Judgment",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Vitu-Ghazi Guildmage",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Roar of the Wurm",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Choking Restraints",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Behemoth Sledge",
+   "qty": 1,
+   "categories": [
+    "Evasion"
+   ]
+  },
+  {
+   "name": "Eyes in the Skies",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Plains",
+   "qty": 11,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Herald of the Host",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Selesnya Cluestone",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Terramorphic Expanse",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Fated Intervention",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Avenger of Zendikar",
+   "qty": 1,
+   "categories": [
+    "Landfall"
+   ]
+  },
+  {
+   "name": "Naya Panorama",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Shanna, Sisay's Legacy",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Krosan Verge",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Bound by Moonsilver",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Tolsimir Wolfblood",
+   "qty": 1,
+   "categories": [
+    "Anthem"
+   ]
+  },
+  {
+   "name": "Geist-Honored Monk",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "End Hostilities",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Grove of the Guardian",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Magnifying Glass",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Tamiyo's Journal",
+   "qty": 1,
+   "categories": [
+    "Draw"
+   ]
+  },
+  {
+   "name": "Selesnya Guildmage",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  },
+  {
+   "name": "Advent of the Wurm",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  }
+ ]
+}

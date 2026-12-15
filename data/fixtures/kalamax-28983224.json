@@ -1,0 +1,682 @@
+{
+ "id": "28983224",
+ "name": "Kalamax the friendly dinosaur",
+ "url": "https://archidekt.com/decks/28983224",
+ "commanders": [
+  "Kalamax, the Stormsire"
+ ],
+ "cards": [
+  {
+   "name": "Kalamax, the Stormsire",
+   "qty": 1,
+   "categories": [
+    "Commander"
+   ]
+  },
+  {
+   "name": "Ashling, Flame Dancer",
+   "qty": 1,
+   "categories": [
+    "Draw"
+   ]
+  },
+  {
+   "name": "The Last Agni Kai",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Veilstone Amulet",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Oko, Thief of Crowns",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Rapid Hybridization",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Pongify",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Overprotect",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Cyclonic Rift",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Defend the Rider",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Planar Genesis",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Unexpected Windfall",
+   "qty": 1,
+   "categories": [
+    "Draw"
+   ]
+  },
+  {
+   "name": "Repeated Reverberation",
+   "qty": 1,
+   "categories": [
+    "Copy"
+   ]
+  },
+  {
+   "name": "Test of Priorities",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Fire-Lit Thicket",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "The Magic Mirror",
+   "qty": 1,
+   "categories": [
+    "Draw"
+   ]
+  },
+  {
+   "name": "First Family",
+   "qty": 1,
+   "categories": [
+    "Draw"
+   ]
+  },
+  {
+   "name": "The Reaver Cleaver",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Mosswort Bridge",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Ashling's Command",
+   "qty": 1,
+   "categories": [
+    "Draw"
+   ]
+  },
+  {
+   "name": "Reality Shift",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Galazeth Prismari",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Shivan Reef",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Dig Through Time",
+   "qty": 1,
+   "categories": [
+    "Draw"
+   ]
+  },
+  {
+   "name": "Gruul Turf",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Steam Vents",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Kaho, Minamo Historian",
+   "qty": 1,
+   "categories": [
+    "Tutor"
+   ]
+  },
+  {
+   "name": "Berserk",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Forest",
+   "qty": 2,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Prophetic Bolt",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Prismari Command",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Consult the Star Charts",
+   "qty": 1,
+   "categories": [
+    "Draw"
+   ]
+  },
+  {
+   "name": "Frontier Bivouac",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Breeding Pool",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Irma, Part-Time Mutant",
+   "qty": 1,
+   "categories": [
+    "Copy"
+   ]
+  },
+  {
+   "name": "Bottle-Cap Blast",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Izzet Signet",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Kessig Wolf Run",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Izzet Boilerworks",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Sol Ring",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Yavimaya Coast",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Chaos Warp",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Evolving Wilds",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Stomping Ground",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Simic Growth Chamber",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Command Tower",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Big Score",
+   "qty": 1,
+   "categories": [
+    "Draw"
+   ]
+  },
+  {
+   "name": "Firemind's Foresight",
+   "qty": 1,
+   "categories": [
+    "Tutor"
+   ]
+  },
+  {
+   "name": "Reliquary Tower",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Honor-Worn Shaku",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Temple of Epiphany",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Bulk Up",
+   "qty": 1,
+   "categories": [
+    "Pump"
+   ]
+  },
+  {
+   "name": "Snap",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Sulfur Falls",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Gifts Ungiven",
+   "qty": 1,
+   "categories": [
+    "Tutor"
+   ]
+  },
+  {
+   "name": "Worldly Tutor",
+   "qty": 1,
+   "categories": [
+    "Tutor"
+   ]
+  },
+  {
+   "name": "Signal the Clans",
+   "qty": 1,
+   "categories": [
+    "Tutor"
+   ]
+  },
+  {
+   "name": "Veyran, Voice of Duality",
+   "qty": 1,
+   "categories": [
+    "Copy"
+   ]
+  },
+  {
+   "name": "Storm-Kiln Artist",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Wilderness Reclamation",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Exotic Orchard",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Deflecting Swat",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Arcane Signet",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Alania, Divergent Storm",
+   "qty": 1,
+   "categories": [
+    "Copy"
+   ]
+  },
+  {
+   "name": "Island",
+   "qty": 3,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Party Thrasher",
+   "qty": 1,
+   "categories": [
+    "Draw"
+   ]
+  },
+  {
+   "name": "Mossfire Valley",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Survivors' Encampment",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Temple of Abandon",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Archmage Emeritus",
+   "qty": 1,
+   "categories": [
+    "Draw"
+   ]
+  },
+  {
+   "name": "Twinning Staff",
+   "qty": 1,
+   "categories": [
+    "Copy"
+   ]
+  },
+  {
+   "name": "Mountain",
+   "qty": 2,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Beast Within",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Pyrokinesis",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Gogo, Mysterious Mime",
+   "qty": 1,
+   "categories": [
+    "Copy"
+   ]
+  },
+  {
+   "name": "Springleaf Drum",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Resculpt",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Nature's Claim",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Lightning Greaves",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Cascade Bluffs",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Swiftfoot Boots",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Rogue's Passage",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Lier, Disciple of the Drowned",
+   "qty": 1,
+   "categories": [
+    "Recursion"
+   ]
+  },
+  {
+   "name": "Plaza of Heroes",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Temple of Mystery",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Auroral Procession",
+   "qty": 1,
+   "categories": [
+    "Recursion"
+   ]
+  },
+  {
+   "name": "Geist of Saint Thalia",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Command Beacon",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Ketria Triome",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Tamiyo's Safekeeping",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Relic of Legends",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Fact or Fiction",
+   "qty": 1,
+   "categories": [
+    "Draw"
+   ]
+  },
+  {
+   "name": "Isochron Scepter",
+   "qty": 1,
+   "categories": [
+    "Copy"
+   ]
+  },
+  {
+   "name": "Ral, Monsoon Mage // Ral, Leyline Prodigy",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Unleash Fury",
+   "qty": 1,
+   "categories": [
+    "Pump"
+   ]
+  },
+  {
+   "name": "Sylvan Library",
+   "qty": 1,
+   "categories": [
+    "Draw"
+   ]
+  }
+ ]
+}

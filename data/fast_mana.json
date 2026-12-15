@@ -1,0 +1,38 @@
+{
+ "source_url": "https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026",
+ "effective": "2026-12-14",
+ "count": 12,
+ "definition": "Game Changers in the article's 'Permanent Fast Mana' category. Not allowed in Bracket 3; at most 3 in Bracket 4. Sol Ring is explicitly NOT on this list.",
+ "cards": [
+  "Ancient Tomb",
+  "Chrome Mox",
+  "Gaea's Cradle",
+  "Gemstone Caverns",
+  "Grim Monolith",
+  "Lion's Eye Diamond",
+  "Mana Vault",
+  "Mishra's Workshop",
+  "Mox Amber",
+  "Mox Diamond",
+  "Mox Opal",
+  "Serra's Sanctum"
+ ],
+ "also_blocked": [
+  "Lotus Petal",
+  "Lotus Bloom",
+  "City of Traitors",
+  "Crystal Vein",
+  "Mana Crypt",
+  "Jeweled Lotus",
+  "Basalt Monolith",
+  "Mox Pearl",
+  "Mox Sapphire",
+  "Mox Jet",
+  "Mox Ruby",
+  "Mox Emerald",
+  "Black Lotus",
+  "Tolarian Academy",
+  "Mox Tantalite"
+ ],
+ "policy": "Block every fast-mana permanent except Sol Ring. Dave's 15 other permanents are already in this list. Rituals and Spirit Guides are not permanents, so they are not blocked."
+}

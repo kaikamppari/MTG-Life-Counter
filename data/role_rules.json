@@ -1,0 +1,570 @@
+{
+ "version": 2,
+ "updated": "2026-12-15",
+ "description": "Role-tag rules for Kai's Deck Recommender. One source of truth for archidekt_reader.py (Python) and the browser JS port. Regex sources work in both Python re and JS RegExp: no lookbehind, no named groups, only lookahead and plain groups. Flags use JS letters: i (ignore case), m (multiline), s (dotAll). Python maps them to re.I, re.M and re.S.",
+ "roles": [
+  "land",
+  "ramp",
+  "draw",
+  "tutor",
+  "removal",
+  "wipe",
+  "counterspell",
+  "protection",
+  "copy",
+  "storm",
+  "token_maker",
+  "voltron_wincon",
+  "payoff",
+  "recursion",
+  "wincon",
+  "other"
+ ],
+ "priority": [
+  "counterspell",
+  "tutor",
+  "wipe",
+  "removal",
+  "protection",
+  "copy",
+  "storm",
+  "token_maker",
+  "voltron_wincon",
+  "wincon",
+  "payoff",
+  "ramp",
+  "draw",
+  "recursion"
+ ],
+ "engine": {
+  "preprocess": {
+   "oracle_text": {
+    "strip_pattern": "\\([^)]*\\)",
+    "flags": "g",
+    "comment": "Remove reminder text in parentheses before matching oracle_text."
+   }
+  },
+  "fields": {
+   "oracle_text": "Scryfall oracle text with all faces joined by '\\n//\\n', reminder text stripped",
+   "type_line": "full Scryfall type line ('Front // Back' for multi-face cards)",
+   "front_type_line": "type_line before ' // '",
+   "back_type_line": "type_line after ' // ', or '' when there's none"
+  },
+  "when": {
+   "any": "always",
+   "nonland_front": "only if the front face type line has no 'Land'"
+  },
+  "exclude_scopes": {
+   "match": "the matched substring",
+   "head": "the 40 characters just before the match start",
+   "tail": "from the match start to the first '.' at or after the match end (at most match end + 100 chars)",
+   "text": "the whole field"
+  },
+  "firing": "A text rule fires when at least one regex match survives every exclude. An exclude rejects a match when its pattern matches its scope, unless the exclude's 'unless' pattern also matches that same scope. A tag rule fires when the card has any listed tag, or any tag that starts with a listed prefix, after exclude_tags and exclude_prefixes are removed.",
+  "evidence_prefixes": {
+   "T:": "Scryfall Tagger tag (kb.card_tags)",
+   "O:": "text rule id",
+   "A:": "owner's Archidekt category"
+  },
+  "primary_role": [
+   "1. 'land' if rule land-front fired.",
+   "2. Otherwise, the owner's first Archidekt category, if it maps to a role (category_map) and that role also fired from a T or O rule.",
+   "3. Otherwise, the first role in 'priority' that fired from T or O.",
+   "4. Otherwise, the first role that only a category gave (flag role_from_category_only).",
+   "5. Otherwise 'other'. If land-back fired without land-front, add flag mdfc_land."
+  ],
+  "category_never_gives": [
+   "wincon"
+  ],
+  "note": "wincon comes only from text rules: never from tags or categories. Being part of a complete Commander Spellbook combo is reported separately as combo_win_piece."
+ },
+ "category_map": {
+  "ramp": "ramp",
+  "mana": "ramp",
+  "mana rock": "ramp",
+  "mana rocks": "ramp",
+  "draw": "draw",
+  "card draw": "draw",
+  "card advantage": "draw",
+  "tutor": "tutor",
+  "tutors": "tutor",
+  "removal": "removal",
+  "board wipe": "removal",
+  "board wipes": "removal",
+  "wipe": "removal",
+  "interaction": "removal",
+  "counter": "counterspell",
+  "counters": "counterspell",
+  "counterspell": "counterspell",
+  "counterspells": "counterspell",
+  "protection": "protection",
+  "copy": "copy",
+  "copies": "copy",
+  "spell copy": "copy",
+  "land": "land",
+  "lands": "land"
+ },
+ "text_rules": [
+  {
+   "id": "land-front",
+   "role": "land",
+   "field": "front_type_line",
+   "pattern": "\\bLand\\b",
+   "flags": "",
+   "comment": "The front face is a land."
+  },
+  {
+   "id": "land-back",
+   "role": "land",
+   "field": "back_type_line",
+   "pattern": "\\bLand\\b",
+   "flags": "",
+   "comment": "MDFC with a land back: land becomes a secondary role."
+  },
+  {
+   "id": "ramp-add-mana",
+   "role": "ramp",
+   "field": "oracle_text",
+   "when": "nonland_front",
+   "pattern": "\\badd (?:\\{[wubrgcsx0-9/]+\\}|one mana|two mana|three mana|x mana|an amount of|mana)",
+   "flags": "i",
+   "comment": "Nonland mana source (rocks, dorks, rituals)."
+  },
+  {
+   "id": "ramp-land-to-battlefield",
+   "role": "ramp",
+   "field": "oracle_text",
+   "pattern": "search your library for (?:up to \\w+ )?(?:a |an |two |three )?(?:basic )?(?:land|forest|island|mountain|plains|swamp)[^.]*onto the battlefield|put (?:a|up to \\w+) land cards? [^.]*onto the battlefield|you may put a land card from your hand onto the battlefield",
+   "flags": "i",
+   "comment": "Land ramp: fetch to battlefield, or extra land drops."
+  },
+  {
+   "id": "ramp-untap-lands",
+   "role": "ramp",
+   "field": "oracle_text",
+   "pattern": "\\buntap (?:all|up to \\w+|target|those) lands?|untap all permanents you control",
+   "flags": "i",
+   "comment": "Wilderness Reclamation style."
+  },
+  {
+   "id": "draw-text",
+   "role": "draw",
+   "field": "oracle_text",
+   "pattern": "\\bdraws? (?:a|one|two|three|four|five|six|seven|x|that many|cards equal|\\w+ cards?)\\b(?: cards?)?",
+   "flags": "i",
+   "exclude": [
+    {
+     "scope": "head",
+     "pattern": "(?:opponent|each player|that player|its controller|they)\\W*(?:\\w+\\W+){0,2}$",
+     "flags": "i",
+     "comment": "Someone else draws (Alania, symmetric draw)."
+    }
+   ],
+   "comment": "You draw cards."
+  },
+  {
+   "id": "draw-impulse",
+   "role": "draw",
+   "field": "oracle_text",
+   "pattern": "exile the top [^.]*\\.\\s*(?:until [^.]*, )?you may (?:play|cast)|(?:look at|reveal) the top [^.]*(?:\\.[^.]*){0,2}?\\bput [^.]*into your hand",
+   "flags": "i",
+   "comment": "Impulse draw, or dig effects (Dig Through Time, Fact or Fiction)."
+  },
+  {
+   "id": "tutor-text",
+   "role": "tutor",
+   "field": "oracle_text",
+   "pattern": "search your library for [^.]*?\\bcards?\\b",
+   "flags": "i",
+   "exclude": [
+    {
+     "scope": "match",
+     "pattern": "\\b(?:basic )?(?:land|forest|island|mountain|plains|swamp)s? cards?\\b",
+     "flags": "i",
+     "comment": "Land-only searches count as ramp or fixing."
+    }
+   ],
+   "comment": "Searches the library for a nonland card."
+  },
+  {
+   "id": "counter-text",
+   "role": "counterspell",
+   "field": "oracle_text",
+   "pattern": "\\bcounter target (?:[\\w\\s,-]*?)?(?:spell|ability)|\\bcounter all\\b|\\bcounter it\\b|\\bcounter each\\b",
+   "flags": "i",
+   "comment": "Counters spells or abilities."
+  },
+  {
+   "id": "removal-text",
+   "role": "removal",
+   "field": "oracle_text",
+   "pattern": "\\b(?:destroy|exile) (?:target|all|each|up to \\w+ target|any number of target)(?! cards? from (?:a|your|an opponent's) graveyard)|deals? (?:\\d+|x|that much|damage equal to [^.]*?) damage to (?:any target|target (?:creature|planeswalker|permanent|player or planeswalker)|each (?:creature|opponent and each creature)|any one target)|return (?:target|up to \\w+ target|all|each) (?:nonland )?(?:creature|permanent|artifact|enchantment|spell|nonland permanent)s?[^.]*? to (?:its|their) owners?'? hands?|target (?:creature|permanent) gets -\\d+/-\\d+|\\bfights?\\b|sacrifices? (?:a|an|two) (?:creature|permanent|nonland permanent)",
+   "flags": "i",
+   "exclude": [
+    {
+     "scope": "tail",
+     "pattern": "you control|you own",
+     "flags": "i",
+     "unless": {
+      "pattern": "you don't control",
+      "flags": "i"
+     },
+     "comment": "Self-targeting (blink, bounce your own) isn't removal."
+    }
+   ],
+   "comment": "Destroy, exile, burn, bounce, -N/-N, fight or edict."
+  },
+  {
+   "id": "protection-text",
+   "role": "protection",
+   "field": "oracle_text",
+   "pattern": "(?:gain|gains|have|has|get) (?:[\\w\\s,]*)?(?:hexproof|indestructible|shroud|protection from)|phases? out|can't be countered|prevent all (?:combat )?damage|you have hexproof",
+   "flags": "i",
+   "comment": "Grants hexproof, indestructible or shroud, phasing, uncounterability, or a fog.",
+   "exclude": [
+    {
+     "scope": "head",
+     "pattern": "(?:this spell|this card|it|that spell)\\s*$",
+     "flags": "i",
+     "comment": "Self-uncounterable clauses (Banefire, Thrun-style 'this spell can't be countered') aren't protection for the deck."
+    }
+   ]
+  },
+  {
+   "id": "protection-redirect",
+   "role": "protection",
+   "field": "oracle_text",
+   "pattern": "choose new targets? for target spell|change the target of target spell",
+   "flags": "i",
+   "comment": "Redirect (Deflecting Swat)."
+  },
+  {
+   "id": "protection-blink-own",
+   "role": "protection",
+   "field": "oracle_text",
+   "pattern": "exile (?:target|another target|up to \\w+ target) [^.]*you control[^.]*\\.\\s*return (?:it|that card|those cards|them)",
+   "flags": "i",
+   "comment": "Blink your own creature to save it."
+  },
+  {
+   "id": "copy-spell",
+   "role": "copy",
+   "field": "oracle_text",
+   "pattern": "\\bcop(?:y|ies) (?:target|that|it|them|each|those|the exiled card|the next|this spell|the spell)\\b",
+   "flags": "i",
+   "exclude": [
+    {
+     "scope": "match",
+     "pattern": "target (?:creature|artifact|enchantment|land|permanent|nonland)",
+     "flags": "i",
+     "comment": "Copying a permanent isn't spell copy (Irma-style creature copy is copy-creature-engine)."
+    }
+   ],
+   "comment": "Copies a spell or ability: Twincast style, 'copy it', 'copy that spell', Isochron Scepter, Repeated Reverberation, Kalamax."
+  },
+  {
+   "id": "copy-replacement",
+   "role": "copy",
+   "field": "oracle_text",
+   "pattern": "would copy a spell|copy it that many times|additional cop(?:y|ies)",
+   "flags": "i",
+   "comment": "Copy multipliers (Twinning Staff)."
+  },
+  {
+   "id": "copy-creature-engine",
+   "role": "copy",
+   "field": "oracle_text",
+   "pattern": "becomes? a copy of (?:up to one )?(?:an?other |other )?target creature you control",
+   "flags": "i",
+   "comment": "Repeating copy engine on your own creature (Irma, Gogo)."
+  },
+  {
+   "id": "wincon-extra-combat",
+   "role": "wincon",
+   "field": "oracle_text",
+   "pattern": "\\badditional combat phase|\\bextra combat",
+   "flags": "i",
+   "comment": "Extra combat steps."
+  },
+  {
+   "id": "wincon-extra-turn",
+   "role": "wincon",
+   "field": "oracle_text",
+   "pattern": "\\btakes? an extra turn|\\bextra turns?\\b",
+   "flags": "i",
+   "comment": "Extra turns."
+  },
+  {
+   "id": "wincon-alt-win",
+   "role": "wincon",
+   "field": "oracle_text",
+   "pattern": "\\byou win the game|(?:target|that|each|an) (?:player|opponent)s? loses? the game",
+   "flags": "i",
+   "exclude": [
+    {
+     "scope": "text",
+     "pattern": "\\byou lose the game\\b(?![^.]*\\bwin)",
+     "flags": "i",
+     "unless": {
+      "pattern": "you win the game",
+      "flags": "i"
+     },
+     "comment": "Drawback-only 'you lose the game' cards (Pact upkeep) don't match the pattern anyway, but are guarded."
+    }
+   ],
+   "comment": "Alternate win, or makes an opponent lose."
+  },
+  {
+   "id": "wincon-drain",
+   "role": "wincon",
+   "field": "oracle_text",
+   "pattern": "\\beach opponent loses (?:[2-9]|[1-9]\\d+|x|that much|half|life equal)",
+   "flags": "i",
+   "comment": "Each opponent loses 2 or more life, or X / life equal. Losing 1 is too small to count as a finisher."
+  },
+  {
+   "id": "wincon-x-burn",
+   "role": "wincon",
+   "field": "oracle_text",
+   "pattern": "deals? (?:x damage|twice x damage|damage equal to [^.]*?) to (?:any target|any one target|target (?:player|opponent)|each (?:opponent|player))|deals? x damage (?:divided [^.]*?among any number of targets|to each of them)",
+   "flags": "i",
+   "comment": "Scalable X burn that can hit players: Fireball (divided), Comet Storm ('to each of them'), Banefire, Crackle with Power style.",
+   "exclude": [
+    {
+     "scope": "text",
+     "pattern": "sacrificed creature",
+     "flags": "i",
+     "comment": "Fling deals damage equal to a sacrificed creature. That is not an X finisher."
+    },
+    {
+     "scope": "text",
+     "pattern": "secretly chooses a number",
+     "flags": "i",
+     "comment": "Wheel of Misfortune's chosen-number damage is not an X finisher."
+    }
+   ]
+  },
+  {
+   "id": "wincon-mass-damage",
+   "role": "wincon",
+   "field": "oracle_text",
+   "pattern": "deals? (?:[5-9]|[1-9]\\d+) damage to each (?:opponent|player)",
+   "flags": "i",
+   "comment": "Big fixed damage (5+) to each opponent. Small pings (Ashling's 2) are left out on purpose."
+  },
+  {
+   "id": "wincon-overrun",
+   "role": "wincon",
+   "field": "oracle_text",
+   "pattern": "creatures you control (?:get \\+[\\dx]+/\\+[\\dx]+ and (?:gain|have) trample|gain trample and get \\+[\\dx]+/\\+[\\dx]+)",
+   "flags": "i",
+   "comment": "Overrun-style team pump with trample."
+  },
+  {
+   "id": "wincon-poison",
+   "role": "wincon",
+   "field": "oracle_text",
+   "pattern": "(?:^|\\n)infect\\b|\\bpoison counters?\\b",
+   "flags": "i",
+   "comment": "Infect or poison."
+  },
+  {
+   "id": "wincon-double-power",
+   "role": "voltron_wincon",
+   "field": "oracle_text",
+   "pattern": "double the power of target creature|double target creature's power|gets \\+x/\\+0 until end of turn, where x is its power|target creature gets \\+x/\\+0 and gains trample",
+   "flags": "i",
+   "comment": "Voltron pump: doubles power (Unleash Fury), +X/+0 equal to power (Bulk Up), or +X/+0 and trample (Kessig Wolf Run)."
+  },
+  {
+   "id": "wipe-text",
+   "role": "wipe",
+   "field": "oracle_text",
+   "flags": "i",
+   "pattern": "destroy all creatures|exile all creatures|damage to each creature|all creatures get -|each creature gets -|destroy each creature|exile each creature",
+   "comment": "Symmetric or mass creature removal."
+  },
+  {
+   "id": "token-maker",
+   "role": "token_maker",
+   "field": "oracle_text",
+   "flags": "i",
+   "pattern": "\\bcreates? [^.]{0,50}token",
+   "comment": "Makes a token. Treasure-only and Food-only makers are removed in the build."
+  },
+  {
+   "id": "removal-bounce",
+   "role": "removal",
+   "field": "oracle_text",
+   "flags": "i",
+   "pattern": "return (?:up to one )?target (?![^.\\n]*\\byou control\\b)[^.\\n]{0,50}\\b(?:creature|permanent|artifact|enchantment|planeswalker)\\b[^.\\n]{0,40} to (?:its|their) owner",
+   "comment": "Bounce an opponent's permanent. No lookbehind."
+  },
+  {
+   "id": "removal-shuffle",
+   "role": "removal",
+   "field": "oracle_text",
+   "flags": "i",
+   "pattern": "owner of target [^.\\n]{0,40}permanent shuffles it into|put target (?![^.\\n]*\\byou control\\b)[^.\\n]{0,40}(?:creature|permanent)[^.\\n]{0,30} on (?:top|the bottom) of (?:its|their) owner",
+   "comment": "Tuck or shuffle an opponent's permanent."
+  },
+  {
+   "id": "recursion-text",
+   "role": "recursion",
+   "field": "oracle_text",
+   "flags": "i",
+   "pattern": "\\b(?:return|put)s? [^.\\n]{0,60}\\bcards?\\b[^.\\n]{0,40}from (?:your|a|any|their) graveyards?[^.\\n]{0,40}(?:to (?:your|its owner's|their) hand|onto the battlefield|to the battlefield)|you may (?:play|cast) [^.\\n]{0,40}from (?:your|a) graveyard",
+   "comment": "Brings a card back from a graveyard. Self-only returns are dropped in the build."
+  },
+  {
+   "id": "storm-text",
+   "role": "storm",
+   "field": "oracle_text",
+   "flags": "i",
+   "pattern": "(?:^|\\n)storm\\b",
+   "comment": "Storm. Not spell-copy; Empty the Warrens copies only via the storm reminder."
+  },
+  {
+   "id": "voltron-aura",
+   "role": "voltron_wincon",
+   "field": "oracle_text",
+   "flags": "i",
+   "pattern": "enchanted creature (?:gets|has|gains)|equip \\{",
+   "comment": "Aura or Equipment pump. Not commander-protection."
+  },
+  {
+   "id": "payoff-text",
+   "role": "payoff",
+   "field": "oracle_text",
+   "flags": "i",
+   "pattern": "for each creature you control|whenever a creature token [^.]{0,40}enters|gets \\+\\d/\\+\\d for each",
+   "comment": "Payoff or threat that scales with the board."
+  }
+ ],
+ "tag_rules": [
+  {
+   "id": "ramp-tags",
+   "role": "ramp",
+   "tags": [
+    "ramp",
+    "land ramp",
+    "multi land ramp",
+    "mana rock",
+    "adds multiple mana",
+    "ritual"
+   ],
+   "prefixes": [
+    "mana dork"
+   ],
+   "comment": "Tagger ramp tags."
+  },
+  {
+   "id": "ramp-mana-producer",
+   "role": "ramp",
+   "when": "nonland_front",
+   "tags": [
+    "mana producer"
+   ],
+   "comment": "Mana producer, but not lands."
+  },
+  {
+   "id": "draw-tags",
+   "role": "draw",
+   "tags": [
+    "draw engine",
+    "pure draw",
+    "repeatable draw",
+    "repeatable pure draw",
+    "burst draw",
+    "impulsive draw",
+    "long term impulsive draw",
+    "repeatable impulsive draw",
+    "card advantage",
+    "draw to seven",
+    "repeatable card advantage"
+   ],
+   "prefixes": [
+    "wheel"
+   ],
+   "comment": "Card draw and card advantage."
+  },
+  {
+   "id": "tutor-tags",
+   "role": "tutor",
+   "prefixes": [
+    "tutor-"
+   ],
+   "exclude_prefixes": [
+    "tutor-land"
+   ],
+   "comment": "'tutor-' only, so 'tutored by name' (basics, Command Tower) doesn't count. Land tutors count as ramp."
+  },
+  {
+   "id": "counter-tags",
+   "role": "counterspell",
+   "prefixes": [
+    "counterspell"
+   ],
+   "comment": "Every counterspell* tag."
+  },
+  {
+   "id": "removal-tags",
+   "role": "removal",
+   "tags": [
+    "spot removal",
+    "multi removal",
+    "repeatable removal",
+    "bounce",
+    "burn creature",
+    "sweeper",
+    "sweeper-one-sided",
+    "edict"
+   ],
+   "prefixes": [
+    "removal-"
+   ],
+   "exclude_tags": [
+    "removal-land"
+   ],
+   "comment": "Removal. Land destruction is left out."
+  },
+  {
+   "id": "protection-tags",
+   "role": "protection",
+   "tags": [
+    "gives hexproof",
+    "gives protection",
+    "gives indestructible",
+    "gives player hexproof",
+    "gives player protection",
+    "gives shroud",
+    "gives ward",
+    "fog",
+    "pseudo-fog",
+    "fog-selective",
+    "gives uncounterable",
+    "phasing",
+    "gives phasing"
+   ],
+   "prefixes": [
+    "protects-"
+   ],
+   "exclude_tags": [
+    "protects-self"
+   ],
+   "comment": "Protects other things. Self-only protection doesn't count."
+  },
+  {
+   "id": "copy-tags",
+   "role": "copy",
+   "tags": [
+    "copy-spell",
+    "copy-instant",
+    "copy-sorcery",
+    "copy-ability",
+    "multi-copy"
+   ],
+   "comment": "Spell and ability copy. copy-creature and clones are left out."
+  }
+ ]
+}
