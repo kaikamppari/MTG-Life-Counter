@@ -14,6 +14,9 @@ let role = "all";
 let shuffled = false;
 let order = [];
 let index = 0;
+let featuredDecks = [];
+let featured = null;
+let featuredIndex = 0;
 
 function setStatus(text, kind) {
   const el = $("recs-status");
@@ -33,7 +36,7 @@ async function loadDb() {
   if (db || dbError) return;
   setStatus("Loading the card snapshot…");
   try {
-    const [cards, combos, pairs, block2, staples, gameChangers, fastMana, banned, meta, themes, creatureTypes] = await Promise.all([
+    const [cards, combos, pairs, block2, staples, gameChangers, fastMana, banned, meta, themes, creatureTypes, traps, featuredFile] = await Promise.all([
       loadGz("data/cards_slim.json.gz"),
       loadGz("data/combos_slim.json.gz"),
       loadGz("data/pairs.json.gz"),
@@ -45,8 +48,12 @@ async function loadDb() {
       fetch("data/recs-meta.json").then((r) => r.json()),
       fetch("data/themes.json").then((r) => r.json()),
       fetch("data/creature-types.json").then((r) => r.json()),
+      fetch("data/trap_index.json").then((r) => r.json()),
+      fetch("data/featured-decks.json").then((r) => (r.ok ? r.json() : { decks: [] })),
     ]);
-    db = indexData({ cards, combos, pairs, block2, staples, edhrec: null, gameChangers, fastMana, banned, meta, themes: prepareThemes(themes), creatureTypes });
+    featuredDecks = (featuredFile && featuredFile.decks) || [];
+    renderFeaturedPicker();
+    db = indexData({ cards, combos, pairs, block2, staples, edhrec: null, gameChangers, fastMana, banned, meta, themes: prepareThemes(themes), creatureTypes, traps });
     db._cards = cards;
     setStatus("");
   } catch (err) {
@@ -115,6 +122,101 @@ function reshuffle() {
   index = 0;
 }
 
+function tierLabel(tier) {
+  if (tier === "top") return "Top pick";
+  if (tier === "strong") return "Strong";
+  return "Worth a look";
+}
+
+function paintTier(el, card) {
+  if (!el) return;
+  const tier = card.tier || (card.rank <= 15 ? "top" : card.rank <= 40 ? "strong" : "look");
+  el.hidden = false;
+  el.className = "recs-tier recs-tier-" + (tier === "look" ? "look" : tier);
+  el.textContent = tierLabel(tier);
+}
+
+function featuredById(id) {
+  return featuredDecks.find((deck) => String(deck.id) === String(id)) || null;
+}
+
+function renderFeaturedPicker() {
+  const wrap = $("recs-featured-pick");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  for (const deck of featuredDecks) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip";
+    btn.textContent = deck.short_name || deck.commander;
+    btn.addEventListener("click", () => {
+      featured = deck;
+      featuredIndex = 0;
+      const url = $("recs-url");
+      if (url) url.value = deck.url || "";
+      showFeatured();
+    });
+    wrap.appendChild(btn);
+  }
+}
+
+function showFeatured() {
+  const box = $("recs-featured");
+  if (!box) return;
+  if (!featured || !(featured.recs || []).length) {
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+  const cards = featured.recs;
+  if (featuredIndex < 0) featuredIndex = cards.length - 1;
+  if (featuredIndex >= cards.length) featuredIndex = 0;
+  const card = cards[featuredIndex];
+  const plan = $("recs-featured-plan");
+  if (plan) {
+    plan.textContent = (featured.commander || featured.name) + " — Bracket " + featured.bracket + (featured.bracket_note ? " (" + featured.bracket_note + ")" : "") + ". " + (featured.plan || "") + " Judgment, not test-proven.";
+  }
+  const label = $("recs-featured-label");
+  if (label) label.textContent = "Featured list (" + cards.length + ")";
+  const art = $("recs-feat-art");
+  const frame = $("recs-feat-frame");
+  if (art) {
+    art.hidden = false;
+    art.alt = card.name;
+    if (art.getAttribute("src") !== card.image_url) {
+      if (frame) frame.classList.add("loading");
+      art.onload = () => frame && frame.classList.remove("loading");
+      art.onerror = () => frame && frame.classList.remove("loading");
+      art.src = card.image_url;
+    }
+  }
+  const meta = $("recs-feat-meta");
+  if (meta) meta.hidden = false;
+  $("recs-feat-counter").textContent = (featuredIndex + 1) + " / " + cards.length;
+  paintTier($("recs-feat-tier"), card);
+  const check = $("recs-feat-check");
+  if (check) {
+    const bits = [];
+    if (card.hand_checked) bits.push("Hand-checked");
+    if (card.extra_confident) bits.push("Extra confident");
+    check.hidden = !bits.length;
+    check.textContent = bits.join(" · ");
+  }
+  $("recs-feat-name").textContent = card.name;
+  $("recs-feat-role").textContent = card.role || "";
+  $("recs-feat-reason").textContent = card.reason || "";
+  $("recs-feat-judge").textContent = "Judgment, not test-proven.";
+  $("recs-feat-price").textContent = priceLine(card);
+  const cut = $("recs-feat-cut");
+  if (card.suggested_cut) {
+    cut.hidden = false;
+    cut.textContent = "Possible cut: " + card.suggested_cut + (card.cut_reason ? " — " + card.cut_reason : "") + ".";
+  } else cut.hidden = true;
+  const link = $("recs-feat-scry");
+  link.href = card.scryfall_uri;
+  link.textContent = "View on Scryfall";
+}
+
 function priceLine(card) {
   if (!window.MTGRandom) {
     return card.price_usd == null ? "No price listed." : "$" + Number(card.price_usd).toFixed(2) + " (Scryfall)";
@@ -158,6 +260,7 @@ function showCard() {
     }
   }
   $("recs-counter").textContent = (index + 1) + " / " + cards.length;
+  paintTier($("recs-tier"), card);
   $("recs-name").textContent = card.name;
   const roles = (card.roles && card.roles.length ? card.roles : [card.primary_role]).map(labelRole);
   $("recs-role").textContent = roles.join(" · ");
@@ -192,7 +295,7 @@ function labelRole(role) {
     ramp: "Ramp", draw: "Draw", removal: "Removal", counterspell: "Counterspell",
     protection: "Protection", copy: "Copy", wincon: "Finisher", tutor: "Tutor",
     land: "Land", wipe: "Wipe", recursion: "Recursion", other: "Other",
-    storm: "Storm", token_maker: "Tokens", payoff: "Payoff", voltron_wincon: "Voltron",
+    storm: "Storm", token_maker: "Tokens", payoff: "Payoff", voltron_wincon: "Voltron", blink: "Blink",
   };
   return map[role] || role;
 }
@@ -214,6 +317,8 @@ function renderSummary() {
   const bits = order.filter((role) => counts[role]).map((role) => labelRole(role) + " " + counts[role]);
   lines.push("Role counts: " + (bits.join(", ") || "none") + ".");
   lines.push("Game Changers in the deck: " + deck.game_changers_in_deck + (deck.game_changers && deck.game_changers.length ? " (" + deck.game_changers.join(", ") + ")" : "") + ". Playing this list as Bracket " + deck.bracket_assumed + " (detected " + deck.bracket_detected + ").");
+  if (deck.bracket_reason) lines.push(deck.bracket_reason);
+  if (deck.sideboard && deck.sideboard.length) lines.push("Sideboard, left out of the 100: " + deck.sideboard.join(", ") + ".");
   if (deck.fast_mana && deck.fast_mana.length) lines.push("Fast mana already in the deck: " + deck.fast_mana.join(", ") + ".");
   if (deck.scryfall_flag_disagrees && deck.scryfall_flag_disagrees.length) {
     lines.push("Scryfall's game_changer flag disagrees with the Dec 14 list for: " + deck.scryfall_flag_disagrees.join(", ") + ". The Dec 14 list is what this page uses.");
@@ -361,7 +466,14 @@ async function run() {
     commanders: parsed.commanders.map((row) => row.name),
     cards: parsed.cards,
     maybeboard: (parsed.maybeboard || []).map((row) => row.name),
+    sideboard: (parsed.sideboard || []).map((row) => row.name),
   };
+  const matched = featuredById(lastDeck.id);
+  if (matched) {
+    featured = matched;
+    featuredIndex = 0;
+    showFeatured();
+  }
   const bracket = bracketLocked ? bracketPick : undefined;
   result = recommend(lastDeck, db, { bracket, top: 120, cuts: 5, keepers });
   if (result.error) {
@@ -396,6 +508,21 @@ function wire() {
   go.addEventListener("click", () => run());
   $("recs-prev").addEventListener("click", () => step(-1));
   $("recs-next").addEventListener("click", () => step(1));
+  const featPrev = $("recs-feat-prev");
+  const featNext = $("recs-feat-next");
+  if (featPrev) featPrev.addEventListener("click", () => { featuredIndex -= 1; showFeatured(); });
+  if (featNext) featNext.addEventListener("click", () => { featuredIndex += 1; showFeatured(); });
+  const featFrame = $("recs-feat-frame");
+  if (featFrame) {
+    let featX = 0;
+    featFrame.addEventListener("touchstart", (ev) => { featX = ev.changedTouches[0].clientX; }, { passive: true });
+    featFrame.addEventListener("touchend", (ev) => {
+      const dx = ev.changedTouches[0].clientX - featX;
+      if (Math.abs(dx) < 40) return;
+      featuredIndex += dx < 0 ? 1 : -1;
+      showFeatured();
+    }, { passive: true });
+  }
   $("recs-add").addEventListener("click", () => {
     const cards = sequence();
     const card = cards[index];
@@ -443,7 +570,7 @@ function wire() {
     showCard();
   });
   const hint = $("recs-bracket-hint");
-  if (hint) hint.textContent = "A quiet list with no Game Changers, tutors, extra turns, or two-card combos detects as Bracket 1, and a tutor or one extra turn stays at 2. Bracket 3 is up to 3 Game Changers. Bracket 4 is the step up. The buttons override that read. Sol Ring is allowed in all of them.";
+  if (hint) hint.textContent = "A quiet list detects as Bracket 1. A tutor or one extra turn stays at 2. Bracket 3 is up to 3 Game Changers and no fast mana. Bracket 4 allows 6 Game Changers and 3 fast mana cards. Past those caps, or with mass land denial, the read is Bracket 5. The buttons override that read. Sol Ring is allowed in all of them.";
 }
 
 wire();

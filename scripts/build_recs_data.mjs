@@ -159,11 +159,17 @@ function refineRoles(tagged, text, tl) {
     roles.delete("protection");
     roles.add("voltron_wincon");
   }
+  const reanimate = /enchant creature card in a graveyard|(?:return|put)s? [^\n.]{0,80}(?:creature cards?|target creature card)[^\n.]{0,60}from [^\n.]{0,40}graveyard[^\n.]{0,40}(?:onto the battlefield|to the battlefield|to your hand)/i.test(bare)
+    || (/return that card to the battlefield under your control/i.test(bare) && /graveyard/i.test(bare));
+  if (reanimate) {
+    roles.add("recursion");
+    if (!/enchanted creature (?:gets|has|gains)/i.test(bare)) roles.delete("voltron_wincon");
+  }
   if (/double the power of target creature|double target creature's power/i.test(bare)) roles.add("voltron_wincon");
   if (/create[s]? [^.]{0,40}treasure/i.test(bare) && !/\{t\}: add|add \{/i.test(bare)) roles.delete("ramp");
   if (/spells (?:you cast )?cost \{/i.test(bare) && !/\{t\}: add/i.test(bare)) roles.delete("ramp");
   const order = ["counterspell", "tutor", "wipe", "removal", "protection", "copy", "storm", "token_maker", "voltron_wincon", "wincon", "payoff", "ramp", "draw", "recursion", "land"];
-  let primary = tagged.role;
+  let primary = reanimate ? "recursion" : tagged.role;
   if (!roles.has(primary)) primary = order.find((role) => roles.has(role)) || "other";
   if (primary === "land" && !roles.has("land") && /\bLand\b/.test(tl.split(" // ")[0])) {
     roles.add("land");
