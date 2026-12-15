@@ -510,7 +510,7 @@ body.recs-mode .wrap{max-width:920px}
 #recs-excluded,#recs-cuts{margin-top:12px}
 </style>
 </head>
-<body>
+<body class="list-mode recs-mode">
   <div class="wrap">
     <header>
       <h1>Random Rare</h1>
@@ -518,13 +518,13 @@ body.recs-mode .wrap{max-width:920px}
     </header>
 
     <div class="tabs" id="tabs" role="tablist" aria-label="Random Rare views">
-      <button type="button" class="tab" id="tab-draw" role="tab" aria-selected="true" aria-controls="draw-pane"><span class="tab-label">Draw</span></button>
+      <button type="button" class="tab" id="tab-draw" role="tab" aria-selected="false" aria-controls="draw-pane"><span class="tab-label">Draw</span></button>
       <button type="button" class="tab" id="tab-list" role="tab" aria-selected="false" aria-controls="list-pane"><span class="tab-label">My list</span> <span class="tab-count" id="list-count" hidden>0</span></button>
       <button type="button" class="tab" id="tab-saved" role="tab" aria-selected="false" aria-controls="saved-pane"><span class="tab-label">Saved</span> <span class="tab-count" id="saved-count" hidden>0</span></button>
-      <button type="button" class="tab" id="tab-recs" role="tab" aria-selected="false" aria-controls="recs-pane"><span class="tab-label">Recs</span></button>
+      <button type="button" class="tab" id="tab-recs" role="tab" aria-selected="true" aria-controls="recs-pane"><span class="tab-label">Recs</span></button>
     </div>
 
-    <div id="draw-pane">
+    <div id="draw-pane" hidden>
     <section class="panel" aria-label="Filters">
       <button type="button" class="toggle" id="legendary" aria-pressed="false">Legendary only</button>
 
@@ -713,7 +713,7 @@ body.recs-mode .wrap{max-width:920px}
       <p class="saved-empty" id="saved-empty" hidden>No saved cards yet. Tap the heart on a card you like.</p>
     </div>
 
-    <div id="recs-pane" hidden>
+    <div id="recs-pane">
       <div class="recs-top">
         <section class="panel" aria-label="Deck import">
           <span class="lbl">Featured decks</span>
@@ -830,7 +830,7 @@ body.recs-mode .wrap{max-width:920px}
     </footer>
   </div>
 
-  <div class="drawbar" id="drawbar">
+  <div class="drawbar" id="drawbar" hidden>
     <div class="drawrow">
       <button type="button" class="draw" id="draw">Random card</button>
       <button type="button" class="draw draw-ten" id="draw10">Draw 10</button>
@@ -919,7 +919,7 @@ body.recs-mode .wrap{max-width:920px}
     lastFetchAt: 0,
     prices: null,
     batchCards: [],
-    tab: "draw",
+    tab: "recs",
     myList: "",
     listItems: [],
     listMissing: [],
@@ -964,7 +964,7 @@ body.recs-mode .wrap{max-width:920px}
         if (Array.isArray(saved.mvs)) state.mvs = MV_ORDER.filter((v) => saved.mvs.includes(v));
       }
       if (typeof saved.myList === "string") state.myList = saved.myList;
-      if (saved.tab === "list" || saved.tab === "draw" || saved.tab === "saved" || saved.tab === "recs") state.tab = saved.tab;
+      // The open tab comes from the URL hash, not the last visit.
       if (Array.isArray(saved.saved)) state.saved = normalizeSavedList(saved.saved);
       if (typeof saved.savedFilter === "string") state.savedFilter = saved.savedFilter;
       if (saved.maxPrice == null || saved.maxPrice === "") state.maxPrice = null;
@@ -1656,8 +1656,18 @@ body.recs-mode .wrap{max-width:920px}
     else setStatus(note);
   }
 
-  function setTab(tab) {
+  function tabFromHash() {
+    const name = (location.hash || "").replace(/^#/, "").toLowerCase();
+    if (name === "draw" || name === "list" || name === "saved" || name === "recs") return name;
+    return "recs";
+  }
+
+  function setTab(tab, fromHash) {
     state.tab = (tab === "list" || tab === "saved" || tab === "recs") ? tab : "draw";
+    const nextHash = "#" + state.tab;
+    if (!fromHash && location.hash !== nextHash) {
+      history.replaceState(null, "", location.pathname + location.search + nextHash);
+    }
     const isDraw = state.tab === "draw";
     $("tab-draw").setAttribute("aria-selected", String(state.tab === "draw"));
     $("tab-list").setAttribute("aria-selected", String(state.tab === "list"));
@@ -3258,6 +3268,7 @@ body.recs-mode .wrap{max-width:920px}
   $("tab-list").addEventListener("click", () => setTab("list"));
   $("tab-saved").addEventListener("click", () => setTab("saved"));
   $("tab-recs").addEventListener("click", () => setTab("recs"));
+  window.addEventListener("hashchange", () => setTab(tabFromHash(), true));
 
   $("add-list").addEventListener("click", () => {
     if (state.card && state.card.name) handleAddClick(state.card.name, $("add-list"));
@@ -3317,7 +3328,7 @@ body.recs-mode .wrap{max-width:920px}
   syncListInput();
   syncSavedCount();
   refreshLifeDecks();
-  setTab(state.tab);
+  setTab(tabFromHash(), !!location.hash);
   if (state.history.length) {
     showCard(state.history[0], { addHistory: false });
   } else {
