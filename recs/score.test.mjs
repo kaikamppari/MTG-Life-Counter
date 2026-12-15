@@ -324,13 +324,15 @@ test("reanimation spells use recursion as their primary role", () => {
 });
 
 test("brackets 1 to 3 block mass land denial and extra turns", () => {
-  const out = recommend({
-    commanders: ["Sisay, Weatherlight Captain"],
-    cards: [{ name: "Command Tower", qty: 40 }],
-  }, db, { bracket: 3, top: 80 });
-  const names = new Set(out.recommendations.map((card) => card.name));
-  for (const name of ["Armageddon", "Jokulhaups", "Ravages of War", "Time Warp", "Temporal Manipulation"]) {
-    assert.equal(names.has(name), false, name);
+  for (const bracket of [1, 2, 3]) {
+    const out = recommend({
+      commanders: ["Sisay, Weatherlight Captain"],
+      cards: [{ name: "Command Tower", qty: 40 }],
+    }, db, { bracket, top: 80 });
+    const names = new Set(out.recommendations.map((card) => card.name));
+    for (const name of ["Armageddon", "Jokulhaups", "Ravages of War", "Time Warp", "Temporal Manipulation"]) {
+      assert.equal(names.has(name), false, "Bracket " + bracket + " recommended " + name);
+    }
   }
 });
 
