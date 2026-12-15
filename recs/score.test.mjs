@@ -260,6 +260,10 @@ test("Paul's six decks: recall@50 is reported and no never-list card is recommen
     const gcCap = out.deck.game_changers_in_deck === 0 ? 1 : 3;
     assert.ok(gcInRecs <= gcCap, deck.commanders[0] + " Game Changers " + gcInRecs);
     if (!out.deck.game_changers_in_deck) assert.equal((out.gc_swaps || []).length, 0, deck.commanders[0] + " swap section");
+    if (deck.commanders[0] === "Teysa Karlov") {
+      const quiet = recommend(fixture, deckDb, { top: 20 });
+      assert.equal((quiet.gc_swaps || []).length, 0, "Teysa swaps");
+    }
     if (deck.commanders[0] === "Trostani, Selesnya's Voice") {
       assert.equal(out.deck.role_counts.copy.target, 0);
       const detected = recommend(fixture, deckDb, { top: 5 });

@@ -817,7 +817,7 @@ export function recommend(deck, db, options = {}) {
     }
     if (gateResult.reasons.length) {
       const onlyCap = gateResult.reasons.every((reason) => /Game Changer/.test(reason));
-      if (onlyCap && gcNames.length >= caps.gc && !kalamaxNever(item.card)) gcSwapPool.push(item);
+      if (onlyCap && gcNames.length > 0 && gcNames.length >= caps.gc && !kalamaxNever(item.card)) gcSwapPool.push(item);
       else if (excluded.length < 80 && (item.scored.score >= 25 || gateResult.reasons.some((reason) => /Two-card combo|Fast mana|Loop a tutor|Not suggested for Kalamax|Extra-turn/.test(reason)))) {
         excluded.push({ name: item.card.n, score: Math.round(item.scored.score * 10) / 10, reasons: gateResult.reasons });
       }
@@ -846,7 +846,7 @@ export function recommend(deck, db, options = {}) {
     }
   }
 
-  if (gcNames.length >= caps.gc) {
+  if (gcNames.length > 0 && gcNames.length >= caps.gc) {
     for (const item of passed) {
       if (!isGc(db, item.card) || deckHas(inDeck, item.card.n) || kalamaxNever(item.card)) continue;
       const reasons = gate(item.card, item.scored).reasons;
