@@ -1,0 +1,725 @@
+{
+ "id": "6669115",
+ "name": "Land Loch-ed",
+ "url": "https://archidekt.com/decks/6669115",
+ "commanders": [
+  "Aesi, Tyrant of Gyre Strait"
+ ],
+ "cards": [
+  {
+   "name": "Aesi, Tyrant of Gyre Strait",
+   "qty": 1,
+   "categories": [
+    "Commander",
+    "Landfall - Draw",
+    "Extra Land Drops"
+   ]
+  },
+  {
+   "name": "Meloku the Clouded Mirror",
+   "qty": 1,
+   "categories": [
+    "Bounce Lands",
+    "Tokens",
+    "Evasion"
+   ]
+  },
+  {
+   "name": "Brokers Hideout",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Sacrifice Land",
+    "Fetch Land - Battlefield",
+    "Lifegain"
+   ]
+  },
+  {
+   "name": "Skyclave Pick-Axe",
+   "qty": 1,
+   "categories": [
+    "Landfall - Pump",
+    "Buff Commander"
+   ]
+  },
+  {
+   "name": "Exploration",
+   "qty": 1,
+   "categories": [
+    "Extra Land Drops",
+    "Ramp T1 T2 T3"
+   ]
+  },
+  {
+   "name": "Evolving Wilds",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Sacrifice Land",
+    "Fetch Land - Battlefield"
+   ]
+  },
+  {
+   "name": "Conduit of Worlds",
+   "qty": 1,
+   "categories": [
+    "Recursion",
+    "Graveyard Matters",
+    "Expand Land Access"
+   ]
+  },
+  {
+   "name": "Shifting Woodland",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Recursion",
+    "Graveyard Matters",
+    "Forests Matter"
+   ]
+  },
+  {
+   "name": "Dryad of the Ilysian Grove",
+   "qty": 1,
+   "categories": [
+    "Extra Land Drops",
+    "Ramp T1 T2 T3"
+   ]
+  },
+  {
+   "name": "Cultivate",
+   "qty": 1,
+   "categories": [
+    "Fetch Land - Battlefield",
+    "Ramp T1 T2 T3"
+   ]
+  },
+  {
+   "name": "Command Beacon",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Sacrifice Land"
+   ]
+  },
+  {
+   "name": "Jaddi Offshoot",
+   "qty": 1,
+   "categories": [
+    "Landfall - Lifegain"
+   ]
+  },
+  {
+   "name": "Azusa, Lost but Seeking",
+   "qty": 1,
+   "categories": [
+    "Extra Land Drops",
+    "Ramp T1 T2 T3"
+   ]
+  },
+  {
+   "name": "Simic Charm",
+   "qty": 1,
+   "categories": [
+    "Protection",
+    "Combat Tricks",
+    "Targeted Removal",
+    "Disruption (Targeted)"
+   ]
+  },
+  {
+   "name": "Zendikar's Roil",
+   "qty": 1,
+   "categories": [
+    "Landfall - Tokens"
+   ]
+  },
+  {
+   "name": "Druid Class",
+   "qty": 1,
+   "categories": [
+    "Landfall - Lifegain",
+    "Extra Land Drops",
+    "Lands Matter",
+    "Ramp T1 T2 T3"
+   ]
+  },
+  {
+   "name": "Growth Spiral",
+   "qty": 1,
+   "categories": [
+    "Draw",
+    "Extra Land Drops - Hand"
+   ]
+  },
+  {
+   "name": "Migration Path",
+   "qty": 1,
+   "categories": [
+    "Fetch Land - Battlefield",
+    "Draw"
+   ]
+  },
+  {
+   "name": "Escape Tunnel",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Sacrifice Land",
+    "Fetch Land - Battlefield",
+    "Combat Tricks"
+   ]
+  },
+  {
+   "name": "Springbloom Druid",
+   "qty": 1,
+   "categories": [
+    "Fetch Land - Battlefield",
+    "Sacrifice Land",
+    "Ramp T1 T2 T3"
+   ]
+  },
+  {
+   "name": "Overburden",
+   "qty": 1,
+   "categories": [
+    "Stax",
+    "Bounce Lands",
+    "Disruption (Mass)"
+   ]
+  },
+  {
+   "name": "Constant Mists",
+   "qty": 1,
+   "categories": [
+    "Protection",
+    "Sacrifice Land",
+    "Disruption (Targeted)"
+   ]
+  },
+  {
+   "name": "Hedge Maze",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Draw"
+   ]
+  },
+  {
+   "name": "Repulsive Mutation",
+   "qty": 1,
+   "categories": [
+    "Counterspell",
+    "Creatures Matter",
+    "Combat Tricks",
+    "Buff Commander",
+    "Disruption (Targeted)"
+   ]
+  },
+  {
+   "name": "Territorial Scythecat",
+   "qty": 1,
+   "categories": [
+    "Landfall - Pump",
+    "Evasion"
+   ]
+  },
+  {
+   "name": "Verdant Confluence",
+   "qty": 1,
+   "categories": [
+    "Buff Commander",
+    "Recursion",
+    "Fetch Land - Battlefield"
+   ]
+  },
+  {
+   "name": "Explore",
+   "qty": 1,
+   "categories": [
+    "Extra Land Drops - Hand",
+    "Ramp T1 T2 T3",
+    "Draw"
+   ]
+  },
+  {
+   "name": "Decisive Denial",
+   "qty": 1,
+   "categories": [
+    "Targeted Removal",
+    "Creatures Matter",
+    "Counterspell",
+    "Disruption (Targeted)"
+   ]
+  },
+  {
+   "name": "Kazandu Mammoth // Kazandu Valley",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Landfall - Pump"
+   ]
+  },
+  {
+   "name": "Vinelasher Kudzu",
+   "qty": 1,
+   "categories": [
+    "Landfall - Pump"
+   ]
+  },
+  {
+   "name": "Blighted Woodland",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Sacrifice Land",
+    "Fetch Land - Battlefield"
+   ]
+  },
+  {
+   "name": "Radiant Fountain",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Lifegain"
+   ]
+  },
+  {
+   "name": "Simic Growth Chamber",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Bounce Lands"
+   ]
+  },
+  {
+   "name": "Rampaging Baloths",
+   "qty": 1,
+   "categories": [
+    "Landfall - Tokens",
+    "Evasion"
+   ]
+  },
+  {
+   "name": "Guildless Commons",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Bounce Lands"
+   ]
+  },
+  {
+   "name": "Fabled Passage",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Fetch Land - Battlefield",
+    "Sacrifice Land"
+   ]
+  },
+  {
+   "name": "Ancient Greenwarden",
+   "qty": 1,
+   "categories": [
+    "Graveyard Matters",
+    "Landfall - Misc",
+    "Expand Land Access"
+   ]
+  },
+  {
+   "name": "Terramorphic Expanse",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Sacrifice Land",
+    "Fetch Land - Battlefield"
+   ]
+  },
+  {
+   "name": "Sakura-Tribe Elder",
+   "qty": 1,
+   "categories": [
+    "Fetch Land - Battlefield",
+    "Ramp T1 T2 T3"
+   ]
+  },
+  {
+   "name": "Reliquary Tower",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Rampant Growth",
+   "qty": 1,
+   "categories": [
+    "Fetch Land - Battlefield",
+    "Ramp T1 T2 T3"
+   ]
+  },
+  {
+   "name": "Tireless Provisioner",
+   "qty": 1,
+   "categories": [
+    "Landfall - Misc",
+    "Ramp T1 T2 T3"
+   ]
+  },
+  {
+   "name": "Abundance",
+   "qty": 1,
+   "categories": [
+    "Draw",
+    "Expand Land Access"
+   ]
+  },
+  {
+   "name": "Rogue's Passage",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Evasion",
+    "Sacrifice Land"
+   ]
+  },
+  {
+   "name": "Myriad Landscape",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Sacrifice Land",
+    "Fetch Land - Battlefield"
+   ]
+  },
+  {
+   "name": "Hidden Grotto",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Draw"
+   ]
+  },
+  {
+   "name": "Lumra, Bellow of the Woods",
+   "qty": 1,
+   "categories": [
+    "Graveyard Matters",
+    "Extra Land Drops",
+    "Lands Matter"
+   ]
+  },
+  {
+   "name": "Thornwood Falls",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Lifegain"
+   ]
+  },
+  {
+   "name": "Blackblade Reforged",
+   "qty": 1,
+   "categories": [
+    "Lands Matter",
+    "Buff Commander"
+   ]
+  },
+  {
+   "name": "Budoka Gardener // Dokai, Weaver of Life",
+   "qty": 1,
+   "categories": [
+    "Lands Matter",
+    "Ramp T1 T2 T3",
+    "Extra Land Drops - Hand"
+   ]
+  },
+  {
+   "name": "Multani, Yavimaya's Avatar",
+   "qty": 1,
+   "categories": [
+    "Graveyard Matters",
+    "Lands Matter",
+    "Bounce Lands",
+    "Evasion"
+   ]
+  },
+  {
+   "name": "Murkfiend Liege",
+   "qty": 1,
+   "categories": [
+    "Untap",
+    "Buff Commander"
+   ]
+  },
+  {
+   "name": "Case of the Locked Hothouse",
+   "qty": 1,
+   "categories": [
+    "Creatures Matter",
+    "Expand Land Access",
+    "Extra Land Drops",
+    "Enchantment Matters",
+    "Lands Matter"
+   ]
+  },
+  {
+   "name": "Quandrix Command",
+   "qty": 1,
+   "categories": [
+    "Targeted Removal",
+    "Counterspell",
+    "Buff Commander",
+    "Combat Tricks",
+    "Disruption (Targeted)"
+   ]
+  },
+  {
+   "name": "Wrenn and Seven",
+   "qty": 1,
+   "categories": [
+    "Recursion",
+    "Lands Matter",
+    "Extra Land Drops - Hand",
+    "Fetch Land - Hand"
+   ]
+  },
+  {
+   "name": "Broken Bond",
+   "qty": 1,
+   "categories": [
+    "Targeted Removal",
+    "Extra Land Drops - Hand",
+    "Ramp T1 T2 T3",
+    "Disruption (Targeted)"
+   ]
+  },
+  {
+   "name": "Jungle Basin",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Sacrifice Land",
+    "Bounce Lands",
+    "Forests Matter"
+   ]
+  },
+  {
+   "name": "Forest",
+   "qty": 10,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Grappling Kraken",
+   "qty": 1,
+   "categories": [
+    "Landfall - Misc",
+    "Evasion",
+    "Disruption (Targeted)"
+   ]
+  },
+  {
+   "name": "Mystic Sanctuary",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Graveyard Matters",
+    "Instant Sorcery Matters",
+    "Recursion",
+    "Islands Matter"
+   ]
+  },
+  {
+   "name": "Awaken the Woods",
+   "qty": 1,
+   "categories": [
+    "Land Creatures",
+    "Extra Land Drops"
+   ]
+  },
+  {
+   "name": "Island",
+   "qty": 10,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Adventuring Gear",
+   "qty": 1,
+   "categories": [
+    "Landfall - Pump",
+    "Buff Commander"
+   ]
+  },
+  {
+   "name": "Ramunap Excavator",
+   "qty": 1,
+   "categories": [
+    "Expand Land Access",
+    "Graveyard Matters"
+   ]
+  },
+  {
+   "name": "Roil Elemental",
+   "qty": 1,
+   "categories": [
+    "Landfall - Misc",
+    "Evasion",
+    "Disruption (Mass)"
+   ]
+  },
+  {
+   "name": "Kederekt Leviathan",
+   "qty": 1,
+   "categories": [
+    "Board Wipe",
+    "Graveyard Matters",
+    "Disruption (Mass)"
+   ]
+  },
+  {
+   "name": "Thaumatic Compass // Spires of Orazca",
+   "qty": 1,
+   "categories": [
+    "Protection",
+    "Fetch Land - Hand",
+    "Ramp T1 T2 T3",
+    "Disruption (Targeted)"
+   ]
+  },
+  {
+   "name": "Gift of the Viper",
+   "qty": 1,
+   "categories": [
+    "Creatures Matter",
+    "Combat Tricks",
+    "Buff Commander",
+    "Disruption (Targeted)"
+   ]
+  },
+  {
+   "name": "Archdruid's Charm",
+   "qty": 1,
+   "categories": [
+    "Fetch Land - Battlefield",
+    "Tutor",
+    "Creatures Matter",
+    "Buff Commander",
+    "Targeted Removal",
+    "Ramp T1 T2 T3",
+    "Disruption (Targeted)"
+   ]
+  },
+  {
+   "name": "Thwart",
+   "qty": 1,
+   "categories": [
+    "Counterspell",
+    "Bounce Lands",
+    "Disruption (Targeted)"
+   ]
+  },
+  {
+   "name": "Mana Breach",
+   "qty": 1,
+   "categories": [
+    "Stax",
+    "Bounce Lands",
+    "Disruption (Mass)"
+   ]
+  },
+  {
+   "name": "Retreat to Coralhelm",
+   "qty": 1,
+   "categories": [
+    "Untap",
+    "Landfall - Misc",
+    "Evasion",
+    "Disruption (Targeted)"
+   ]
+  },
+  {
+   "name": "Aetherize",
+   "qty": 1,
+   "categories": [
+    "Board Wipe",
+    "Disruption (Mass)"
+   ]
+  },
+  {
+   "name": "Bala Ged Recovery // Bala Ged Sanctuary",
+   "qty": 1,
+   "categories": [
+    "Recursion"
+   ]
+  },
+  {
+   "name": "Tatyova, Benthic Druid",
+   "qty": 1,
+   "categories": [
+    "Landfall - Draw",
+    "Landfall - Lifegain"
+   ]
+  },
+  {
+   "name": "Champion's Helm",
+   "qty": 1,
+   "categories": [
+    "Protection",
+    "Buff Commander"
+   ]
+  },
+  {
+   "name": "Restless Vinestalk",
+   "qty": 1,
+   "categories": [
+    "Land",
+    "Land Creatures"
+   ]
+  },
+  {
+   "name": "Augur of Autumn",
+   "qty": 1,
+   "categories": [
+    "Creatures Matter",
+    "Expand Land Access"
+   ]
+  },
+  {
+   "name": "Aggressive Mammoth",
+   "qty": 1,
+   "categories": [
+    "Evasion"
+   ]
+  },
+  {
+   "name": "Oran-Rief Hydra",
+   "qty": 1,
+   "categories": [
+    "Landfall - Pump",
+    "Evasion",
+    "Forests Matter"
+   ]
+  },
+  {
+   "name": "Whirlwind Denial",
+   "qty": 1,
+   "categories": [
+    "Counterspell",
+    "Disruption (Targeted)"
+   ]
+  },
+  {
+   "name": "Daze",
+   "qty": 1,
+   "categories": [
+    "Counterspell",
+    "Islands Matter",
+    "Disruption (Targeted)"
+   ]
+  }
+ ]
+}

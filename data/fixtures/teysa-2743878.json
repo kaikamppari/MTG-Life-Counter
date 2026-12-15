@@ -1,0 +1,654 @@
+{
+ "id": "2743878",
+ "name": "Teysa Karlov, Baroness of Death",
+ "url": "https://archidekt.com/decks/2743878",
+ "commanders": [
+  "Teysa Karlov"
+ ],
+ "cards": [
+  {
+   "name": "Teysa Karlov",
+   "qty": 1,
+   "categories": [
+    "Commander"
+   ]
+  },
+  {
+   "name": "Verdant Catacombs",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Reliquary Tower",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Yawgmoth, Thran Physician",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Orzhov Signet",
+   "qty": 1,
+   "categories": [
+    "Artifact"
+   ]
+  },
+  {
+   "name": "Grim Tutor",
+   "qty": 1,
+   "categories": [
+    "Sorcery"
+   ]
+  },
+  {
+   "name": "Zulaport Cutthroat",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Gravecrawler",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Corpse Knight",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Braids, Arisen Nightmare",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Afterlife Insurance",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Village Rites",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Carrion Feeder",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Sol Ring",
+   "qty": 1,
+   "categories": [
+    "Artifact"
+   ]
+  },
+  {
+   "name": "Ophiomancer",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Malakir Rebirth // Malakir Mire",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Turbulent Moor",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Demonic Tutor",
+   "qty": 1,
+   "categories": [
+    "Sorcery"
+   ]
+  },
+  {
+   "name": "Erode",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Anguished Unmaking",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Bastion of Remembrance",
+   "qty": 1,
+   "categories": [
+    "Enchantment"
+   ]
+  },
+  {
+   "name": "Shadowy Backstreet",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Takenuma, Abandoned Mire",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Reanimate",
+   "qty": 1,
+   "categories": [
+    "Sorcery"
+   ]
+  },
+  {
+   "name": "Swords to Plowshares",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Toxic Deluge",
+   "qty": 1,
+   "categories": [
+    "Sorcery"
+   ]
+  },
+  {
+   "name": "Deadly Dispute",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Lazotep Quarry",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Cartel Aristocrat",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Blood Artist",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Umbral Collar Zealot",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Dark Ritual",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Damn",
+   "qty": 1,
+   "categories": [
+    "Sorcery"
+   ]
+  },
+  {
+   "name": "Tombstone Stairwell",
+   "qty": 1,
+   "categories": [
+    "Enchantment"
+   ]
+  },
+  {
+   "name": "Godless Shrine",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Eclipsed Steppe",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Fabled Passage",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Marsh Flats",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Polluted Delta",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Urza's Saga",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Reprieve",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Vampiric Tutor",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Culling the Weak",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Victimize",
+   "qty": 1,
+   "categories": [
+    "Sorcery"
+   ]
+  },
+  {
+   "name": "Cruel Celebrant",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Marionette Apprentice",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "High Market",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Saw in Half",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Phyrexian Tower",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "The Meathook Massacre",
+   "qty": 1,
+   "categories": [
+    "Enchantment"
+   ]
+  },
+  {
+   "name": "Black Market Connections",
+   "qty": 1,
+   "categories": [
+    "Enchantment"
+   ]
+  },
+  {
+   "name": "Pitiless Plunderer",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Teysa, Orzhov Scion",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Phyrexian Altar",
+   "qty": 1,
+   "categories": [
+    "Artifact"
+   ]
+  },
+  {
+   "name": "Elas il-Kor, Sadistic Pilgrim",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Warren Soultrader",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Sephiroth, Fabled SOLDIER // Sephiroth, One-Winged Angel",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Ashnod's Altar",
+   "qty": 1,
+   "categories": [
+    "Artifact"
+   ]
+  },
+  {
+   "name": "Flooded Strand",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Athreos, God of Passage",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Delney, Streetwise Lookout",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "The Queen of Dale",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Recruiter of the Guard",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Dawn's Truce",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Skullclamp",
+   "qty": 1,
+   "categories": [
+    "Artifact"
+   ]
+  },
+  {
+   "name": "Arid Mesa",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Bloodstained Mire",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Arcane Signet",
+   "qty": 1,
+   "categories": [
+    "Artifact"
+   ]
+  },
+  {
+   "name": "Viscera Seer",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Windswept Heath",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Diabolic Intent",
+   "qty": 1,
+   "categories": [
+    "Sorcery"
+   ]
+  },
+  {
+   "name": "Lotho, Corrupt Shirriff",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Gleaming Splendor",
+   "qty": 1,
+   "categories": [
+    "Enchantment"
+   ]
+  },
+  {
+   "name": "Enlightened Tutor",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Kambal, Profiteering Mayor",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Reassembling Skeleton",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Umbral Expanse",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Command Tower",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Funeral Room // Awakening Hall",
+   "qty": 1,
+   "categories": [
+    "Enchantment"
+   ]
+  },
+  {
+   "name": "Ocelot Pride",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Scrubland",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Bitterbloom Bearer",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Agadeem's Awakening // Agadeem, the Undercrypt",
+   "qty": 1,
+   "categories": [
+    "Sorcery"
+   ]
+  },
+  {
+   "name": "Charismatic Conqueror",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Grave Pact",
+   "qty": 1,
+   "categories": [
+    "Enchantment"
+   ]
+  },
+  {
+   "name": "Dark Prophecy",
+   "qty": 1,
+   "categories": [
+    "Enchantment"
+   ]
+  },
+  {
+   "name": "Boggart Trawler // Boggart Bog",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Esper Sentinel",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Plains",
+   "qty": 3,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Spymaster's Vault",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Swamp",
+   "qty": 7,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Generous Gift",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  }
+ ]
+}

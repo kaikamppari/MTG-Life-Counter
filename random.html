@@ -479,6 +479,27 @@ footer a{color:var(--muted)}
 .max-price-input-wrap input:focus{outline:none}
 .max-price-input-wrap input::placeholder{color:var(--muted);opacity:.85}
 .max-price-row .chips{flex:1;min-width:200px}
+
+body.recs-mode .wrap{max-width:920px}
+.recs-top{display:flex;flex-direction:column;gap:10px}
+@media (min-width:860px){
+  body.recs-mode .recs-top{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);align-items:start;gap:16px}
+}
+.recs-nav{display:flex;align-items:center;gap:8px;width:min(100%,372px);margin-top:10px}
+.recs-nav button{
+  flex:1;border:0;border-radius:12px;cursor:pointer;
+  background:var(--surface-2);color:var(--text);
+  font-weight:750;font-size:.95rem;padding:12px 8px;
+}
+.recs-counter{min-width:4.6rem;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.recs-role{margin:8px 0 0;font-weight:750;color:var(--gold)}
+.recs-reason{margin:6px 0 0;line-height:1.4}
+.recs-judge{margin:6px 0 0;color:var(--muted);font-size:.82rem}
+.recs-summary{font-size:.86rem;line-height:1.45;color:var(--text)}
+.recs-summary p{margin:0 0 8px}
+.recs-side{margin:6px 0 0;padding-left:1.1rem;color:var(--muted);font-size:.82rem;line-height:1.4}
+.recs-side li{margin:0 0 6px}
+#recs-excluded,#recs-cuts{margin-top:12px}
 </style>
 </head>
 <body>
@@ -492,6 +513,7 @@ footer a{color:var(--muted)}
       <button type="button" class="tab" id="tab-draw" role="tab" aria-selected="true" aria-controls="draw-pane"><span class="tab-label">Draw</span></button>
       <button type="button" class="tab" id="tab-list" role="tab" aria-selected="false" aria-controls="list-pane"><span class="tab-label">My list</span> <span class="tab-count" id="list-count" hidden>0</span></button>
       <button type="button" class="tab" id="tab-saved" role="tab" aria-selected="false" aria-controls="saved-pane"><span class="tab-label">Saved</span> <span class="tab-count" id="saved-count" hidden>0</span></button>
+      <button type="button" class="tab" id="tab-recs" role="tab" aria-selected="false" aria-controls="recs-pane"><span class="tab-label">Recs</span></button>
     </div>
 
     <div id="draw-pane">
@@ -683,6 +705,84 @@ footer a{color:var(--muted)}
       <p class="saved-empty" id="saved-empty" hidden>No saved cards yet. Tap the heart on a card you like.</p>
     </div>
 
+    <div id="recs-pane" hidden>
+      <div class="recs-top">
+        <section class="panel" aria-label="Deck import">
+          <span class="lbl">Archidekt link</span>
+          <input class="typefield" id="recs-url" type="url" inputmode="url" autocomplete="off" placeholder="https://archidekt.com/decks/28983224/…">
+          <p class="hint">Archidekt only lets its own site read a deck. Paste the export below. This page never changes your Archidekt list.</p>
+          <span class="lbl sp">Deck export</span>
+          <textarea class="listfield" id="recs-paste" rows="8" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="// Commander&#10;1 Kalamax, the Stormsire&#10;&#10;// Deck&#10;1 Sol Ring"></textarea>
+          <div class="list-actions">
+            <button type="button" class="draw" id="recs-go">Recommend cards</button>
+          </div>
+          <span class="lbl sp">Bracket</span>
+          <div class="seg" id="recs-bracket" role="group" aria-label="Bracket">
+            <button type="button" data-bracket="2" aria-pressed="false">2</button>
+            <button type="button" data-bracket="3" aria-pressed="true">3</button>
+            <button type="button" data-bracket="4" aria-pressed="false">4</button>
+          </div>
+          <p class="hint" id="recs-bracket-hint"></p>
+          <span class="lbl sp">Never suggest cutting</span>
+          <textarea class="listfield" id="recs-keepers" rows="3" autocomplete="off" spellcheck="false" placeholder="One card name per line"></textarea>
+          <span class="lbl sp">Max price</span>
+          <div class="max-price-row" data-max-price-ui>
+            <label class="max-price-input-wrap">
+              <span class="max-price-prefix">$</span>
+              <input class="max-price-input" type="number" inputmode="decimal" min="0" step="0.01" placeholder="No limit" aria-label="Max price in dollars">
+            </label>
+            <div class="chips max-price-chips" role="group" aria-label="Max price shortcuts">
+              <button type="button" class="chip" data-maxprice="1">$1</button>
+              <button type="button" class="chip" data-maxprice="5">$5</button>
+              <button type="button" class="chip" data-maxprice="10">$10</button>
+              <button type="button" class="chip" data-maxprice="20">$20</button>
+              <button type="button" class="chip" data-maxprice="">Any</button>
+            </div>
+          </div>
+          <p class="hint">Same price cap as Draw, My list, and Saved. Cards with no price stay visible.</p>
+          <span class="lbl sp">Role</span>
+          <div class="chips" id="recs-roles" role="group" aria-label="Role filter"></div>
+          <div class="list-actions">
+            <button type="button" class="toggle" id="recs-shuffle" aria-pressed="false">Shuffle</button>
+          </div>
+        </section>
+        <div>
+          <p class="status" id="recs-status" role="status"></p>
+          <div class="recs-summary" id="recs-summary" hidden></div>
+          <div class="stage" id="recs-stage">
+            <div class="cardframe" id="recs-frame" aria-live="polite">
+              <div class="empty" id="recs-empty"><span>Paste a deck export, then tap <strong>Recommend cards</strong>.</span></div>
+              <img class="art" id="recs-art" alt="" hidden>
+            </div>
+            <div class="recs-nav">
+              <button type="button" id="recs-prev">Previous</button>
+              <span class="recs-counter" id="recs-counter">0 / 0</span>
+              <button type="button" id="recs-next">Next</button>
+            </div>
+            <div class="meta" id="recs-meta" hidden>
+              <h2 class="name" id="recs-name"></h2>
+              <p class="recs-role" id="recs-role"></p>
+              <p class="recs-reason" id="recs-reason"></p>
+              <p class="recs-judge" id="recs-judge"></p>
+              <p class="recs-gc" id="recs-gc" hidden></p>
+              <p class="recs-warn" id="recs-warn" hidden></p>
+              <p class="type" id="recs-price"></p>
+              <p class="hint" id="recs-cut" hidden></p>
+              <div class="buylinks">
+                <a class="scry" id="recs-scry" target="_blank" rel="noopener">View on Scryfall</a>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="add-list" id="recs-add">+ Add to my list</button>
+              </div>
+            </div>
+          </div>
+          <div id="recs-swaps" hidden></div>
+          <div id="recs-excluded" hidden></div>
+          <div id="recs-cuts" hidden></div>
+        </div>
+      </div>
+    </div>
+
     <footer>
       Card data and images from <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>.
       <span id="ck-asof"></span>
@@ -823,7 +923,7 @@ footer a{color:var(--muted)}
         if (Array.isArray(saved.mvs)) state.mvs = MV_ORDER.filter((v) => saved.mvs.includes(v));
       }
       if (typeof saved.myList === "string") state.myList = saved.myList;
-      if (saved.tab === "list" || saved.tab === "draw" || saved.tab === "saved") state.tab = saved.tab;
+      if (saved.tab === "list" || saved.tab === "draw" || saved.tab === "saved" || saved.tab === "recs") state.tab = saved.tab;
       if (Array.isArray(saved.saved)) state.saved = normalizeSavedList(saved.saved);
       if (typeof saved.savedFilter === "string") state.savedFilter = saved.savedFilter;
       if (saved.maxPrice == null || saved.maxPrice === "") state.maxPrice = null;
@@ -1167,6 +1267,7 @@ footer a{color:var(--muted)}
     if (state.tab === "saved" || (state.saved && state.saved.length)) {
       if (state.tab === "saved") renderSavedView();
     }
+    document.dispatchEvent(new CustomEvent("mtg-max-price"));
   }
 
   function wireMaxPriceControls() {
@@ -1515,19 +1616,24 @@ footer a{color:var(--muted)}
   }
 
   function setTab(tab) {
-    state.tab = (tab === "list" || tab === "saved") ? tab : "draw";
+    state.tab = (tab === "list" || tab === "saved" || tab === "recs") ? tab : "draw";
     const isDraw = state.tab === "draw";
     $("tab-draw").setAttribute("aria-selected", String(state.tab === "draw"));
     $("tab-list").setAttribute("aria-selected", String(state.tab === "list"));
     const savedTab = $("tab-saved");
     if (savedTab) savedTab.setAttribute("aria-selected", String(state.tab === "saved"));
+    const recsTab = $("tab-recs");
+    if (recsTab) recsTab.setAttribute("aria-selected", String(state.tab === "recs"));
     $("draw-pane").hidden = !isDraw;
     $("list-pane").hidden = state.tab !== "list";
     const savedPane = $("saved-pane");
     if (savedPane) savedPane.hidden = state.tab !== "saved";
+    const recsPane = $("recs-pane");
+    if (recsPane) recsPane.hidden = state.tab !== "recs";
     const bar = $("drawbar");
     if (bar) bar.hidden = !isDraw;
     document.body.classList.toggle("list-mode", !isDraw);
+    document.body.classList.toggle("recs-mode", state.tab === "recs");
     if (state.tab === "saved") {
       refreshLifeDecks();
       renderSavedView();
@@ -3110,6 +3216,7 @@ footer a{color:var(--muted)}
   $("tab-draw").addEventListener("click", () => setTab("draw"));
   $("tab-list").addEventListener("click", () => setTab("list"));
   $("tab-saved").addEventListener("click", () => setTab("saved"));
+  $("tab-recs").addEventListener("click", () => setTab("recs"));
 
   $("add-list").addEventListener("click", () => {
     if (state.card && state.card.name) handleAddClick(state.card.name, $("add-list"));
@@ -3176,7 +3283,15 @@ footer a{color:var(--muted)}
     renderHistory();
   }
   loadPrices();
+  window.MTGRandom = {
+    addToList: function (name) { return addNameToList(name, 1); },
+    qtyOf: qtyOfName,
+    getMaxPrice: function () { return state.maxPrice; },
+    priceOf: effectivePrice,
+    money: money
+  };
 })();
 </script>
+<script type="module" src="recs/ui.js"></script>
 </body>
 </html>
