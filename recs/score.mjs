@@ -41,7 +41,10 @@ const TYPE_WORD = {
 };
 const LAND_TARGET = 36;
 const BASIC = /^(snow-covered )?(plains|island|swamp|mountain|forest|wastes)$/i;
-const KALAMAX_KEEPERS = ["Test of Priorities", "Signal the Clans", "The Reaver Cleaver"];
+const KALAMAX_KEEPERS = [
+  "Test of Priorities", "Signal the Clans", "The Reaver Cleaver",
+  "Oko, Thief of Crowns", "Sol Ring",
+];
 const KALAMAX_NEVER = [
   "Nexus of Fate", "Sage of Hours", "Gift of the Viper", "Seedborn Muse", "Seasons Past",
   "Force of Will", "Fierce Guardianship", "Mystical Tutor", "Mana Drain",
@@ -160,7 +163,7 @@ function indexPairs(pairs) {
   return map;
 }
 
-export function indexData({ cards, combos, pairs, block2, edhrec, gameChangers, fastMana, banned, meta, themes, creatureTypes }) {
+export function indexData({ cards, combos, pairs, block2, edhrec, staples, gameChangers, fastMana, banned, meta, themes, creatureTypes }) {
   const byName = new Map();
   for (const card of cards) {
     byName.set(norm(card.n), card);
@@ -199,7 +202,7 @@ export function indexData({ cards, combos, pairs, block2, edhrec, gameChangers, 
     ban.add(norm(front(name)));
   }
   return {
-    cards, byName, combosByName, pairsByName, blockByName: block.byName, blockRows: block.rows, edhrec: edhrec || null, edhBy, gc, fast, ban, meta: meta || {},
+    cards, byName, combosByName, pairsByName, blockByName: block.byName, blockRows: block.rows, edhrec: edhrec || null, edhBy, staples: staples || { cards: {} }, gc, fast, ban, meta: meta || {},
     themes: themes || [], creatureTypes: creatureTypes || [],
   };
 }
@@ -303,11 +306,12 @@ function bracketCaps(bracket) {
 
 export function detectBracket(summary) {
   if (!summary) return 3;
-  // Zero Game Changers is not evidence of Bracket 2. Stay at 3 unless the deck
-  // clearly steps up: fast mana, a two-card combo, more than 3 Game Changers,
-  // chained extra turns, or mass land denial.
   if (summary.fast_mana > 0 || summary.two_card_combos > 0 || summary.game_changers > 3 || summary.extra_turns > 1 || summary.mass_land_denial > 0) return 4;
-  return 3;
+  if ((summary.game_changers || 0) > 0) return 3;
+  // No Game Changers is not bumped up to 3. Tutors or an extra turn stay at 2.
+  // None of those is Bracket 1. The selector can still override.
+  if ((summary.tutors || 0) > 0 || (summary.extra_turns || 0) > 0) return 2;
+  return 1;
 }
 
 function themeLabel(id) {
@@ -368,7 +372,6 @@ function buildReason(card, scored, ctx) {
 function blockHits(db, card, partners, deckRows) {
   const list = (db.blockByName && (db.blockByName.get(norm(card.n)) || db.blockByName.get(norm(front(card.n))))) || [];
   const reasons = [];
-  const warnings = [];
   const seen = new Set();
   for (const row of list) {
     if ((row.flags & BLOCK_HARD) === 0) continue;
@@ -376,13 +379,9 @@ function blockHits(db, card, partners, deckRows) {
     const key = String(row.id) + "|" + norm(row.other);
     if (seen.has(key)) continue;
     seen.add(key);
-    if ((row.flags & BLOCK_TEMPLATE) && !deckMeetsReq(row.req, deckRows)) {
-      warnings.push(`Needs ${row.req} before this combos with ${row.other}.`);
-      continue;
-    }
     reasons.push(`Combos with ${row.other}.`);
   }
-  return { reasons: [...new Set(reasons)], warnings: [...new Set(warnings)] };
+  return { reasons: [...new Set(reasons)], warnings: [] };
 }
 
 function combosFor(db, card, inDeck, byName) {
@@ -416,7 +415,7 @@ function combosFor(db, card, inDeck, byName) {
 
 export function recommend(deck, db, options = {}) {
   const top = options.top || 120;
-  const cutN = options.cuts == null ? 10 : options.cuts;
+  const cutN = Math.min(options.cuts == null ? 5 : options.cuts, 5);
   const commanders = (deck.commanders || []).map((name) => lookup(db, name)).filter(Boolean);
   if (!commanders.length) {
     return { error: "No commander in that list. Put the commander under a Commander heading, or add *CMDR* after the name." };
@@ -505,6 +504,7 @@ export function recommend(deck, db, options = {}) {
     two_card_combos: twoInDeck,
     extra_turns: new Set(extraNames.map(norm)).size,
     mass_land_denial: new Set(mldNames.map(norm)).size,
+    tutors: primary.tutor || 0,
   };
   const detected = detectBracket(summaryBits);
   const bracket = options.bracket || detected;
@@ -532,7 +532,7 @@ export function recommend(deck, db, options = {}) {
     targets.voltron_wincon = 8;
     targets.protection = 2;
   }
-  const wantsCopy = leadIds.has("spell_copy") || leadIds.has("spellslinger") || leadIds.has("copy");
+  const wantsCopy = constraints.copiesInstant || constraints.instantOnly || /copy (that|the|an|target) spell|whenever you copy|magecraft|instant or sorcery spell/i.test(oracle);
   if (wantsCopy) {
     targets.copy = 6;
     targets.counterspell = 3;
@@ -544,6 +544,31 @@ export function recommend(deck, db, options = {}) {
   }
   if (!(leadIds.has("auras") || leadIds.has("equipment") || leadIds.has("voltron_equipment_auras"))) {
     targets.voltron_wincon = 0;
+  }
+  const haveEdh = !!(db.edhrec && db.edhrec.cards && db.edhrec.cards.length);
+  if (!haveEdh) {
+    const keep = new Set(["land"]);
+    if (leadIds.has("auras") || leadIds.has("equipment") || leadIds.has("voltron_equipment_auras")) {
+      keep.add("voltron_wincon");
+      keep.add("protection");
+    }
+    if (leadIds.has("tokens") || leadIds.has("aristocrats_sacrifice") || leadIds.has("death_trigger")) {
+      keep.add("token_maker");
+      keep.add("payoff");
+    }
+    if (leadIds.has("landfall") || leadIds.has("lands_matter")) {
+      keep.add("ramp");
+      keep.add("draw");
+    }
+    if (wantsCopy) {
+      keep.add("copy");
+      keep.add("counterspell");
+      keep.add("draw");
+      keep.add("ramp");
+    }
+    for (const role of Object.keys(targets)) {
+      if (!keep.has(role)) targets[role] = 0;
+    }
   }
   const gaps = {};
   for (const [role, target] of Object.entries(targets)) {
@@ -601,12 +626,13 @@ export function recommend(deck, db, options = {}) {
   let creatureQty = 0;
   for (const entry of mainRows) if (/\bCreature\b/.test(entry.row.t || "")) creatureQty += entry.qty;
   const creatureShare = creatureQty / Math.max(1, mainQty);
-  const haveEdh = !!(db.edhrec && db.edhrec.cards && db.edhrec.cards.length);
   const W = { ...WEIGHTS };
   if (!haveEdh) {
     const extra = W.edhrec;
+    W.theme += extra * 0.70;
+    W.role_fit += extra * 0.22;
+    W.popularity += extra * 0.08;
     W.edhrec = 0;
-    for (const key of ["role_fit", "theme", "popularity"]) W[key] += extra / 3;
   }
   const weightSum = Object.values(W).reduce((a, b) => a + b, 0);
 
@@ -615,7 +641,7 @@ export function recommend(deck, db, options = {}) {
 
   function scoreCard(row) {
     const e = haveEdh ? (db.edhBy.get(norm(row.n)) || db.edhBy.get(norm(front(row.n))) || null) : null;
-    const pp = popPrior(row.k);
+    let pp = popPrior(row.k);
     const ec = edhrecComponent(e);
     const edhVal = ec == null ? EDHREC_UNKNOWN * pp : ec;
     const fills = [];
@@ -638,7 +664,10 @@ export function recommend(deck, db, options = {}) {
     const themeHit = matchesFiredTheme(row, jeff.themes, jeff.tribalType);
     let th = themeHit ? themeHit.weight : 0;
     const voltronLead = (jeff.themes || []).some((theme) => theme.id === "voltron_equipment_auras" && theme.weight >= 0.5);
-    if (voltronLead && /Equipment|\bAura\b/.test(row.t || "")) th = Math.max(th, 1);
+    if (voltronLead && /Equipment|\bAura\b/.test(row.t || "")) {
+      th = Math.max(th, 1);
+      if (!haveEdh && row.k && row.k <= 3500) pp = Math.max(pp, 0.62);
+    }
     if (constraints.instantOnly && /\bSorcery\b/.test(String(row.t).split(" — ")[0]) && !/\bInstant\b/.test(String(row.t).split(" — ")[0])) {
       th *= 0.35;
     }
@@ -672,6 +701,7 @@ export function recommend(deck, db, options = {}) {
     if (!String(row.t).includes("Land")) {
       cv = avgCmc > 2.6 ? clamp((avgCmc + 0.25 - (row.v || 0)) / 3) : clamp(0.5 - Math.abs((row.v || 0) - avgCmc) / 6);
     }
+    if (!haveEdh && voltronLead && /Equipment|\bAura\b/.test(row.t || "") && row.k && row.k <= 3500) cv = Math.max(cv, 0.45);
     const comps = { edhrec: edhVal, role_fit: rf, theme: th, combo: cs, popularity: pp, curve: cv };
     const raw = Object.keys(W).reduce((sum, key) => sum + W[key] * comps[key], 0);
     let score = clamp(raw / (weightSum * 0.80)) * 100;
@@ -766,6 +796,7 @@ export function recommend(deck, db, options = {}) {
   const accepted = [];
   const gcSwapPool = [];
   let gcAccepted = 0;
+  const gcBudget = gcNames.length === 0 ? Math.min(1, caps.gc) : caps.gc;
   const acceptedNames = new Set();
   const kalamaxNever = (card) => kalamax && KALAMAX_NEVER.some((name) => norm(name) === norm(card.n) || norm(name) === norm(front(card.n)));
   for (const item of passed) {
@@ -776,7 +807,7 @@ export function recommend(deck, db, options = {}) {
       gateResult.reasons.push(...listed.reasons.map((reason) => reason.replace(/\.$/, ", which this list would also add.")));
       gateResult.warnings.push(...listed.warnings);
     }
-    if (isGc(db, item.card) && !deckHas(inDeck, item.card.n) && gcNames.length + gcAccepted >= caps.gc && !gateResult.reasons.some((reason) => /Game Changer/.test(reason))) {
+    if (isGc(db, item.card) && !deckHas(inDeck, item.card.n) && gcNames.length + gcAccepted >= gcBudget && !gateResult.reasons.some((reason) => /Game Changer/.test(reason))) {
       gateResult.reasons.push(`Game Changer (${gcCategory(db, item.card)}): the deck and this list already use ${gcNames.length + gcAccepted} of ${caps.gc}.`);
     }
     if (gateResult.reasons.length) {
@@ -817,6 +848,17 @@ export function recommend(deck, db, options = {}) {
       if (reasons.length && reasons.every((reason) => /Game Changer/.test(reason))) gcSwapPool.push(item);
     }
   }
+  const planRoles = new Set();
+  if (wantsCopy) for (const role of ["copy", "counterspell", "draw", "ramp"]) planRoles.add(role);
+  if (leadIds.has("landfall") || leadIds.has("lands_matter")) planRoles.add("ramp");
+  if (leadIds.has("aristocrats_sacrifice") || leadIds.has("tokens") || leadIds.has("death_trigger")) {
+    planRoles.add("token_maker");
+    planRoles.add("payoff");
+  }
+  if (leadIds.has("voltron_equipment_auras") || leadIds.has("equipment") || leadIds.has("auras")) {
+    planRoles.add("voltron_wincon");
+    planRoles.add("protection");
+  }
   const roleN = {};
   const chosen = [];
   const pool = accepted.slice();
@@ -826,7 +868,8 @@ export function recommend(deck, db, options = {}) {
     const window = Math.min(pool.length, 50);
     for (let i = 0; i < window; i++) {
       const role = pool[i].card.pr || "other";
-      const extra = Math.max(0, (roleN[role] || 0) - 12);
+      const room = planRoles.has(role) ? 40 : 12;
+      const extra = Math.max(0, (roleN[role] || 0) - room);
       const value = pool[i].scored.score - extra * 5;
       if (value > bestScore) {
         bestScore = value;
@@ -885,33 +928,63 @@ export function recommend(deck, db, options = {}) {
     excluded.push({ name: card.n, score: 0, reasons: ["Fast mana permanent. Only Sol Ring is allowed."] });
   }
 
+  const spellPlan = wantsCopy;
+  const stapleTable = (db.staples && db.staples.cards) || {};
+  const pageSmall = !haveEdh || (db.edhrec.card_count || 0) < 400;
+  const stapleBreadth = (row) => {
+    const hit = stapleTable[norm(row.n)] || stapleTable[norm(front(row.n))];
+    return hit ? hit.breadth || 0 : 0;
+  };
+  const roleGap = (role) => (gaps[role] && typeof gaps[role].gap === "number" ? gaps[role].gap : 0);
+  const themeIds = new Set(jeff.themes.filter((theme) => theme.weight >= 0.6).map((theme) => theme.id));
+  const aristocrats = leadIds.has("aristocrats_sacrifice") || leadIds.has("death_trigger");
+  const fillsPlan = (row) => {
+    if (planRoles.has(row.pr) || (row.r || []).some((role) => planRoles.has(role))) return true;
+    if ((row.th || []).some((id) => themeIds.has(id))) return true;
+    const typeFront = String(row.t || "").split(" — ")[0];
+    if (spellPlan && /\bInstant\b/.test(typeFront)) return true;
+    if (spellPlan && ((row.m || []).includes("spell_copy") || (row.m || []).includes("spell_cast_trigger"))) return true;
+    if (spellPlan && /instant (or|and) sorcery/i.test(row.ot || "")) return true;
+    if (aristocrats && ((row.m || []).includes("sacrifice") || (row.m || []).includes("death_trigger"))) return true;
+    return false;
+  };
+  const underCount = (row) => [row.pr, ...(row.r || [])].some((role) => roleGap(role) > 0);
   const cutPool = [];
   for (const entry of mainRows) {
     const row = entry.row;
     if (String(row.t).includes("Land")) continue;
     if (keepers.has(norm(row.n)) || keepers.has(norm(front(row.n)))) continue;
+    if (kalamax && (row.pr === "counterspell" || (row.r || []).includes("counterspell"))) continue;
     if (constraints.wantsTapped && (row.m || []).includes("tap_creature")) continue;
     const cats = (entry.categories || []).join(" ").toLowerCase();
     if (/copy|engine/.test(cats)) continue;
-    if ((constraints.copiesInstant || leadIds.has("spell_copy")) && (row.pr === "copy" || (row.r || []).includes("copy"))) continue;
-    const s = scoreCard(row);
-    const keep = 0.55 * s.comps.edhrec + 0.25 * s.comps.theme + 0.10 * s.comps.popularity + 0.10 * clamp(((row.r || []).length) / 3);
-    cutPool.push({ keep, row, s });
+    if (stapleBreadth(row) >= 0.45) continue;
+    if (underCount(row) || fillsPlan(row)) continue;
+    const gapInfo = gaps[row.pr];
+    if (!gapInfo || !(gapInfo.gap < 0)) continue;
+    const scored = scoreCard(row);
+    cutPool.push({ row, gapInfo, scored });
   }
-  cutPool.sort((a, b) => a.keep - b.keep);
-  const cuts = cutPool.slice(0, cutN).map((item) => ({
-    name: item.row.n,
-    keep_value: Math.round(item.keep * 1000) / 1000,
-    roles: item.row.r || [],
-    edhrec_inclusion: item.s.e ? Math.round(item.s.e.inclusion * 10000) / 10000 : null,
-    reason: (item.s.e
-      ? `Only in ${Math.round(item.s.e.inclusion * 100)}% of ${short} decks`
-      : `Not on the EDHREC page for ${short} (unknown, not necessarily bad)`)
-      + (item.s.comps.theme < 0.1 ? "; no strong theme link" : "") + ".",
-  }));
+  cutPool.sort((a, b) => {
+    if (a.gapInfo.gap !== b.gapInfo.gap) return a.gapInfo.gap - b.gapInfo.gap;
+    if (!pageSmall && a.scored.e && b.scored.e && a.scored.e.inclusion !== b.scored.e.inclusion) {
+      return a.scored.e.inclusion - b.scored.e.inclusion;
+    }
+    return (b.row.v || 0) - (a.row.v || 0);
+  });
+  const cuts = cutPool.slice(0, cutN).map((item) => {
+    const label = ROLE_LABEL[item.row.pr] || "cards in this role";
+    return {
+      name: item.row.n,
+      roles: item.row.r || [],
+      primary_role: item.row.pr || "other",
+      reason: `The deck already has ${item.gapInfo.have} ${label} (a typical list has about ${item.gapInfo.target}). This is surplus ${label}, not a role the plan is short on.`,
+    };
+  });
+  const cutNote = cuts.length ? "" : "No cut stands out. Nothing in the deck is surplus to the plan and also weak enough to drop.";
   recs.forEach((rec) => {
-    const same = cuts.find((cut) => (cut.roles || []).includes(rec.primary_role));
-    rec.suggested_cut = (same || cuts[0] || {}).name;
+    const same = cuts.find((cut) => cut.primary_role === rec.primary_role || (cut.roles || []).includes(rec.primary_role));
+    if (same) rec.suggested_cut = same.name;
   });
 
   const roleCounts = {};
@@ -971,6 +1044,7 @@ export function recommend(deck, db, options = {}) {
         return card;
       }),
     cut_candidates: cuts,
+    cut_note: cutNote,
   };
 }
 

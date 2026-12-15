@@ -47,11 +47,12 @@ jobs:
           (directory / "index.json").write_text(json.dumps(slugs))
           print("index", len(slugs))
           PY
+          python3 scripts/build_staples.py
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/edhrec data/edhrec-commanders.txt
+          git add data/edhrec data/edhrec-commanders.txt data/edhrec-staples.json
           if git diff --cached --quiet; then
             echo "No EDHREC changes"
           else

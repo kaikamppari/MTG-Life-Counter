@@ -33,11 +33,12 @@ async function loadDb() {
   if (db || dbError) return;
   setStatus("Loading the card snapshot…");
   try {
-    const [cards, combos, pairs, block2, gameChangers, fastMana, banned, meta, themes, creatureTypes] = await Promise.all([
+    const [cards, combos, pairs, block2, staples, gameChangers, fastMana, banned, meta, themes, creatureTypes] = await Promise.all([
       loadGz("data/cards_slim.json.gz"),
       loadGz("data/combos_slim.json.gz"),
       loadGz("data/pairs.json.gz"),
       loadGz("data/block2.json.gz"),
+      fetch("data/edhrec-staples.json").then((r) => r.json()),
       fetch("data/game_changers.json").then((r) => r.json()),
       fetch("data/fast_mana.json").then((r) => r.json()),
       fetch("data/banned.json").then((r) => r.json()),
@@ -45,7 +46,7 @@ async function loadDb() {
       fetch("data/themes.json").then((r) => r.json()),
       fetch("data/creature-types.json").then((r) => r.json()),
     ]);
-    db = indexData({ cards, combos, pairs, block2, edhrec: null, gameChangers, fastMana, banned, meta, themes: prepareThemes(themes), creatureTypes });
+    db = indexData({ cards, combos, pairs, block2, staples, edhrec: null, gameChangers, fastMana, banned, meta, themes: prepareThemes(themes), creatureTypes });
     db._cards = cards;
     setStatus("");
   } catch (err) {
@@ -240,7 +241,7 @@ function renderSummary() {
   renderRoles();
   renderSide("recs-swaps", "Swap for one of your Game Changers", result.gc_swaps, (row) => row.name + " — " + row.reason);
   renderSide("recs-excluded", "Would break this bracket", result.excluded_by_bracket_check, (row) => row.name + " — " + row.reasons.join(" "));
-  renderSide("recs-cuts", "Possible cuts", result.cut_candidates, (row) => row.name + " — " + row.reason);
+  renderCuts();
 }
 
 function renderRoles() {
@@ -269,6 +270,32 @@ function renderRoles() {
     });
     wrap.appendChild(btn);
   }
+}
+
+function renderCuts() {
+  const el = $("recs-cuts");
+  if (!el || !result) return;
+  const rows = result.cut_candidates || [];
+  el.innerHTML = "";
+  el.hidden = false;
+  const h = document.createElement("span");
+  h.className = "lbl";
+  h.textContent = rows.length ? "Possible cuts (" + rows.length + ")" : "Possible cuts";
+  el.appendChild(h);
+  if (!rows.length) {
+    const p = document.createElement("p");
+    p.textContent = result.cut_note || "No cut stands out.";
+    el.appendChild(p);
+    return;
+  }
+  const list = document.createElement("ul");
+  list.className = "recs-side";
+  for (const row of rows) {
+    const li = document.createElement("li");
+    li.textContent = row.name + " — " + row.reason;
+    list.appendChild(li);
+  }
+  el.appendChild(list);
 }
 
 function renderSide(id, title, rows, line) {
@@ -332,7 +359,7 @@ async function run() {
     cards: parsed.cards,
   };
   const bracket = bracketLocked ? bracketPick : undefined;
-  result = recommend(lastDeck, db, { bracket, top: 120, cuts: 10, keepers });
+  result = recommend(lastDeck, db, { bracket, top: 120, cuts: 5, keepers });
   if (result.error) {
     setStatus(result.error, "error");
     renderSummary();
@@ -412,7 +439,7 @@ function wire() {
     showCard();
   });
   const hint = $("recs-bracket-hint");
-  if (hint) hint.textContent = "Bracket 2: no Game Changers, no fast mana, no two-card combos. Bracket 3: at most 3 Game Changers, no fast mana, no two-card combos, no chained extra turns, no mass land denial. Bracket 4: at most 6 Game Changers, at most 3 of them fast mana. Sol Ring is allowed in all three.";
+  if (hint) hint.textContent = "A quiet list with no Game Changers, tutors, extra turns, or two-card combos detects as Bracket 1, and a tutor or one extra turn stays at 2. Bracket 3 is up to 3 Game Changers. Bracket 4 is the step up. The buttons override that read. Sol Ring is allowed in all of them.";
 }
 
 wire();
