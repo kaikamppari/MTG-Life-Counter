@@ -1,0 +1,612 @@
+{
+ "id": "23699076",
+ "name": "Boros Voltron",
+ "url": "https://archidekt.com/decks/23699076",
+ "commanders": [
+  "Bruenor Battlehammer"
+ ],
+ "cards": [
+  {
+   "name": "Bruenor Battlehammer",
+   "qty": 1,
+   "categories": [
+    "Commander"
+   ]
+  },
+  {
+   "name": "Leonin Shikari",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Steelshaper's Gift",
+   "qty": 1,
+   "categories": [
+    "Tutor"
+   ]
+  },
+  {
+   "name": "Hammer of Nazahn",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Super-Soldier Serum",
+   "qty": 1,
+   "categories": [
+    "Enchantment"
+   ]
+  },
+  {
+   "name": "Colossus Hammer",
+   "qty": 1,
+   "categories": [
+    "Pump"
+   ]
+  },
+  {
+   "name": "Asgardian Citadel",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Sacred Foundry",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Armored Skyhunter",
+   "qty": 1,
+   "categories": [
+    "Draw"
+   ]
+  },
+  {
+   "name": "Basilisk Collar",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Boros Garrison",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Boros Signet",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Clifftop Retreat",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Command Tower",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Danitha Capashen, Paragon",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Deflecting Palm",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Generous Gift",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Loxodon Warhammer",
+   "qty": 1,
+   "categories": [
+    "Lifegain"
+   ]
+  },
+  {
+   "name": "Mantle of the Ancients",
+   "qty": 1,
+   "categories": [
+    "Recursion"
+   ]
+  },
+  {
+   "name": "Promise of Loyalty",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Puresteel Paladin",
+   "qty": 1,
+   "categories": [
+    "Draw"
+   ]
+  },
+  {
+   "name": "Rugged Prairie",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Sol Ring",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Sunhome, Fortress of the Legion",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Swiftfoot Boots",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Swords to Plowshares",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Comeuppance",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Chandra's Ignition",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Sword of Vengeance",
+   "qty": 1,
+   "categories": [
+    "Evasion"
+   ]
+  },
+  {
+   "name": "Buried Ruin",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Amy Rose",
+   "qty": 1,
+   "categories": [
+    "Pump"
+   ]
+  },
+  {
+   "name": "Arcane Signet",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Axgard Armory",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Clever Concealment",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Excalibur, Sword of Eden",
+   "qty": 1,
+   "categories": [
+    "Pump"
+   ]
+  },
+  {
+   "name": "Kellan, the Fae-Blooded // Birthright Boon",
+   "qty": 1,
+   "categories": [
+    "Tutor"
+   ]
+  },
+  {
+   "name": "Legion Leadership // Legion Stronghold",
+   "qty": 1,
+   "categories": [
+    "Pump"
+   ]
+  },
+  {
+   "name": "Rogue's Passage",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Sram, Senior Edificer",
+   "qty": 1,
+   "categories": [
+    "Draw"
+   ]
+  },
+  {
+   "name": "Sundown Pass",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Vibranium Strike Gauntlets",
+   "qty": 1,
+   "categories": [
+    "Artifact"
+   ]
+  },
+  {
+   "name": "Wrecking Ball Arm",
+   "qty": 1,
+   "categories": [
+    "Pump"
+   ]
+  },
+  {
+   "name": "Path to Exile",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Cid, Freeflier Pilot",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Argentum Armor",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Ardenn, Intrepid Archaeologist",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Full Throttle",
+   "qty": 1,
+   "categories": [
+    "Finisher"
+   ]
+  },
+  {
+   "name": "Soul's Fire",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Shadowspear",
+   "qty": 1,
+   "categories": [
+    "Lifegain"
+   ]
+  },
+  {
+   "name": "Dispatch",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Gl\u00f3in the Mighty // Easy Pickings",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Slayers' Stronghold",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Aettir and Priwen",
+   "qty": 1,
+   "categories": [
+    "Pump"
+   ]
+  },
+  {
+   "name": "Caduceus, Staff of Hermes",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "HULK SMASH!",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Wyleth, Soul of Steel",
+   "qty": 1,
+   "categories": [
+    "Draw"
+   ]
+  },
+  {
+   "name": "Bruse Tarl, Boorish Herder",
+   "qty": 1,
+   "categories": [
+    "Lifegain"
+   ]
+  },
+  {
+   "name": "The Reaver Cleaver",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Jenny, Generated Anomaly",
+   "qty": 1,
+   "categories": [
+    "Draw"
+   ]
+  },
+  {
+   "name": "Aetherflux Reservoir",
+   "qty": 1,
+   "categories": [
+    "Lifegain"
+   ]
+  },
+  {
+   "name": "Radiant Summit",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Elegant Parlor",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Glittering Massif",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Turbulent Steppe",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Plains",
+   "qty": 10,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Batterbone",
+   "qty": 1,
+   "categories": [
+    "Lifegain"
+   ]
+  },
+  {
+   "name": "Gleeful Arsonist",
+   "qty": 1,
+   "categories": [
+    "Burn"
+   ]
+  },
+  {
+   "name": "Sword of Fire and Ice",
+   "qty": 1,
+   "categories": [
+    "Draw"
+   ]
+  },
+  {
+   "name": "Captain America's Shield",
+   "qty": 1,
+   "categories": [
+    "Artifact"
+   ]
+  },
+  {
+   "name": "Inventory Management",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Bilbo's Gambit",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Sunforger",
+   "qty": 1,
+   "categories": [
+    "Tutor"
+   ]
+  },
+  {
+   "name": "Leonin Abunas",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Dispense Justice",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Indomitable Archangel",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Champion of the Flame",
+   "qty": 1,
+   "categories": [
+    "Pump"
+   ]
+  },
+  {
+   "name": "Myriad Landscape",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Mountain",
+   "qty": 6,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Boros Charm",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Temple of Triumph",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Return the Favor",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Chaos Warp",
+   "qty": 1,
+   "categories": [
+    "Removal"
+   ]
+  },
+  {
+   "name": "Talisman of Conviction",
+   "qty": 1,
+   "categories": [
+    "Ramp"
+   ]
+  },
+  {
+   "name": "Swordsman's Steel",
+   "qty": 1,
+   "categories": [
+    "Artifact"
+   ]
+  },
+  {
+   "name": "Robe of Stars",
+   "qty": 1,
+   "categories": [
+    "Protection"
+   ]
+  },
+  {
+   "name": "Infantry Shield",
+   "qty": 1,
+   "categories": [
+    "Tokens"
+   ]
+  }
+ ]
+}

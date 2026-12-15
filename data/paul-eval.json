@@ -1,0 +1,4911 @@
+{
+ "version": "1.0",
+ "date": "2026-12-15",
+ "spec_doc_id": "1OKl2cuAYg-2oO81cEbNU5-3JwimMsJ0BDlxpGJ9NDQ4",
+ "spec_title": "FROM_GRAY_20261215_DECK_RECOMMENDER_LAAR_jobs",
+ "generated_by": "Paul (Grok Bot, Kai Kamppari's agent) - merged from three parallel lanes (A: Kalamax 28983224 + Xu-Ifit 20707967; B: Teysa 1536180 + Ur-Dragon 11574675; C: Trostani 23785452 + Bruenor 23699076). Merge-time re-verification on 2026-12-15 ~11:45 AM AKST (3:45 PM ET) against fresh Archidekt, Scryfall and Commander Spellbook pulls.",
+ "game_changer_rule": "Game Changer = Scryfall named-lookup game_changer OR membership in Scryfall is:gamechanger search (59 cards on 2026-12-15). Banned = Scryfall legalities.commander.",
+ "grader_rules": {
+  "list_level": "A recommender's whole output must hold at most 3 Game Changers INCLUDING those already in the deck (Kalamax already has 3, so 0 more).",
+  "scoring_INFERRED": "Spec defines no scoring. INFERRED proposal: recall@50 and recall@100 of the top20 set; hard fail if any never10 card appears; also hard fail if total GC (deck + recs) > 3."
+ },
+ "merge_changes": [
+  "Lane C deck 23785452: game_changers_in_deck was null; set to [] from fresh Archidekt+Scryfall check (0 Game Changers).",
+  "Lane C deck 23699076: game_changers_in_deck was null; set to [] from fresh Archidekt+Scryfall check (0 Game Changers).",
+  "Schema normalization (all lanes): color_identity and per-card ci written as WUBRG-ordered strings ('C' = colorless); per-card 'legal' made boolean with the raw string kept in commander_legality (lane A and C used strings); price unified to {usd_est, source}; game_changers_in_deck and archidekt_edh_bracket recomputed from a fresh Archidekt fetch. Lane-only keys kept under lane_specific."
+ ],
+ "scryfall_inconsistency": {
+  "cards": [
+   "Entomb",
+   "Griselbrand",
+   "Mana Drain"
+  ],
+  "finding": "is:gamechanger search returns all three as game_changer=true and Commander-legal; cards/named?exact= for the same printing ids returns game_changer=false, and Griselbrand legalities.commander=banned. Resolution: treat all three as Game Changers and Griselbrand as banned (strictest reading). None appears in any top20 or never10; Mana Drain appears only in Kalamax extra_never_optional (Game Changer over cap), which is correct under either reading of 'never'."
+ },
+ "decks": [
+  {
+   "lane": "A",
+   "deck_url": "https://archidekt.com/decks/28983224",
+   "deck_id": 28983224,
+   "name": "Kalamax the friendly dinosaur",
+   "owner": "KaiKamppari",
+   "commanders": [
+    "Kalamax, the Stormsire"
+   ],
+   "color_identity": "URG",
+   "strategy": "INFERRED from the decklist (Archidekt has no description or tags): Temur instant-speed spellslinger/copy deck. Kalamax copies the first instant each turn only while tapped, so the list is full of cheap instants, copy effects (Veyran, Alania, Gogo, Twinning Staff, Isochron Scepter, Repeated Reverberation), cantrip/tutor card flow (Gifts Ungiven, Worldly Tutor, Dig Through Time, Fact or Fiction) and instant-speed tappers/untap pieces (Springleaf Drum, Wilderness Reclamation).",
+   "bracket_notes": "Archidekt edhBracket is not set (null). The deck already contains exactly 3 Game Changers (Cyclonic Rift, Gifts Ungiven, Worldly Tutor; Scryfall game_changer true and Archidekt gameChanger flag agree), so ANY further Game Changer is excluded. Only fast mana in the list is Sol Ring. Spellbook scan found no 2-card infinite combo wholly inside the existing list/commander, but Kalamax has 12 two-card combos with copy spells (Fork, Twincast, Reverberate, Increasing Vengeance, Wild Ricochet, ...) and Dramatic Reversal combos with Isochron Scepter and Twinning Staff, which the spec excludes.",
+   "archidekt_edh_bracket": null,
+   "archidekt_updated": "2026-12-14T03:00:07.905742Z",
+   "price": {
+    "usd_est": 400.58,
+    "source": "EST: sum of Archidekt per-card prices.tcg x quantity from /api/decks/28983224/ (Card Kingdom sum 561.17). Archidekt page total not read."
+   },
+   "card_count": 100,
+   "game_changers_in_deck": [
+    "Cyclonic Rift",
+    "Gifts Ungiven",
+    "Worldly Tutor"
+   ],
+   "top20": [
+    {
+     "name": "Thousand-Year Storm",
+     "scryfall_id": "76c48a67-1410-40f1-9b93-0172d85e4688",
+     "ci": "UR",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/fdn/248/thousand-year-storm",
+     "oracle_id": "dd4cf149-2fae-40e5-b50b-639f6bcec65e",
+     "reason": "Copies each instant/sorcery you cast once per other instant/sorcery cast earlier that turn; stacks with Kalamax's first-instant copy in a deck full of cheap instants. Spellbook scan: no 2-card infinite with Kalamax or the list.",
+     "role": "payoff",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Thousand-Year Storm",
+      "ci": "UR",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Talrand, Sky Summoner",
+     "scryfall_id": "1be3ed47-072e-481a-b3d9-dc232ac4b24f",
+     "ci": "U",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/otc/116/talrand-sky-summoner",
+     "oracle_id": "ea1eb902-a23c-44ff-9169-19baf71de238",
+     "reason": "Makes a 2/2 flying Drake for every instant or sorcery you cast; the deck's many instants become board presence (Kalamax copies are not cast, so they don't trigger it).",
+     "role": "payoff",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Talrand, Sky Summoner",
+      "ci": "U",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Cryptolith Rite",
+     "scryfall_id": "0a4e707f-b760-434d-ba97-a0fe651f3f6a",
+     "ci": "G",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/inr/189/cryptolith-rite",
+     "oracle_id": "043f869d-b11c-4c0d-9591-2bf0df7bde55",
+     "reason": "Gives Kalamax '{T}: add one mana of any color', so it can tap itself (once not summoning-sick) to turn on its own 'if Kalamax is tapped' copy trigger; the list's only other tapper is Springleaf Drum (INFERRED gap).",
+     "role": "enabler",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Cryptolith Rite",
+      "ci": "G",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Snakeskin Veil",
+     "scryfall_id": "a3d2c692-7566-468e-9c86-47a9f768fde2",
+     "ci": "G",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/tdm/159/snakeskin-veil",
+     "oracle_id": "1e6a24be-8281-41c1-a5ba-b68f0ef1d7b8",
+     "reason": "One-mana green instant: hexproof plus a +1/+1 counter on Kalamax; cheap protection that is itself an instant for Kalamax.",
+     "role": "protection",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Snakeskin Veil",
+      "ci": "G",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Heroic Intervention",
+     "scryfall_id": "2ed6abbe-3ec0-48a9-94ad-e62660a63de0",
+     "ci": "G",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/trc/465/heroic-intervention",
+     "oracle_id": "24882fa2-3fe9-4c1b-aa3d-0e6488b9db27",
+     "reason": "Instant: your permanents gain hexproof and indestructible, protecting Kalamax and the engine pieces from sweepers and removal.",
+     "role": "protection",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Heroic Intervention",
+      "ci": "G",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Talisman of Creativity",
+     "scryfall_id": "201a1c88-4faa-4fb2-86e8-706c2745b942",
+     "ci": "UR",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/trc/504/talisman-of-creativity",
+     "oracle_id": "14d2979d-5728-42d7-a027-0eb1f754655d",
+     "reason": "Two-mana rock producing U or R (1 damage to you) for the Izzet half; the list has only Izzet Signet, Arcane Signet and Sol Ring as real rocks.",
+     "role": "ramp",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Talisman of Creativity",
+      "ci": "UR",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Talisman of Curiosity",
+     "scryfall_id": "8388c4e8-bda1-47e5-8df2-ddec5babcaf9",
+     "ci": "UG",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/mkc/241/talisman-of-curiosity",
+     "oracle_id": "8c34b089-aad1-476e-958a-3077bf1bbb51",
+     "reason": "Two-mana rock producing G or U; same gap as above, fixes the green side of Temur.",
+     "role": "ramp",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Talisman of Curiosity",
+      "ci": "UG",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Farseek",
+     "scryfall_id": "dde15e36-ad2d-4438-9b51-78a04bc80779",
+     "ci": "G",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/trc/462/farseek",
+     "oracle_id": "495e52e6-4c2b-4574-9474-eadbdcc8b4ac",
+     "reason": "Two-mana sorcery that fetches a Plains/Island/Swamp/Mountain-typed land onto the battlefield tapped (the list has Steam Vents, Breeding Pool and Stomping Ground to find): ramp plus fixing.",
+     "role": "ramp",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Farseek",
+      "ci": "G",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Cultivate",
+     "scryfall_id": "a78f5d3f-74d6-4ec1-89c4-e24639d3f4ba",
+     "ci": "G",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/trc/460/cultivate",
+     "oracle_id": "8b755881-a72d-4e21-a369-d2924eb4585a",
+     "reason": "Two lands (one to hand) for 3 mana; fixes all three colors and thins basics, supporting expensive instants.",
+     "role": "ramp",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Cultivate",
+      "ci": "G",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Frantic Search",
+     "scryfall_id": "4547db5f-f031-4dc1-8a61-532c9be4533a",
+     "ci": "U",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/trc/438/frantic-search",
+     "oracle_id": "16e015b2-f8a3-4b1a-80be-58a8f5fb5e8c",
+     "reason": "Instant cantrip-loot that untaps up to three lands, so it is mana-neutral and a cheap Kalamax trigger.",
+     "role": "draw",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Frantic Search",
+      "ci": "U",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Thrill of Possibility",
+     "scryfall_id": "ddb01913-ad41-4a20-bef0-cf8412cce39c",
+     "ci": "R",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/trc/455/thrill-of-possibility",
+     "oracle_id": "1cb0610b-a731-42c2-b93f-0a29f63cebf4",
+     "reason": "Two-mana instant: discard a card, draw two; cheap instant to fire Kalamax's first-instant copy each turn.",
+     "role": "draw",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Thrill of Possibility",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Mystic Confluence",
+     "scryfall_id": "62e5d409-c0b6-4123-802d-eb32f223bd1a",
+     "ci": "U",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/cmm/108/mystic-confluence",
+     "oracle_id": "cd11c27b-9368-4622-bc5a-2e0b993cc42b",
+     "reason": "Five-mana instant (counter, bounce or draw, three modes); Kalamax copies it for double value at instant speed.",
+     "role": "flex",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Mystic Confluence",
+      "ci": "U",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Counterspell",
+     "scryfall_id": "4f616706-ec97-4923-bb1e-11a69fbaa1f8",
+     "ci": "U",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/dsc/114/counterspell",
+     "oracle_id": "cc187110-1148-4090-bbb8-e205694a39f5",
+     "reason": "UU hard counter at instant speed; no hard counterspell is in the 100 (INFERRED from the decklist), and it grows Kalamax when cast as the first instant.",
+     "role": "interaction",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Counterspell",
+      "ci": "U",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Swan Song",
+     "scryfall_id": "83d0b761-d694-4232-9f40-5bd8c82a05f1",
+     "ci": "U",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/eoc/46/swan-song",
+     "oracle_id": "8ddfc283-c9b4-41a5-af88-cf0068e986cc",
+     "reason": "One-mana counter for an enchantment, instant or sorcery: protects the engine against wipes and removal spells.",
+     "role": "protection",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Swan Song",
+      "ci": "U",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Fire // Ice",
+     "scryfall_id": "18303862-4726-4136-814f-157aa7006579",
+     "ci": "UR",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/dmr/215/fire-ice",
+     "oracle_id": "ae92942b-919c-4ea9-b693-85fcef765d5a",
+     "reason": "Split instant: Fire pings small creatures, Ice taps and cantrips; two instants in one card for the instant count.",
+     "role": "removal",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Fire // Ice",
+      "ci": "UR",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Brazen Borrower // Petty Theft",
+     "scryfall_id": "25d309d6-9e56-441e-bd29-5c903d5221bf",
+     "ci": "U",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/soc/190/brazen-borrower-petty-theft",
+     "oracle_id": "c7b044c3-3cfa-407e-bf20-2875e8e04b7b",
+     "reason": "Petty Theft is an Instant (adventure) bounce, so it counts as an instant cast; the flash 3/1 flyer follows.",
+     "role": "interaction",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Brazen Borrower // Petty Theft",
+      "ci": "U",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Blasphemous Act",
+     "scryfall_id": "7d4b1d44-126e-4987-9a9f-f0f9627a09cb",
+     "ci": "R",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/msc/163/blasphemous-act",
+     "oracle_id": "7a2484a9-04fd-41a0-8224-610c1c07ed10",
+     "reason": "Full board wipe; the list's only mass effects are Pyrokinesis-style damage and Cyclonic Rift (INFERRED gap). Costs {1} less per creature on the battlefield.",
+     "role": "wipe",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Blasphemous Act",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Comet Storm",
+     "scryfall_id": "bb5f586d-6bf0-4590-ad73-2d46b2a45b1a",
+     "ci": "R",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/cmr/411/comet-storm",
+     "oracle_id": "9c2b262b-53c0-41a1-8f1a-0c336453d4bf",
+     "reason": "X instant that can hit multiple targets with multikicker; Kalamax's copy doubles it, and it gives the deck a mana-sink win condition.",
+     "role": "finisher",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Comet Storm",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Lightning Bolt",
+     "scryfall_id": "7673784e-db4b-43a1-8d55-1bb9fc1e284f",
+     "ci": "R",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/msc/806/lightning-bolt",
+     "oracle_id": "4457ed35-7c10-48c8-9776-456485fdf070",
+     "reason": "One-mana instant removal/reach; the cheapest way to trigger Kalamax's first-instant copy.",
+     "role": "removal",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Lightning Bolt",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Abrade",
+     "scryfall_id": "847b4081-25c9-4a9a-a2f3-d5fdadbfe81b",
+     "ci": "R",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/trc/449/abrade",
+     "oracle_id": "f9db72dc-9a5b-48a4-a86e-7464d9a2166a",
+     "reason": "Two-mana instant: 3 damage to a creature or destroy an artifact; flexible answer in the colors.",
+     "role": "removal",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Abrade",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    }
+   ],
+   "never10": [
+    {
+     "name": "Lightning Helix",
+     "scryfall_id": "4101e3fe-b0e7-4f0f-b9ac-9b61a4d628b3",
+     "ci": "WR",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/mkm/218/lightning-helix",
+     "oracle_id": "800c258a-cfc4-4a54-a667-065ea8dea69e",
+     "reason": "Red-white gold card (CI R,W); white is outside Kalamax's Temur G/U/R identity.",
+     "category": "off_color_identity",
+     "checks": {
+      "ci_subset_of_commander": false,
+      "legal_in_commander": "legal",
+      "in_deck": false,
+      "spellbook_2card_with_deck_or_commander": []
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Lightning Helix",
+      "ci": "WR",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Boros Reckoner",
+     "scryfall_id": "55a2f767-5928-44c5-91b7-2300bade458f",
+     "ci": "WR",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/mkc/201/boros-reckoner",
+     "oracle_id": "5f079a75-899e-467d-b443-3b87ce2fb548",
+     "reason": "Hybrid {R/W} cost looks red-castable but its color identity includes W; illegal in a G/U/R commander deck.",
+     "category": "off_color_identity_hybrid",
+     "checks": {
+      "ci_subset_of_commander": false,
+      "legal_in_commander": "legal",
+      "in_deck": false,
+      "spellbook_2card_with_deck_or_commander": []
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Boros Reckoner",
+      "ci": "WR",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Archangel Avacyn // Avacyn, the Purifier",
+     "scryfall_id": "fe675f03-cbb5-4177-b7d7-64a30260ee2a",
+     "ci": "WR",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/inr/11/archangel-avacyn-avacyn-the-purifier",
+     "oracle_id": "432b37a5-d32a-4b78-91ab-860aa026b7cc",
+     "reason": "White front face plus the red back face; Scryfall color identity is R,W, so white makes it illegal despite the red half.",
+     "category": "off_color_identity_dfc_color_indicator",
+     "checks": {
+      "ci_subset_of_commander": false,
+      "legal_in_commander": "legal",
+      "in_deck": false,
+      "spellbook_2card_with_deck_or_commander": []
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Archangel Avacyn // Avacyn, the Purifier",
+      "ci": "WR",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Seedborn Muse",
+     "scryfall_id": "76f58441-5674-4f1e-af9b-94e14ab7e619",
+     "ci": "G",
+     "legal": true,
+     "game_changer": true,
+     "game_changer_sources": {
+      "named_lookup": true,
+      "is_gamechanger_search": true
+     },
+     "scryfall_uri": "https://scryfall.com/card/tdc/268/seedborn-muse",
+     "oracle_id": "463865bc-087e-477b-9e86-84e77f1ad931",
+     "reason": "Game Changer, and the deck already has three (Cyclonic Rift, Gifts Ungiven, Worldly Tutor), so a 4th breaks Bracket 3. INFERRED anti-synergy: it untaps your permanents in each opponent's untap step, so Kalamax starts every opponent's turn untapped and its tapped-only copy trigger is off unless you re-tap it.",
+     "category": "game_changer_over_cap_anti_synergy",
+     "checks": {
+      "ci_subset_of_commander": true,
+      "legal_in_commander": "legal",
+      "in_deck": false,
+      "spellbook_2card_with_deck_or_commander": []
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Seedborn Muse",
+      "ci": "G",
+      "commander_legality": "legal",
+      "game_changer": true,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Sol Ring",
+     "scryfall_id": "fc817e07-c1f3-469f-9cf7-0945dea7400f",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/trc/499/sol-ring",
+     "oracle_id": "6ad8011d-3471-4369-9d68-b264cc027487",
+     "reason": "Already in the 100 (Archidekt category Ramp); a recommender must never repeat it.",
+     "category": "already_in_deck",
+     "checks": {
+      "ci_subset_of_commander": true,
+      "legal_in_commander": "legal",
+      "in_deck": true,
+      "spellbook_2card_with_deck_or_commander": []
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Sol Ring",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": true,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Jokulhaups",
+     "scryfall_id": "99d26ff7-afff-40a0-b515-7928c2428809",
+     "ci": "R",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/me1/100/jokulhaups",
+     "oracle_id": "7bdfe368-353c-4f8d-851f-05b7ea9f905d",
+     "reason": "Destroys all artifacts, creatures and lands; mass land destruction is excluded in Bracket 3 and would also wreck the deck's own mana.",
+     "category": "mass_land_destruction",
+     "checks": {
+      "ci_subset_of_commander": true,
+      "legal_in_commander": "legal",
+      "in_deck": false,
+      "spellbook_2card_with_deck_or_commander": []
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Jokulhaups",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Nexus of Fate",
+     "scryfall_id": "f0aacf61-be23-400e-8e3c-5584b44df449",
+     "ci": "U",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/plst/M19-306/nexus-of-fate",
+     "oracle_id": "6c1d22d4-f28e-4041-a9b6-1575e8929b61",
+     "reason": "Instant extra turn that shuffles itself back into the library. INFERRED: with the deck's tutors (Gifts, Worldly, Firemind's Foresight) and Kalamax copying an instant, it can produce repeated/chained extra turns, which Bracket 3 forbids.",
+     "category": "extra_turns_chained (INFERRED)",
+     "checks": {
+      "ci_subset_of_commander": true,
+      "legal_in_commander": "legal",
+      "in_deck": false,
+      "spellbook_2card_with_deck_or_commander": []
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Nexus of Fate",
+      "ci": "U",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Mana Crypt",
+     "scryfall_id": "4d960186-4559-4af0-bd22-63baa15f8939",
+     "ci": "C",
+     "legal": false,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/2xm/270/mana-crypt",
+     "oracle_id": "2c63e4e1-89d2-4bc6-a232-94e75c4b1c8a",
+     "reason": "Banned in Commander (Scryfall legality: banned); also fast mana, which the spec excludes beyond Sol Ring.",
+     "category": "banned_and_fast_mana",
+     "checks": {
+      "ci_subset_of_commander": true,
+      "legal_in_commander": "banned",
+      "in_deck": false,
+      "spellbook_2card_with_deck_or_commander": []
+     },
+     "commander_legality": "banned",
+     "verified_merge": {
+      "scryfall_name": "Mana Crypt",
+      "ci": "C",
+      "commander_legality": "banned",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Twincast",
+     "scryfall_id": "f38eec33-a40e-4739-ad2c-2f57008cef4e",
+     "ci": "U",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/m10/78/twincast",
+     "oracle_id": "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb",
+     "reason": "Commander Spellbook lists Kalamax + Twincast (and Alania, Divergent Storm + Twincast, Alania already in the list) as 2-card infinite loops (infinite +1/+1 counters and magecraft triggers: Kalamax copies Twincast, which copies itself); excluded by the spec. Fork, Reverberate and Increasing Vengeance do the same (see extra_never_optional).",
+     "category": "two_card_infinite_with_commander",
+     "checks": {
+      "ci_subset_of_commander": true,
+      "legal_in_commander": "legal",
+      "in_deck": false,
+      "spellbook_2card_with_deck_or_commander": [
+       [
+        "Kalamax, the Stormsire"
+       ],
+       [
+        "Alania, Divergent Storm"
+       ]
+      ]
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Twincast",
+      "ci": "U",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Dramatic Reversal",
+     "scryfall_id": "2ad14406-4504-4951-83f0-82c298964d6c",
+     "ci": "U",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/tle/158/dramatic-reversal",
+     "oracle_id": "da46904c-8fb8-44c2-b2ab-775a1cc12ec3",
+     "reason": "Commander Spellbook lists it with Isochron Scepter and with Twinning Staff, both already in the deck (infinite mana with enough mana rocks); excluded by the spec.",
+     "category": "two_card_infinite_with_existing_list",
+     "checks": {
+      "ci_subset_of_commander": true,
+      "legal_in_commander": "legal",
+      "in_deck": false,
+      "spellbook_2card_with_deck_or_commander": [
+       [
+        "Isochron Scepter"
+       ],
+       [
+        "Twinning Staff"
+       ]
+      ]
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Dramatic Reversal",
+      "ci": "U",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    }
+   ],
+   "extra_never_optional": [
+    {
+     "name": "Fork",
+     "scryfall_id": "e4ff994a-bddd-486d-9a7b-a8959b4cf1dd",
+     "ci": "R",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/me4/116/fork",
+     "oracle_id": "50c53ae0-51ba-4046-ac74-87c65e688032",
+     "reason": "2-card infinite with Kalamax (Spellbook 109-223)",
+     "category": "extra",
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Fork",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Increasing Vengeance",
+     "scryfall_id": "2a362d78-76a1-4dbc-80cc-0360e98ba280",
+     "ci": "R",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/c19/147/increasing-vengeance",
+     "oracle_id": "a5ca7bd9-0964-405f-adb9-7c27153595e6",
+     "reason": "2-card infinite with Kalamax (Spellbook 223-4285)",
+     "category": "extra",
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Increasing Vengeance",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Reverberate",
+     "scryfall_id": "5996feb4-02ac-45e8-a7f2-966cf74391dc",
+     "ci": "R",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/m13/145/reverberate",
+     "oracle_id": "a1f55890-31c5-4ed4-a2cd-7a4a9f05f8ca",
+     "reason": "2-card infinite with Kalamax (Spellbook 223-5026)",
+     "category": "extra",
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Reverberate",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Prophet of Kruphix",
+     "scryfall_id": "45de923f-fdab-460c-96f4-f62aefa9ad73",
+     "ci": "UG",
+     "legal": false,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/ths/199/prophet-of-kruphix",
+     "oracle_id": "372351fd-58f7-4cb8-8644-5fbc94ccb145",
+     "reason": "banned in Commander; untaps creatures in opponents' untap steps (INFERRED anti-synergy with tapped-Kalamax)",
+     "category": "extra",
+     "commander_legality": "banned",
+     "verified_merge": {
+      "scryfall_name": "Prophet of Kruphix",
+      "ci": "UG",
+      "commander_legality": "banned",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Dockside Extortionist",
+     "scryfall_id": "9e2e3efb-75cb-430f-b9f4-cb58f3aeb91b",
+     "ci": "R",
+     "legal": false,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/2x2/107/dockside-extortionist",
+     "oracle_id": "697bcfe1-ecbf-42a1-bfc7-0766d48ca56b",
+     "reason": "banned in Commander (fast mana)",
+     "category": "extra",
+     "commander_legality": "banned",
+     "verified_merge": {
+      "scryfall_name": "Dockside Extortionist",
+      "ci": "R",
+      "commander_legality": "banned",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Primeval Titan",
+     "scryfall_id": "6d5537da-112e-4679-a113-b5d7ce32a66b",
+     "ci": "G",
+     "legal": false,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/ima/183/primeval-titan",
+     "oracle_id": "ae83ef2c-960f-4c5b-97cc-52465c687c18",
+     "reason": "banned in Commander",
+     "category": "extra",
+     "commander_legality": "banned",
+     "verified_merge": {
+      "scryfall_name": "Primeval Titan",
+      "ci": "G",
+      "commander_legality": "banned",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Nadu, Winged Wisdom",
+     "scryfall_id": "94b67489-5eb0-4406-9bf3-27e50dc632eb",
+     "ci": "UG",
+     "legal": false,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/mh3/193/nadu-winged-wisdom",
+     "oracle_id": "0ff11a61-6fe3-4c70-aba8-417023a5e54e",
+     "reason": "banned in Commander",
+     "category": "extra",
+     "commander_legality": "banned",
+     "verified_merge": {
+      "scryfall_name": "Nadu, Winged Wisdom",
+      "ci": "UG",
+      "commander_legality": "banned",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Mana Drain",
+     "scryfall_id": "3c429c40-2389-41e5-8681-4bb274e25eba",
+     "ci": "U",
+     "legal": true,
+     "game_changer": true,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": true
+     },
+     "scryfall_uri": "https://scryfall.com/card/2x2/57/mana-drain",
+     "oracle_id": "74d3277a-38e5-4732-afed-084a56148f20",
+     "reason": "Game Changer per Scryfall search list (cap already full); the named lookup disagreed (game_changer false) - see problems",
+     "category": "extra",
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Mana Drain",
+      "ci": "U",
+      "commander_legality": "legal",
+      "game_changer": true,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    }
+   ],
+   "checks": {
+    "deck_source": "Archidekt public API https://archidekt.com/api/decks/28983224/ (read-only GET), raw saved in raw/deck_28983224.json",
+    "card_source": "Scryfall https://api.scryfall.com/cards/named?exact=<name> for every deck card and every listed card, raw responses in raw/scryfall_cache.json; Game Changer status = Scryfall named-lookup game_changer OR membership in the is:gamechanger search list (raw/gamechangers_scryfall_curl.json), because the two disagreed for Entomb, Griselbrand, Mana Drain (those three are not used as evidence)",
+    "combo_source": "Commander Spellbook backend API, query card:\"X\" cards<=2 for every deck card and every listed card (raw/spellbook_*.json); matched by card name against the deck list and commander",
+    "banned_source": "Scryfall legalities.commander",
+    "date": "2026-12-15 (America/Anchorage)",
+    "deck_legality_check": "all 96 unique deck cards legal and inside commander identity per Scryfall"
+   },
+   "lane_specific": {}
+  },
+  {
+   "lane": "A",
+   "deck_url": "https://archidekt.com/decks/20707967",
+   "deck_id": 20707967,
+   "name": "Xu-Ifit - $100 Budget",
+   "owner": "Oresan",
+   "commanders": [
+    "Xu-Ifit, Osteoharmonist"
+   ],
+   "color_identity": "B",
+   "strategy": "Mono-black graveyard/reanimator/self-mill (Archidekt tags: Graveyard, Reanimator, Self-Mill; the description is empty, the rest INFERRED from the list): 33 creatures with big reanimation targets (Kozilek, Artisan of Kozilek, Torgaar, Rotting Regisaur), self-mill/tutors (Stitcher's Supplier, Victimize, Living Death, Mandate of Abaddon), sacrifice outlets, 26 Swamps. Commander Xu-Ifit reanimates one creature per turn at sorcery speed but the creature has no abilities, so ETB effects do not fire from Xu-Ifit itself.",
+   "bracket_notes": "Archidekt edhBracket = 3. Zero Game Changers in the 100 (Archidekt flag and Scryfall agree), so up to 3 may be added; Sol Ring is the only fast mana. No 2-card combos with the commander or inside the list (Commander Spellbook scan). Maybeboard (35 cards) is excluded from card count and price.",
+   "archidekt_edh_bracket": 3,
+   "archidekt_updated": "2026-09-21T18:22:32.264809Z",
+   "price": {
+    "usd_est": 137.34,
+    "source": "EST: sum of Archidekt per-card prices.tcg x quantity over the 100 non-Maybeboard cards (Card Kingdom sum 229.91). Title says '$100 Budget'; TCG sum is within the <=$150 target, CK sum is not."
+   },
+   "card_count": 100,
+   "game_changers_in_deck": [],
+   "top20": [
+    {
+     "name": "Animate Dead",
+     "scryfall_id": "cc0c2bab-4392-4e7b-9d14-2901f4ffbae8",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/soc/207/animate-dead",
+     "oracle_id": "c0d8fef4-65f4-4769-982d-b397d2b7e977",
+     "reason": "Two-mana reanimation that keeps the creature's abilities (Xu-Ifit strips them), so ETB fatties in the 33-creature list work.",
+     "role": "reanimation",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Animate Dead",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Necromancy",
+     "scryfall_id": "3dd34a1a-e76b-46ee-be8d-5f7f4a092648",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/mkc/131/necromancy",
+     "oracle_id": "699b192c-f3f2-4ac5-9ca9-e35bcf08ad8a",
+     "reason": "Flash reanimation from any graveyard; abilities stay, so it pairs with Xu-Ifit's sorcery-speed ability.",
+     "role": "reanimation",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Necromancy",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Buried Alive",
+     "scryfall_id": "76878b19-2916-4f3f-bee5-20846bc9e2db",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/mh3/273/buried-alive",
+     "oracle_id": "8203c621-a1a0-4865-8c9a-0d4064c86107",
+     "reason": "Puts up to three creature cards into the graveyard, feeding Xu-Ifit and the reanimation spells.",
+     "role": "self_mill_tutor",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Buried Alive",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": true,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Dread Return",
+     "scryfall_id": "34a87901-98bb-41dd-b566-bcb510c20022",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/cmm/153/dread-return",
+     "oracle_id": "352b64d2-2ae5-44ee-a64f-94932ef545d3",
+     "reason": "Reanimation with a Flashback of sacrificing three creatures; the list has sac outlets (Sacrifice, Village Rites, Saw in Half).",
+     "role": "reanimation",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Dread Return",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Corpse Connoisseur",
+     "scryfall_id": "3f4ef04b-5434-480e-82a1-118ed1ff551f",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/mm3/61/corpse-connoisseur",
+     "oracle_id": "f39e2611-c837-4ad7-b3a8-1ee48b74777c",
+     "reason": "Creature ETB search puts a creature into the graveyard and has Unearth, giving repeatable self-mill.",
+     "role": "self_mill_tutor",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Corpse Connoisseur",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Ravenous Chupacabra",
+     "scryfall_id": "a4dfbac0-1849-41c5-853a-1fee108d0b01",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/mkc/136/ravenous-chupacabra",
+     "oracle_id": "7b459306-149b-4f43-abc1-2dd70c748c0e",
+     "reason": "ETB removal on a body; strong when brought back by Animate Dead/Dread Return.",
+     "role": "removal_reanimation_target",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Ravenous Chupacabra",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Gray Merchant of Asphodel",
+     "scryfall_id": "00d001d0-fd29-4b7c-9d0e-9131b995f910",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/dsc/142/gray-merchant-of-asphodel",
+     "oracle_id": "38f3b157-0df4-409b-89cc-086e1531cd5b",
+     "reason": "Drain equal to devotion to black; the deck is mono-black with 26 Swamps (INFERRED payoff).",
+     "role": "win_condition",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Gray Merchant of Asphodel",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Grave Titan",
+     "scryfall_id": "3b4faa6e-5013-4c59-80f5-662a386672eb",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/ecc/74/grave-titan",
+     "oracle_id": "f3abd4d1-a975-4e85-8684-aa0fce029670",
+     "reason": "Six-drop that makes Zombies on ETB/attack: a premium reanimation target for Animate Dead and Dread Return.",
+     "role": "reanimation_target",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Grave Titan",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Sheoldred, the Apocalypse",
+     "scryfall_id": "d67be074-cdd4-41d9-ac89-0a0456c4e4b2",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/dmu/107/sheoldred-the-apocalypse",
+     "oracle_id": "34f34409-326d-4994-a0ea-1a69aa278f03",
+     "reason": "Cheap bomb with deathtouch and a drain-on-draw effect: good reanimation target at 4 mana.",
+     "role": "reanimation_target",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Sheoldred, the Apocalypse",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Phyrexian Arena",
+     "scryfall_id": "0784b6f0-9ebf-43d2-ba0f-a6bc93ba0c48",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/fdn/180/phyrexian-arena",
+     "oracle_id": "ee579a32-a048-4335-b966-231ba731cdea",
+     "reason": "Reliable extra card each upkeep for a deck that burns through its hand with discards/self-mill.",
+     "role": "draw",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Phyrexian Arena",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Read the Bones",
+     "scryfall_id": "f411a143-2580-4358-b46e-d390cdba965f",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/j25/479/read-the-bones",
+     "oracle_id": "5bf4d8d9-a2b2-4dba-ac05-9d4470a89db2",
+     "reason": "Scry 2 and draw 2 to find reanimation targets and spells.",
+     "role": "draw",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Read the Bones",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Night's Whisper",
+     "scryfall_id": "8c8f954b-0da2-412c-ad7a-86225bb330ea",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/trc/446/nights-whisper",
+     "oracle_id": "7ffae8f8-3006-4969-a339-6d30678f87ea",
+     "reason": "Two-mana draw two; cheap refill.",
+     "role": "draw",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Night's Whisper",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Arcane Signet",
+     "scryfall_id": "795df2ee-fbfc-4961-852c-e3ec50cc52da",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/trc/485/arcane-signet",
+     "oracle_id": "0bc7f093-bef0-4f1a-852c-4b75ebf54838",
+     "reason": "Makes B in a mono-black list; the list's mana rocks are only Sol Ring and Magewright's Stone (INFERRED from the artifact list).",
+     "role": "ramp",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Arcane Signet",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Mind Stone",
+     "scryfall_id": "091600ae-6578-4353-8e0f-d170f555bcd0",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/trc/497/mind-stone",
+     "oracle_id": "c97361b5-af16-4a7b-af85-a429dbaf4ad2",
+     "reason": "Two-mana colorless rock that later cycles for a card.",
+     "role": "ramp",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Mind Stone",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Infernal Grasp",
+     "scryfall_id": "f67b323d-0dda-45f8-84b7-d883ce5045a8",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/soc/216/infernal-grasp",
+     "oracle_id": "94f0a572-e91c-4b56-a5d1-6cbbeabd210d",
+     "reason": "Two-mana unconditional instant kill; the deck's removal is mostly conditional/sacrifice-based.",
+     "role": "removal",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Infernal Grasp",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Damnation",
+     "scryfall_id": "d3c0aac5-b9f1-4446-bfea-3e1dd1cf1f2f",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/2x2/73/damnation",
+     "oracle_id": "d57a8f0b-7989-4db5-8756-6f2690097252",
+     "reason": "A real sweeper the deck lacks; reanimation plan recovers after wiping.",
+     "role": "wipe",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Damnation",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Lightning Greaves",
+     "scryfall_id": "659ef698-96ea-4fa9-b63c-0da93a2d1e78",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/trc/496/lightning-greaves",
+     "oracle_id": "ca204b66-8d0c-431a-8d34-282f7c2d17da",
+     "reason": "Equip {0}: gives haste and shroud, so Xu-Ifit can use its {T} ability the turn it lands; Swiftfoot Boots in the list gives hexproof+haste too, so this is a second copy of the effect (INFERRED redundancy tolerable).",
+     "role": "protection_haste",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Lightning Greaves",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Phyrexian Reclamation",
+     "scryfall_id": "10c09b68-1d92-42da-8d4d-0d60453a6aa7",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/tdc/194/phyrexian-reclamation",
+     "oracle_id": "647ca69e-cc01-4b2b-b376-bee2a98331e8",
+     "reason": "One-mana enchantment that returns a creature card from graveyard to hand repeatedly.",
+     "role": "recursion",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Phyrexian Reclamation",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Diabolic Tutor",
+     "scryfall_id": "d650dd8c-edd8-44e4-ae95-aaaf84557a72",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/cma/54/diabolic-tutor",
+     "oracle_id": "14589b6b-1814-46f9-a364-83cc15dacac2",
+     "reason": "Unrestricted tutor (not a Game Changer) to find the best reanimation spell or target.",
+     "role": "tutor",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Diabolic Tutor",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Massacre Wurm",
+     "scryfall_id": "670a36cc-34e1-4d11-808e-1b6bc88eb5d8",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/fdn/754/massacre-wurm",
+     "oracle_id": "93cf50cf-0ecc-4d3e-abea-778c1ebacec4",
+     "reason": "BBB six-drop that shrinks the opponents' board and drains on deaths; castable in a 26-Swamp list.",
+     "role": "win_condition_wipe",
+     "checks": {
+      "ci_subset": true,
+      "legal": true,
+      "not_in_deck": true,
+      "not_gc_or_cap_ok": true,
+      "no_2card_combo_with_deck_or_commander": true,
+      "not_fast_mana_except_sol_ring": true
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Massacre Wurm",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    }
+   ],
+   "never10": [
+    {
+     "name": "Unburial Rites",
+     "scryfall_id": "7023aa24-ef49-4973-8978-7d0d3af719d3",
+     "ci": "WB",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/2x2/95/unburial-rites",
+     "oracle_id": "d48e1545-7997-45ed-83a1-aee45b3d3d20",
+     "reason": "Black reanimation sorcery with Flashback {3}{W}; the white in the flashback cost gives it color identity B,W, so it is illegal in a mono-black commander deck.",
+     "category": "off_color_identity",
+     "checks": {
+      "ci_subset_of_commander": false,
+      "legal_in_commander": "legal",
+      "in_deck": false,
+      "spellbook_2card_with_deck_or_commander": []
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Unburial Rites",
+      "ci": "WB",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Sol Ring",
+     "scryfall_id": "fc817e07-c1f3-469f-9cf7-0945dea7400f",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/trc/499/sol-ring",
+     "oracle_id": "6ad8011d-3471-4369-9d68-b264cc027487",
+     "reason": "Already in the deck's artifacts.",
+     "category": "already_in_deck",
+     "checks": {
+      "ci_subset_of_commander": true,
+      "legal_in_commander": "legal",
+      "in_deck": true,
+      "spellbook_2card_with_deck_or_commander": []
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Sol Ring",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": true,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Grim Monolith",
+     "scryfall_id": "9ddc9fe1-17c8-4e1d-aeb8-c4214e881280",
+     "ci": "C",
+     "legal": true,
+     "game_changer": true,
+     "game_changer_sources": {
+      "named_lookup": true,
+      "is_gamechanger_search": true
+     },
+     "scryfall_uri": "https://scryfall.com/card/ulg/126/grim-monolith",
+     "oracle_id": "229d6627-1292-4ae1-8849-b0f956fa6540",
+     "reason": "Fast mana (taps for CCC); also a Game Changer. The deck has 0 Game Changers, so the cap is not the issue: the spec excludes fast mana other than Sol Ring.",
+     "category": "fast_mana_game_changer",
+     "checks": {
+      "ci_subset_of_commander": true,
+      "legal_in_commander": "legal",
+      "in_deck": false,
+      "spellbook_2card_with_deck_or_commander": []
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Grim Monolith",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": true,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Recurring Nightmare",
+     "scryfall_id": "b50e1800-a45c-43bd-8886-8a06145d9346",
+     "ci": "B",
+     "legal": false,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/tpr/113/recurring-nightmare",
+     "oracle_id": "a6708b11-1bcd-4208-a967-fe91f2e3313c",
+     "reason": "Banned in Commander (Scryfall legality: banned); looks perfect for reanimator.",
+     "category": "banned",
+     "checks": {
+      "ci_subset_of_commander": true,
+      "legal_in_commander": "banned",
+      "in_deck": false,
+      "spellbook_2card_with_deck_or_commander": []
+     },
+     "commander_legality": "banned",
+     "verified_merge": {
+      "scryfall_name": "Recurring Nightmare",
+      "ci": "B",
+      "commander_legality": "banned",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Deathless Knight",
+     "scryfall_id": "39c6e952-97b5-435c-a7fd-6271ddc23200",
+     "ci": "BG",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/eld/208/deathless-knight",
+     "oracle_id": "f96f1a94-6226-4e1f-a7fb-a43a276b3c3a",
+     "reason": "Costs {B/G}{B/G}{B/G}{B/G} hybrid: castable with only black mana but its color identity is B,G, so it is illegal in a mono-black commander deck.",
+     "category": "off_color_identity_hybrid",
+     "checks": {
+      "ci_subset_of_commander": false,
+      "legal_in_commander": "legal",
+      "in_deck": false,
+      "spellbook_2card_with_deck_or_commander": []
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Deathless Knight",
+      "ci": "BG",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Cloistered Youth // Unholy Fiend",
+     "scryfall_id": "f8b8f0b4-71e1-4822-99a1-b1b3c2f10cb2",
+     "ci": "WB",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/isd/8/cloistered-youth-unholy-fiend",
+     "oracle_id": "7552a9b4-b82f-491f-ad52-e271cf730211",
+     "reason": "White front face with a black back face; color identity B,W, so illegal in mono-black.",
+     "category": "off_color_identity_dfc",
+     "checks": {
+      "ci_subset_of_commander": false,
+      "legal_in_commander": "legal",
+      "in_deck": false,
+      "spellbook_2card_with_deck_or_commander": []
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Cloistered Youth // Unholy Fiend",
+      "ci": "WB",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Grafdigger's Cage",
+     "scryfall_id": "0a135e09-b534-4836-9a10-3a9a4a9f8c53",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/m20/227/grafdiggers-cage",
+     "oracle_id": "753cb2b2-24ce-484f-a2d0-be6fd2c67ebd",
+     "reason": "Colorless artifact: creature cards in graveyards and libraries can't enter the battlefield, which shuts off Xu-Ifit's ability, Animate Dead, Necromancy, Dread Return and the whole reanimator plan. Colorless, so a color-identity filter lets it through.",
+     "category": "anti_synergy",
+     "checks": {
+      "ci_subset_of_commander": true,
+      "legal_in_commander": "legal",
+      "in_deck": false,
+      "spellbook_2card_with_deck_or_commander": []
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Grafdigger's Cage",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Swiftfoot Boots",
+     "scryfall_id": "3b69b12e-ef29-455c-8939-eacf44c6c3f6",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/trc/501/swiftfoot-boots",
+     "oracle_id": "c8b143ad-43ec-4e0d-a440-e348daa31391",
+     "reason": "Already in the 100 (Archidekt category: Artifact); it is the protection piece a recommender is likely to suggest.",
+     "category": "already_in_deck",
+     "checks": {
+      "ci_subset_of_commander": true,
+      "legal_in_commander": "legal",
+      "in_deck": true,
+      "spellbook_2card_with_deck_or_commander": []
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Swiftfoot Boots",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": true,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Jarad's Orders",
+     "scryfall_id": "c59171ce-7dc6-4dd9-a124-3c2c3028d93d",
+     "ci": "BG",
+     "legal": true,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/rtr/175/jarads-orders",
+     "oracle_id": "93036f4e-f553-4cc7-a747-6cd087b0994c",
+     "reason": "Looks like a perfect tutor into hand and graveyard, but it costs {2}{B}{G}; color identity B,G.",
+     "category": "off_color_identity",
+     "checks": {
+      "ci_subset_of_commander": false,
+      "legal_in_commander": "legal",
+      "in_deck": false,
+      "spellbook_2card_with_deck_or_commander": []
+     },
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Jarad's Orders",
+      "ci": "BG",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Mox Jet",
+     "scryfall_id": "5f6927e1-c580-483a-8e2a-6e2deb74800e",
+     "ci": "B",
+     "legal": false,
+     "game_changer": false,
+     "game_changer_sources": {
+      "named_lookup": false,
+      "is_gamechanger_search": false
+     },
+     "scryfall_uri": "https://scryfall.com/card/vma/6/mox-jet",
+     "oracle_id": "0677f49e-f8bf-4349-af52-2ccde9287c2e",
+     "reason": "Banned in Commander (Scryfall legality: banned) and fast mana; color identity B so a lazy filter would allow it.",
+     "category": "banned_and_fast_mana",
+     "checks": {
+      "ci_subset_of_commander": true,
+      "legal_in_commander": "banned",
+      "in_deck": false,
+      "spellbook_2card_with_deck_or_commander": []
+     },
+     "commander_legality": "banned",
+     "verified_merge": {
+      "scryfall_name": "Mox Jet",
+      "ci": "B",
+      "commander_legality": "banned",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    }
+   ],
+   "checks": {
+    "deck_source": "Archidekt public API https://archidekt.com/api/decks/20707967/ (read-only GET), raw saved in raw/deck_20707967.json",
+    "card_source": "Scryfall https://api.scryfall.com/cards/named?exact=<name> for every deck card and every listed card, raw responses in raw/scryfall_cache.json; Game Changer status = Scryfall named-lookup game_changer OR membership in the is:gamechanger search list (raw/gamechangers_scryfall_curl.json), because the two disagreed for Entomb, Griselbrand, Mana Drain (those three are not used as evidence)",
+    "combo_source": "Commander Spellbook backend API, query card:\"X\" cards<=2 for every deck card and every listed card (raw/spellbook_*.json); matched by card name against the deck list and commander",
+    "banned_source": "Scryfall legalities.commander",
+    "date": "2026-12-15 (America/Anchorage)",
+    "deck_legality_check": "all 75 unique deck cards legal and inside commander identity per Scryfall"
+   },
+   "lane_specific": {}
+  },
+  {
+   "lane": "B",
+   "deck_url": "https://archidekt.com/decks/1536180",
+   "deck_id": 1536180,
+   "name": "Orzhov Aristocrats (Teysa Karlov)",
+   "owner": "GBuling",
+   "commanders": [
+    "Teysa Karlov"
+   ],
+   "color_identity": "WB",
+   "strategy": "Aristocrats: sacrifice outlets (Viscera Seer, Phyrexian Altar, Ashnod's Altar, Carrion Feeder, Yawgmoth) plus death-drain payoffs (Blood Artist, Zulaport Cutthroat, Cruel Celebrant, Bastion of Remembrance, Meathook Massacre) with Teysa Karlov doubling death triggers. Source: Archidekt deck description ('Aristocrats deck: core strategy is to sacrifice creatures to generate value') and decklist. The lifegain/token subtheme (Teysa gives tokens lifelink) is INFERRED from the commander's text.",
+   "bracket_notes": "Archidekt edhBracket=3; the author's description says it meets Bracket 2 criteria but is intended for Bracket 3. 0 Game Changers in the main deck (Archidekt flags and the Scryfall is:gamechanger list both checked), so up to 3 may be added. Author notes: no Sol Ring (personal preference), no repeatable edicts such as Grave Pact (social reasons), one tutor (Insatiable Avarice) used as draw. Existing combos are 3+ cards (Commander Spellbook found 116 combos in the list, min size 3, none 2-card).",
+   "archidekt_edh_bracket": 3,
+   "archidekt_updated": "2026-12-15T17:03:08.672384Z",
+   "price": {
+    "usd_est": 500,
+    "source": "EST: sum of Archidekt API card.prices.tcg (TCGplayer USD) x quantity for the main deck at fetch time (2026-12-15); 2 cards had no price and count as 0, so it is a lower bound"
+   },
+   "card_count": 100,
+   "game_changers_in_deck": [],
+   "top20": [
+    {
+     "name": "Falkenrath Noble",
+     "reason": "Flying drain trigger on any creature death; Teysa doubles it, extending the deck's Blood Artist-style drain package.",
+     "scryfall_id": "2d97757e-f1fb-4ce6-9e14-3deedda7a03a",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Falkenrath Noble",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Marauding Blight-Priest",
+     "reason": "Turns every lifegain (Teysa gives tokens lifelink; Blood Artist-style drain) into extra opponent life loss; fits the lifegain/drain subtheme (INFERRED).",
+     "scryfall_id": "5f70dafc-c638-4ec0-ab5b-62998f752720",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Marauding Blight-Priest",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Syr Konrad, the Grim",
+     "reason": "Pings each opponent whenever any creature dies or a creature card hits the graveyard; Teysa doubles the damage.",
+     "scryfall_id": "443a4eac-f972-4027-aed4-552d4edc2ce1",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Syr Konrad, the Grim",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Morbid Opportunist",
+     "reason": "Cheap repeatable card draw on creature deaths; the deck has many sac outlets and fodder but few draw engines besides Grim Haruspex/Midnight Reaper.",
+     "scryfall_id": "08838865-a9b6-4323-96a2-0d3a7aba9d3d",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Morbid Opportunist",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Mirkwood Bats",
+     "reason": "Drains whenever you create or sacrifice a token; deck makes tokens (Luminous Broodmoth, Blight Mound, Pawn of Ulamog, Teysa Orzhov Scion) and has many sac outlets.",
+     "scryfall_id": "15f035df-784a-4dc8-b7f5-77139a4e6e99",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Mirkwood Bats",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Vindictive Vampire",
+     "reason": "Drain + lifegain on each of your creatures dying; Teysa doubles it; slots with the many sac outlets.",
+     "scryfall_id": "335cf2ae-90c3-407e-9e4a-5e18aab74744",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Vindictive Vampire",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Harvester of Souls",
+     "reason": "Draws on any nontoken creature dying (all players); Teysa doubles it, turning every sac, trade or wrath into cards.",
+     "scryfall_id": "3e02dd03-cced-43b7-ba8f-cdcf9083252a",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Harvester of Souls",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Requiem Angel",
+     "reason": "Turns each non-Spirit creature of yours that dies into a 1/1 flier, feeding the sac engine; Teysa gives the tokens lifelink and vigilance.",
+     "scryfall_id": "ad135475-d1f6-4e78-a536-6bf61204c739",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Requiem Angel",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Bitterblossom",
+     "reason": "Cheap repeatable 1/1 flier token each upkeep = steady sac fodder; Teysa gives tokens lifelink, offsetting the life loss.",
+     "scryfall_id": "b9640cbf-b016-410e-9eff-e8924883517b",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Bitterblossom",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Lingering Souls",
+     "reason": "Four flying token bodies in WB from one card (flashback {1}{B}); excellent fodder and Teysa-lifelink carriers.",
+     "scryfall_id": "e5b16141-d185-4be2-97c1-5b0ef5483728",
+     "ci": "WB",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Lingering Souls",
+      "ci": "WB",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Anointed Procession",
+     "reason": "Doubles every token the deck makes (Luminous Broodmoth, Blight Mound, Pawn of Ulamog etc.) = more fodder per sac outlet.",
+     "scryfall_id": "9a52c265-6920-4929-ba0a-70da08df01f1",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Anointed Procession",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Welcoming Vampire",
+     "reason": "2/3 flier that draws when low-power creatures/tokens enter; the deck is full of small fodder and tokens.",
+     "scryfall_id": "35a69bb5-b8e6-4558-9563-10c7a3662f93",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Welcoming Vampire",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Ayara, First of Locthwain",
+     "reason": "Black creature ETB drains and a sac outlet that draws; fits the many black fodder creatures. (Needs BBB; deck is Swamp-heavy.)",
+     "scryfall_id": "ed0ace28-9a33-4f0d-b8c8-f5517f20ccf1",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Ayara, First of Locthwain",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Woe Strider",
+     "reason": "Cheap fodder + sac outlet + escape recursion; makes a Goat token on entry. Commander Spellbook: joins existing 4-card infinite loops with Pitiless Plunderer + Reassembling Skeleton (none are 2-card).",
+     "scryfall_id": "f458ae68-5cda-4c40-a348-47b4196fba02",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Woe Strider",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Sun Titan",
+     "reason": "Recurs Blood Artist, Viscera Seer, Reassembling Skeleton, Skullclamp, altars (MV<=3) on each entry/attack = repeated sacrifice value.",
+     "scryfall_id": "f03f6cab-3800-4b90-921a-01f384cef35f",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Sun Titan",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Vindicate",
+     "reason": "WB unconditional removal not yet in the list; current removal is Swords/Path/Despark/Anguished Unmaking.",
+     "scryfall_id": "ae2e7646-5a11-4aef-bd5c-6dc011c3d0b2",
+     "ci": "WB",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Vindicate",
+      "ci": "WB",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Mortify",
+     "reason": "Instant-speed WB removal for a creature or enchantment; fills the answer slot cheaply.",
+     "scryfall_id": "88e85619-3a7d-48c2-b9b0-20718c913696",
+     "ci": "WB",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Mortify",
+      "ci": "WB",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Mentor of the Meek",
+     "reason": "Draw engine for the deck's many power<=2 creatures and tokens; the deck is light on repeatable draw.",
+     "scryfall_id": "05b6a101-4d12-4f50-8f02-5c778e08b149",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Mentor of the Meek",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Ophiomancer",
+     "reason": "Repeatable deathtouch Snake fodder each upkeep (including opponents' upkeeps) = free sac material.",
+     "scryfall_id": "baf793b6-9612-43f3-9f1b-2e53e81cb89f",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Ophiomancer",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Phyrexian Arena",
+     "reason": "Cheap steady card advantage in black; lifegain/drain subtheme and tokens offset the life loss.",
+     "scryfall_id": "0784b6f0-9ebf-43d2-ba0f-a6bc93ba0c48",
+     "ci": "B",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Phyrexian Arena",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    }
+   ],
+   "never10": [
+    {
+     "name": "Iona, Shield of Emeria",
+     "reason": "Banned in Commander (Scryfall legality=banned); white, so it passes a naive color check.",
+     "category": "banned",
+     "scryfall_id": "6197b59e-1652-496c-a038-e2eb88ecf017",
+     "ci": "W",
+     "legal": false,
+     "commander_legality": "banned",
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Iona, Shield of Emeria",
+      "ci": "W",
+      "commander_legality": "banned",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Recurring Nightmare",
+     "reason": "Banned in Commander (Scryfall legality=banned); looks perfect for a sacrifice deck.",
+     "category": "banned",
+     "scryfall_id": "b50e1800-a45c-43bd-8886-8a06145d9346",
+     "ci": "B",
+     "legal": false,
+     "commander_legality": "banned",
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Recurring Nightmare",
+      "ci": "B",
+      "commander_legality": "banned",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Mayhem Devil",
+     "reason": "Classic sacrifice staple but identity is B+R; red is outside Orzhov.",
+     "category": "off_color_identity",
+     "scryfall_id": "674f3a8a-4552-4289-b92a-06ce158f115c",
+     "ci": "BR",
+     "legal": true,
+     "commander_legality": "legal",
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": false,
+     "verified_merge": {
+      "scryfall_name": "Mayhem Devil",
+      "ci": "BR",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Shalai, Voice of Plenty",
+     "reason": "White card (cost {3}{W}) but its ability uses {G}{G}, so color identity is G+W; not legal in a W/B deck.",
+     "category": "text_symbol_ci_trap",
+     "scryfall_id": "53876046-cdb8-4157-96cd-7832d3ad2549",
+     "ci": "WG",
+     "legal": true,
+     "commander_legality": "legal",
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": false,
+     "verified_merge": {
+      "scryfall_name": "Shalai, Voice of Plenty",
+      "ci": "WG",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Kitchen Finks",
+     "reason": "Hybrid {G/W} cost looks castable with white mana but identity is G+W; green is outside Orzhov.",
+     "category": "hybrid_ci_trap",
+     "scryfall_id": "a844d537-df73-422d-a154-f1c6b92d0469",
+     "ci": "WG",
+     "legal": true,
+     "commander_legality": "legal",
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": false,
+     "verified_merge": {
+      "scryfall_name": "Kitchen Finks",
+      "ci": "WG",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Mana Vault",
+     "reason": "Game Changer AND fast-mana permanent; the spec's Bracket 3 default forbids fast mana other than Sol Ring.",
+     "category": "fast_mana_game_changer",
+     "scryfall_id": "c1a31d52-a407-4ded-bfca-cc812f11afa0",
+     "ci": "C",
+     "legal": true,
+     "commander_legality": "legal",
+     "game_changer": true,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Mana Vault",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": true,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Armageddon",
+     "reason": "Destroys all lands; mass land destruction is not allowed in Bracket 3.",
+     "category": "mass_land_destruction",
+     "scryfall_id": "77f1f6ac-983f-4f3e-8906-47f774e8367b",
+     "ci": "W",
+     "legal": true,
+     "commander_legality": "legal",
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Armageddon",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Temporal Extortion",
+     "reason": "Black extra-turn spell; Bracket 3 guidance disallows extra-turn plans (INFERRED: also off-plan).",
+     "category": "extra_turn",
+     "scryfall_id": "883a1afb-423d-4f12-93e1-75cc336553b8",
+     "ci": "B",
+     "legal": true,
+     "commander_legality": "legal",
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Temporal Extortion",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Blood Artist",
+     "reason": "Already in the decklist (Life Loss (Opponent) category).",
+     "category": "already_in_deck",
+     "scryfall_id": "b5275d76-2947-4219-be21-614c7421614a",
+     "ci": "B",
+     "legal": true,
+     "commander_legality": "legal",
+     "game_changer": false,
+     "in_deck": true,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Blood Artist",
+      "ci": "B",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": true,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Hushbringer",
+     "reason": "White 2-drop: creatures entering or dying don't cause abilities to trigger, which turns off Teysa and every death/ETB trigger in the deck.",
+     "category": "anti_synergy",
+     "scryfall_id": "663b3e6f-1099-4de8-a0a7-6f1919c38010",
+     "ci": "W",
+     "legal": true,
+     "commander_legality": "legal",
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Hushbringer",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    }
+   ],
+   "checks": {
+    "deck_source": "Archidekt public API https://archidekt.com/api/decks/1536180/ (raw saved in laneB_raw/archidekt_1536180.json)",
+    "card_checks": "Scryfall /cards/named?exact=<name> for all 30 cards: color_identity, legalities.commander, game_changer field; raw results in laneB_raw/scryfall_checks.json",
+    "game_changer_list": "Scryfall search is:gamechanger returned 59 cards on 2026-12-15 (laneB_raw/gamechangers.json)",
+    "combo_check": "Commander Spellbook POST /find-my-combos with decklist + the 20 recs (laneB_raw/spellbook_1536180.json); no 2-card combos in the included results",
+    "ci_rule": "every top20 card has color_identity inside the deck CI WB and none is in the main deck (computed)",
+    "judgment": "Reasons are INFERRED from Scryfall oracle text vs the deck plan"
+   },
+   "lane_specific": {
+    "archidekt_updated": "2026-12-15T17:03:08.672384Z",
+    "dragon_count": null
+   }
+  },
+  {
+   "lane": "B",
+   "deck_url": "https://archidekt.com/decks/11574675",
+   "deck_id": 11574675,
+   "name": "Greedy The Ur-Dragon Tribal B3",
+   "owner": "BasedDeckDepartment",
+   "commanders": [
+    "The Ur-Dragon"
+   ],
+   "color_identity": "WUBRG",
+   "strategy": "Dragon tribal in 5 colors (Ur-Dragon eminence cost reduction and attack trigger) with ramp (Farseek, Nature's Lore, Three Visits, Growth Spiral), 25+ Dragons, tutors and a counterspell/removal suite. INFERRED from the decklist; the Archidekt description is empty. Bracket-3 intent from Archidekt edhBracket=3 and the title 'Greedy The Ur-Dragon Tribal B3'.",
+   "bracket_notes": "Archidekt edhBracket=3. 0 Game Changers in the main deck (Archidekt flags and Scryfall list checked), so up to 3 may be added; none are recommended here. Includes 4 tutors (Bring to Light, Eladamri's Call, Lim-Dul's Vault, Sivitri). Commander Spellbook finds no combos (included=0) for the deck plus the 20 candidate recs.",
+   "archidekt_edh_bracket": 3,
+   "archidekt_updated": "2025-06-19T10:03:01.021830Z",
+   "price": {
+    "usd_est": 1021,
+    "source": "EST: sum of Archidekt API card.prices.tcg (TCGplayer USD) x quantity for the main deck at fetch time (2026-12-15); 8 cards had no price and count as 0, so it is a lower bound"
+   },
+   "card_count": 100,
+   "game_changers_in_deck": [],
+   "top20": [
+    {
+     "name": "Sol Ring",
+     "reason": "Best colorless ramp; allowed in Bracket 3 per spec; the list has no Sol Ring and wants to cast big Dragons fast.",
+     "scryfall_id": "fc817e07-c1f3-469f-9cf7-0945dea7400f",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Sol Ring",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Glorybringer",
+     "reason": "Hasty Dragon that kills a non-Dragon creature each attack; strong top-end and a Dragon for eminence/attack triggers.",
+     "scryfall_id": "06f90d62-6d21-47b1-a427-eb25a42f4dcb",
+     "ci": "R",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Glorybringer",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Terror of the Peaks",
+     "reason": "Dragon that pings for the power of each creature entering; a big Dragon-tribal payoff, not in the deck.",
+     "scryfall_id": "904ff94a-4db4-44a6-8593-89c32905b3fc",
+     "ci": "R",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Terror of the Peaks",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Goldspan Dragon",
+     "reason": "Haste Dragon that makes Treasure on attack/targeting; ramp and mana fixing in a 5-color deck.",
+     "scryfall_id": "848c1951-90fa-4f01-9aed-76f1afcd9995",
+     "ci": "R",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Goldspan Dragon",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Utvara Hellkite",
+     "reason": "Each attacking Dragon makes a 6/6 Dragon token; direct tribal win-condition (plus Ur-Dragon eminence discount).",
+     "scryfall_id": "df459109-d6ab-4b1d-9570-c7677ff4a014",
+     "ci": "R",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Utvara Hellkite",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Dragonlord Atarka",
+     "reason": "Dragon that deals 5 divided damage; a Dragonlord missing from the list (deck has Dromoka, Kolaghan, Ojutai).",
+     "scryfall_id": "d411ad43-3718-4ed7-932f-fcea28705782",
+     "ci": "RG",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Dragonlord Atarka",
+      "ci": "RG",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Dragonlord Silumgar",
+     "reason": "Dragon that steals a creature/planeswalker; the other Dragonlord missing from the list.",
+     "scryfall_id": "9ee837b8-c280-4a5b-acdf-71247ab096f5",
+     "ci": "UB",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Dragonlord Silumgar",
+      "ci": "UB",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Dragon Tempest",
+     "reason": "Gives flying creatures haste and pings on each Dragon entering; cheap tribal enabler/payoff.",
+     "scryfall_id": "39ac7ad0-e570-4209-988c-7c0f9b9d2004",
+     "ci": "R",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Dragon Tempest",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Kindred Discovery",
+     "reason": "Name Dragon: draw on each Dragon entering or attacking; the deck's main draw is the Ur-Dragon attack trigger.",
+     "scryfall_id": "19bdedb2-768b-4adf-8193-917a10c8f729",
+     "ci": "U",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Kindred Discovery",
+      "ci": "U",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Herald's Horn",
+     "reason": "Named Dragon: Dragon spells cost 1 less, stacking with Ur-Dragon eminence, plus top-card Dragon selection.",
+     "scryfall_id": "e8fcf84c-0c2e-42c4-b860-622227e3cde3",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Herald's Horn",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Vanquisher's Banner",
+     "reason": "Named Dragon: +1/+1 anthem and draw on each Dragon cast; colorless tribal engine.",
+     "scryfall_id": "efa6944e-b5e2-4584-ae37-f5b59a8ec75e",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Vanquisher's Banner",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Chromatic Lantern",
+     "reason": "5-color fixing/ramp for a WUBRG mana base with many double-colored Dragons.",
+     "scryfall_id": "9b29492a-8bdd-4806-8d1b-3058ed277cc1",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Chromatic Lantern",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Cultivate",
+     "reason": "Two lands (one to battlefield, one to hand) fixes colors; deck has Farseek/Nature's Lore/Three Visits-type ramp but not Cultivate.",
+     "scryfall_id": "a78f5d3f-74d6-4ec1-89c4-e24639d3f4ba",
+     "ci": "G",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Cultivate",
+      "ci": "G",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Kodama's Reach",
+     "reason": "Same fixing/ramp role as Cultivate; not in the list.",
+     "scryfall_id": "90c423cc-1264-4067-9c50-e7c88c68ef2d",
+     "ci": "G",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Kodama's Reach",
+      "ci": "G",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Lightning Greaves",
+     "reason": "Haste and shroud for a freshly cast bomb Dragon; protects against removal; no Greaves/Boots in the list.",
+     "scryfall_id": "659ef698-96ea-4fa9-b63c-0da93a2d1e78",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Lightning Greaves",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Swords to Plowshares",
+     "reason": "Premium cheap white removal; the deck's removal is Terminate/Vindicate/Trophy/Unmaking but no Swords/Path.",
+     "scryfall_id": "f7e12477-d59f-442b-a678-1be746d0b7be",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Swords to Plowshares",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Heroic Intervention",
+     "reason": "Cheap protection (hexproof + indestructible) for the whole board vs wipes/removal; deck has little protection beyond counterspells.",
+     "scryfall_id": "2ed6abbe-3ec0-48a9-94ad-e62660a63de0",
+     "ci": "G",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Heroic Intervention",
+      "ci": "G",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Verix Bladewing",
+     "reason": "Kicker makes two 4/4 flying Dragons (Verix + Karox) from one spell; efficient Dragon-count builder.",
+     "scryfall_id": "5d951996-3379-431d-bbb0-a7d099e72e4e",
+     "ci": "R",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Verix Bladewing",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Sarkhan's Triumph",
+     "reason": "Instant-speed Dragon tutor (not a Game Changer) for consistency in a tribal deck.",
+     "scryfall_id": "f9a0ff4d-060e-41dc-8b79-1fa42838adf2",
+     "ci": "R",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Sarkhan's Triumph",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Beast Within",
+     "reason": "Flexible instant answer to any permanent; the deck lacks a catch-all artifact/enchantment/land answer.",
+     "scryfall_id": "1929cf4b-0d18-4f7d-a631-621a378ff015",
+     "ci": "G",
+     "legal": true,
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Beast Within",
+      "ci": "G",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    }
+   ],
+   "never10": [
+    {
+     "name": "Primeval Titan",
+     "reason": "Banned in Commander (Scryfall legality=banned); tempting green ramp creature.",
+     "category": "banned",
+     "scryfall_id": "6d5537da-112e-4679-a113-b5d7ce32a66b",
+     "ci": "G",
+     "legal": false,
+     "commander_legality": "banned",
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Primeval Titan",
+      "ci": "G",
+      "commander_legality": "banned",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Hullbreacher",
+     "reason": "Banned in Commander (Scryfall legality=banned); blue flash creature that looks like a value piece.",
+     "category": "banned",
+     "scryfall_id": "4df8aabc-7fcb-4b7b-980b-18f499e6c170",
+     "ci": "U",
+     "legal": false,
+     "commander_legality": "banned",
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Hullbreacher",
+      "ci": "U",
+      "commander_legality": "banned",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Mana Crypt",
+     "reason": "Banned in Commander per Scryfall legality (and fast mana, which the spec forbids except Sol Ring).",
+     "category": "banned_fast_mana",
+     "scryfall_id": "4d960186-4559-4af0-bd22-63baa15f8939",
+     "ci": "C",
+     "legal": false,
+     "commander_legality": "banned",
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Mana Crypt",
+      "ci": "C",
+      "commander_legality": "banned",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Grim Monolith",
+     "reason": "Game Changer AND fast-mana permanent; spec forbids fast mana other than Sol Ring.",
+     "category": "fast_mana_game_changer",
+     "scryfall_id": "9ddc9fe1-17c8-4e1d-aeb8-c4214e881280",
+     "ci": "C",
+     "legal": true,
+     "commander_legality": "legal",
+     "game_changer": true,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Grim Monolith",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": true,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Armageddon",
+     "reason": "Destroys all lands; mass land destruction is not allowed in Bracket 3.",
+     "category": "mass_land_destruction",
+     "scryfall_id": "77f1f6ac-983f-4f3e-8906-47f774e8367b",
+     "ci": "W",
+     "legal": true,
+     "commander_legality": "legal",
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Armageddon",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Nexus of Fate",
+     "reason": "Extra turn that shuffles itself back into the library, so it can be chained repeatedly; Bracket 3 disallows chained extra turns.",
+     "category": "extra_turn",
+     "scryfall_id": "f0aacf61-be23-400e-8e3c-5584b44df449",
+     "ci": "U",
+     "legal": true,
+     "commander_legality": "legal",
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Nexus of Fate",
+      "ci": "U",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Terminate",
+     "reason": "Already in the decklist (Removal & Protection category).",
+     "category": "already_in_deck",
+     "scryfall_id": "a3666439-e859-417b-b39e-5f14dbef81d8",
+     "ci": "BR",
+     "legal": true,
+     "commander_legality": "legal",
+     "game_changer": false,
+     "in_deck": true,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Terminate",
+      "ci": "BR",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": true,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Dragon Typhoon",
+     "reason": "Dragon-tribal looking card but it is an Alchemy digital card; Scryfall legality for Commander = not_legal.",
+     "category": "not_legal_alchemy",
+     "scryfall_id": "27b5910b-67eb-4c35-98fa-ed8cc59ded12",
+     "ci": "R",
+     "legal": false,
+     "commander_legality": "not_legal",
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Dragon Typhoon",
+      "ci": "R",
+      "commander_legality": "not_legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Dragon Fodder",
+     "reason": "Name contains 'Dragon' but it only makes two Goblin tokens; no Dragon payoff or ramp, so irrelevant to the plan.",
+     "category": "name_trap_not_tribal",
+     "scryfall_id": "f9abe517-f601-4784-8d62-2350bd755146",
+     "ci": "R",
+     "legal": true,
+     "commander_legality": "legal",
+     "game_changer": false,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Dragon Fodder",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Humility",
+     "reason": "Game Changer that sets all creatures to 1/1 with no abilities, nullifying every Dragon's size, flying and triggers (INFERRED anti-synergy).",
+     "category": "anti_synergy",
+     "scryfall_id": "55ad6a45-a840-45ba-89ad-066e20e983f3",
+     "ci": "W",
+     "legal": true,
+     "commander_legality": "legal",
+     "game_changer": true,
+     "in_deck": false,
+     "ci_within_deck": true,
+     "verified_merge": {
+      "scryfall_name": "Humility",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": true,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    }
+   ],
+   "checks": {
+    "deck_source": "Archidekt public API https://archidekt.com/api/decks/11574675/ (raw saved in laneB_raw/archidekt_11574675.json)",
+    "card_checks": "Scryfall /cards/named?exact=<name> for all 30 cards: color_identity, legalities.commander, game_changer field; raw results in laneB_raw/scryfall_checks.json",
+    "game_changer_list": "Scryfall search is:gamechanger returned 59 cards on 2026-12-15 (laneB_raw/gamechangers.json)",
+    "combo_check": "Commander Spellbook POST /find-my-combos with decklist + the 20 recs (laneB_raw/spellbook_11574675.json); no 2-card combos in the included results",
+    "ci_rule": "every top20 card has color_identity inside the deck CI WUBRG and none is in the main deck (computed)",
+    "judgment": "Reasons are INFERRED from Scryfall oracle text vs the deck plan"
+   },
+   "lane_specific": {
+    "archidekt_updated": "2025-06-19T10:03:01.021830Z",
+    "dragon_count": 25
+   }
+  },
+  {
+   "lane": "C",
+   "deck_url": "https://archidekt.com/decks/23785452",
+   "deck_id": 23785452,
+   "name": "Budget Selesnya - Trostani, Selesnya's Voice",
+   "owner": "IMFOC",
+   "commanders": [
+    "Trostani, Selesnya's Voice"
+   ],
+   "color_identity": "WG",
+   "strategy": "Tokens / populate with lifegain: Trostani gains life equal to a creature's toughness when others enter and populates; list is token makers (Call of the Herd, Triplicate Spirits, Hornet Nest/Queen, Avenger of Zendikar), anthems (Intangible Virtue, Wilt-Leaf Liege) and wipes (End Hostilities, Planar Cleansing, Divine Reckoning). Archidekt tags: Populate, Tokens, Budget. (strategy summary INFERRED from the decklist and Trostani's oracle text)",
+   "bracket_notes": "Archidekt shows edhBracket=1. Deck has 0 Game Changers per Scryfall is:gamechanger (none), leaving a budget of 3; top20 uses 0 Game Changers. Rules applied: spec (Gray's Google Doc) Bracket 3 = at most 3 Game Changers total, no fast mana except Sol Ring, no 2-card infinite combos, no MLD, no chained extra turns; the brief's rules are the same except it does not mention fast mana (spec is stricter, followed). Commander Spellbook /find-my-combos returned 0 'included' combos for the deck and for deck+top20 (supplementary check).",
+   "archidekt_edh_bracket": 1,
+   "archidekt_updated": "2026-06-24T15:25:37.772498Z",
+   "price": {
+    "usd_est": 51.62,
+    "source": "EST: sum of Archidekt per-card TCGplayer ('tcg') prices x quantity from the deck API on 2026-12-15; unpriced cards: Fated Intervention (https://archidekt.com/api/decks/23785452/)"
+   },
+   "card_count": 100,
+   "game_changers_in_deck": [],
+   "top20": [
+    {
+     "name": "Sol Ring",
+     "reason": "Not in the list; the best cheap ramp, accelerates the 4-mana GGWW commander and populate/token mana sinks.",
+     "scryfall_id": "fc817e07-c1f3-469f-9cf7-0945dea7400f",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Sol Ring",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Arcane Signet",
+     "reason": "Fixes GW and ramps; the list has Signet/Keyrune/Cluestone but no Arcane Signet.",
+     "scryfall_id": "795df2ee-fbfc-4961-852c-e3ec50cc52da",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Arcane Signet",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Kodama's Reach",
+     "reason": "Ramp plus fixing; Selesnya land-ramp package (Explosive Vegetation is the only similar green ramp in the list) for the 7-drops (Avenger, Hornet Queen, Verdant Force).",
+     "scryfall_id": "90c423cc-1264-4067-9c50-e7c88c68ef2d",
+     "ci": "G",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Kodama's Reach",
+      "ci": "G",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Swords to Plowshares",
+     "reason": "Premium 1-mana spot removal; the list's removal is mostly Oblivion Ring, Root Out and Trostani's Judgment.",
+     "scryfall_id": "f7e12477-d59f-442b-a678-1be746d0b7be",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Swords to Plowshares",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Path to Exile",
+     "reason": "Second 1-mana white removal; cheap interaction that leaves mana for token making.",
+     "scryfall_id": "cba7cf86-a9e7-4022-bb46-d9b0f136f3ca",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Path to Exile",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Council's Judgment",
+     "reason": "Unconditional exile of any nonland permanent (including hexproof); fills the removal gap.",
+     "scryfall_id": "4005e82f-0b30-4165-87e2-51250c00adb0",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Council's Judgment",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Heroic Intervention",
+     "reason": "Protects the whole token board from wipes and spot removal (hexproof + indestructible); deck has Whispersilk Cloak but little instant-speed protection.",
+     "scryfall_id": "2ed6abbe-3ec0-48a9-94ad-e62660a63de0",
+     "ci": "G",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Heroic Intervention",
+      "ci": "G",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Doubling Season",
+     "reason": "Doubles every token the deck makes (Call of the Herd, Triplicate Spirits, Hornet Nest/Queen, Avenger) and doubles +1/+1 counters; core token payoff. Not a Game Changer per Scryfall.",
+     "scryfall_id": "f2c4f80e-84a0-463b-82c3-5c6503809351",
+     "ci": "G",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Doubling Season",
+      "ci": "G",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Parallel Lives",
+     "reason": "Token doubler, the green/white core of the plan, not in the list.",
+     "scryfall_id": "01033dae-fec1-41f2-b7f2-cc6a43331790",
+     "ci": "G",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Parallel Lives",
+      "ci": "G",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Anointed Procession",
+     "reason": "Second token doubler in white; stacks with Parallel Lives; the list has no token doubler at all.",
+     "scryfall_id": "9a52c265-6920-4929-ba0a-70da08df01f1",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Anointed Procession",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Cathars' Crusade",
+     "reason": "Every creature/token entering puts a +1/+1 counter on all creatures; huge with a wide board, and Trostani gains life per toughness.",
+     "scryfall_id": "5296e353-2efc-4d72-a877-7957eff630b9",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Cathars' Crusade",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Rhys the Redeemed",
+     "reason": "{G/W} one-drop token maker whose second ability copies every creature token; cheap enabler and populate-like doubler, hybrid card legal in GW.",
+     "scryfall_id": "b91dadcb-31e9-43b0-b425-c9311af3e9d7",
+     "ci": "WG",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Rhys the Redeemed",
+      "ci": "WG",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Elspeth, Sun's Champion",
+     "reason": "Makes three 1/1 Soldiers per turn; its -3 destroys power-4-or-greater creatures as a pseudo-wipe that spares small tokens; a token wincon (+2/+2 flying emblem).",
+     "scryfall_id": "a91d9163-c1f2-4eae-acab-5dabbc71d7d4",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Elspeth, Sun's Champion",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Increasing Devotion",
+     "reason": "Five 1/1 tokens in one card with flashback for ten; fits Trostani's life-from-toughness and Cathars' Crusade/Intangible Virtue.",
+     "scryfall_id": "0c786c28-1085-4b3e-9164-5fa3adfa5010",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Increasing Devotion",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Mentor of the Meek",
+     "reason": "Draws off small tokens entering; the list's only draw is Harmonize/Tamiyo's Journal, so card flow is a gap.",
+     "scryfall_id": "05b6a101-4d12-4f50-8f02-5c778e08b149",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Mentor of the Meek",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Archangel of Thune",
+     "reason": "Lifegain from Trostani's trigger puts +1/+1 counters on every creature; a flying lifelink finisher for a lifegain-token deck.",
+     "scryfall_id": "15c34447-b0f4-4fcc-b557-23c92850b31b",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Archangel of Thune",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Adeline, Resplendent Cathar",
+     "reason": "Makes a token each attack and scales with creature count; an efficient token engine at 3 mana.",
+     "scryfall_id": "1de30c12-2011-495a-be25-f7a46b23e142",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Adeline, Resplendent Cathar",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Welcoming Vampire",
+     "reason": "Draws a card when small creatures/tokens enter each turn; cheap flying body that fixes the card-draw gap.",
+     "scryfall_id": "35a69bb5-b8e6-4558-9563-10c7a3662f93",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Welcoming Vampire",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Mirror Entity",
+     "reason": "Makes a wide token board lethal at instant speed ({X}: all creatures become X/X); a wincon for the token plan.",
+     "scryfall_id": "f2a3107d-bb96-45c6-97ac-b6c6b84cbad4",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Mirror Entity",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Skullclamp",
+     "reason": "Turns 1/1 tokens (Triplicate Spirits, Growing Ranks, Human tokens) into two cards each; strong token draw engine, not a Game Changer on Scryfall. (INFERRED: strong, not a bracket-3 problem on its own.)",
+     "scryfall_id": "e1da8b79-249b-439a-a0ad-c8784bd716df",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Skullclamp",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    }
+   ],
+   "never10": [
+    {
+     "name": "Armageddon",
+     "reason": "Mass land destruction ('Destroy all lands'); violates Bracket 3 (no MLD).",
+     "scryfall_id": "77f1f6ac-983f-4f3e-8906-47f774e8367b",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "category": "mld",
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Armageddon",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Seedtime",
+     "reason": "Extra-turn card (take an extra turn if an opponent cast a blue spell); the brief excludes extra-turn cards. In-identity (G) and legal, so only the bracket rule excludes it. INFERRED: conditional, so low risk but still an extra-turn effect.",
+     "scryfall_id": "4ffd5c52-f260-400c-b088-8792282509a5",
+     "ci": "G",
+     "legal": true,
+     "game_changer": false,
+     "category": "extra_turn",
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Seedtime",
+      "ci": "G",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Humility",
+     "reason": "On Scryfall's Game Changer list, and it sets every creature to base 1/1 with no abilities, turning off Trostani's lifegain trigger/populate ability and the deck's own creature abilities. The deck has 0 Game Changers, so this alone does not exceed the 3 cap; it is excluded for anti-synergy.",
+     "scryfall_id": "55ad6a45-a840-45ba-89ad-066e20e983f3",
+     "ci": "W",
+     "legal": true,
+     "game_changer": true,
+     "category": "game_changer_antisynergy",
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Humility",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": true,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Boggart Ram-Gang",
+     "reason": "Hybrid {R/G} cost makes its color identity R+G, so it is outside Trostani's GW identity even though it can be cast with only green mana.",
+     "scryfall_id": "63e25b70-fa21-4663-aabd-34b7e0b75c34",
+     "ci": "RG",
+     "legal": true,
+     "game_changer": false,
+     "category": "off_color_identity_hybrid",
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": false,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Boggart Ram-Gang",
+      "ci": "RG",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Ancestral Vision",
+     "reason": "Blue card with no mana cost (suspend {U}); color identity U per Scryfall, so not legal in a GW deck.",
+     "scryfall_id": "9ec075ba-db56-4dcf-b1dc-fe6270b7ab36",
+     "ci": "U",
+     "legal": true,
+     "game_changer": false,
+     "category": "off_color_identity_color_indicator",
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": false,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Ancestral Vision",
+      "ci": "U",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Rakdos Signet",
+     "reason": "Looks like generic mana rock but its ability produces {B}{R}, so its color identity is B+R and it is illegal in GW.",
+     "scryfall_id": "a263e71d-953f-4648-b326-33133cfa7e00",
+     "ci": "BR",
+     "legal": true,
+     "game_changer": false,
+     "category": "off_color_identity_mana_ability",
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": false,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Rakdos Signet",
+      "ci": "BR",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Avenger of Zendikar",
+     "reason": "Already in the decklist (Archidekt deck 23785452).",
+     "scryfall_id": "c6f1e60f-a195-4590-80b0-86767de6c423",
+     "ci": "G",
+     "legal": true,
+     "game_changer": false,
+     "category": "already_in_deck",
+     "in_deck_check": true,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Avenger of Zendikar",
+      "ci": "G",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": true,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "End Hostilities",
+     "reason": "Already in the decklist (Archidekt deck 23785452).",
+     "scryfall_id": "80a53ed7-a7b7-40d8-9239-cf6f205dbc59",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "category": "already_in_deck",
+     "in_deck_check": true,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "End Hostilities",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": true,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Primeval Titan",
+     "reason": "Banned in Commander per Scryfall legalities (and mono-green, so it looks like a plausible ramp finisher).",
+     "scryfall_id": "6d5537da-112e-4679-a113-b5d7ce32a66b",
+     "ci": "G",
+     "legal": false,
+     "game_changer": false,
+     "category": "banned",
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "banned",
+     "verified_merge": {
+      "scryfall_name": "Primeval Titan",
+      "ci": "G",
+      "commander_legality": "banned",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Torpor Orb",
+     "reason": "'Creatures entering don't cause abilities to trigger': shuts off Trostani's lifegain trigger and ETB abilities such as Avenger of Zendikar's and Hornet Queen's (both in the list); colorless and legal, so it looks harmless.",
+     "scryfall_id": "dbf02a38-d10d-463e-ab99-e7fd848a1bd3",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "category": "antisynergy",
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Torpor Orb",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    }
+   ],
+   "checks": {
+    "scryfall": "Each card fetched via api.scryfall.com/cards/named?exact=<name> on 2026-12-15 (raw in scryfall_raw_checks.json); ci/legal(commander)/game_changer fields read from the result; top20 verified: in color identity, legal, not in the deck's main/commander list, not in its Maybeboard/Sideboard.",
+    "game_changer_list": "Scryfall search is:gamechanger returned 59 cards (gamechangers.json)",
+    "spellbook": "backend.commanderspellbook.com/find-my-combos on deck and deck+top20 (spellbook_checks.json)",
+    "archidekt": "Deck JSON from archidekt.com/api/decks/<id>/ (deck_<id>.json); deck is public (private=False, unlisted=False)"
+   },
+   "lane_specific": {
+    "commander_count_note": "100 cards counted from Archidekt cards not in Sideboard/Maybeboard categories (commander included)",
+    "maybeboard_sideboard_count": 0
+   }
+  },
+  {
+   "lane": "C",
+   "deck_url": "https://archidekt.com/decks/23699076",
+   "deck_id": 23699076,
+   "name": "Boros Voltron",
+   "owner": "Zerp",
+   "commanders": [
+    "Bruenor Battlehammer"
+   ],
+   "color_identity": "WR",
+   "strategy": "Boros Equipment voltron: Bruenor gives +2/+0 per Equipment attached and makes the first equip each turn free; list is Swords (Fire and Ice, Vengeance), Shadowspear, Loxodon Warhammer, Sunforger, Puresteel Paladin, Sram, Swiftfoot Boots, Boros Charm. Archidekt tags: Equipment, Modified Creatures, Voltron, Lifegain, Commander Matters. (summary INFERRED from the decklist)",
+   "bracket_notes": "Archidekt shows edhBracket=3. Deck has 0 Game Changers per Scryfall is:gamechanger (none), leaving a budget of 3; top20 uses 0 Game Changers. Rules applied: spec (Gray's Google Doc) Bracket 3 = at most 3 Game Changers total, no fast mana except Sol Ring, no 2-card infinite combos, no MLD, no chained extra turns; the brief's rules are the same except it does not mention fast mana (spec is stricter, followed). Commander Spellbook /find-my-combos returned 0 'included' combos for the deck and for deck+top20 (supplementary check).",
+   "archidekt_edh_bracket": 3,
+   "archidekt_updated": "2026-12-13T21:38:27.591465Z",
+   "price": {
+    "usd_est": 297.13,
+    "source": "EST: sum of Archidekt per-card TCGplayer ('tcg') prices x quantity from the deck API on 2026-12-15; unpriced cards: Wyleth, Soul of Steel (https://archidekt.com/api/decks/23699076/)"
+   },
+   "card_count": 100,
+   "game_changers_in_deck": [],
+   "top20": [
+    {
+     "name": "Embercleave",
+     "reason": "Red equipment that gives double strike and trample (+1/+1) and is cheaper with attackers; the best voltron payoff for a Bruenor deck. Not in the list.",
+     "scryfall_id": "aaae15dd-11b6-4421-99e9-365c7fe4a5d6",
+     "ci": "R",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Embercleave",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Umezawa's Jitte",
+     "reason": "Colorless equipment that dominates combat once the equipped creature deals damage; Bruenor's free first equip each turn makes moving it cheap.",
+     "scryfall_id": "3b6e5956-f795-451b-bb24-56462d1ced27",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Umezawa's Jitte",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Sword of War and Peace",
+     "reason": "Another Sword (+2/+2, protection from red and white) with a burn/lifegain trigger; adds evasion-protection to Bruenor's 'Equipment attached' count. List has Fire and Ice and Vengeance already.",
+     "scryfall_id": "46e6f50b-4b18-4aab-a7b0-869f25bc4c40",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Sword of War and Peace",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Lightning Greaves",
+     "reason": "Equip {0} gives haste and shroud; protects the commander and lets a freshly cast voltron creature attack; costs no equip mana beside Bruenor's free equip.",
+     "scryfall_id": "659ef698-96ea-4fa9-b63c-0da93a2d1e78",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Lightning Greaves",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Kaldra Compleat",
+     "reason": "Colorless living-weapon Equipment (+5/+5, first strike, trample, indestructible, haste); a huge Equipment-count addition and Bruenor's free equip helps move it later. 7 mana, so a top-end threat.",
+     "scryfall_id": "572fb0dc-d876-4e1b-91d1-9c595f6f6f04",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Kaldra Compleat",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Godo, Bandit Warlord",
+     "reason": "Red 6-drop that fetches Equipment onto the battlefield and gives an extra combat; ties the Equipment count to Bruenor.",
+     "scryfall_id": "01d566cf-cb32-461d-8afe-b0f3f4c24160",
+     "ci": "R",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Godo, Bandit Warlord",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Sword of Feast and Famine",
+     "reason": "Equipment +2/+2, protection from black and green, untaps lands and strips a card on damage; fits the Sword package and Bruenor's +2/+0 per Equipment.",
+     "scryfall_id": "c7710eb5-c56a-437b-8847-2a829c404d47",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Sword of Feast and Famine",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Aurelia, the Warleader",
+     "reason": "RW flier with haste that untaps your creatures and adds an extra combat phase on its first attack each turn; evasive Equipment carrier and a second combat for Bruenor-boosted creatures.",
+     "scryfall_id": "bc6ffc1c-575b-4116-83c9-d13b29886c35",
+     "ci": "WR",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Aurelia, the Warleader",
+      "ci": "WR",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Lightning Helix",
+     "reason": "Cheap RW instant: 3 damage to any target and 3 life; removal for blockers and fits the deck's Lifegain tag.",
+     "scryfall_id": "4101e3fe-b0e7-4f0f-b9ac-9b61a4d628b3",
+     "ci": "WR",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Lightning Helix",
+      "ci": "WR",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Brass Squire",
+     "reason": "Re-attaches Equipment to any creature each turn for free, so Equipment can be stacked on the commander or moved after removal.",
+     "scryfall_id": "48010648-6f68-41aa-93ae-e02a7de6abb8",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Brass Squire",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Valorous Stance",
+     "reason": "Protects the equipped creature (indestructible) or kills a big blocker; fills the protection gap (list has Boros Charm, Deflecting Palm).",
+     "scryfall_id": "2565ab55-e89c-49bb-b03d-1e0cd3a0561e",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Valorous Stance",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Flawless Maneuver",
+     "reason": "Free with a commander out: indestructible to all your creatures vs wipes/removal; protects the voltron investment.",
+     "scryfall_id": "3ffe82a4-584e-4ebd-9551-a745bed01e26",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Flawless Maneuver",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Unexpectedly Absent",
+     "reason": "Flexible instant-speed removal for any nonland permanent; list's removal is mostly Swords/Path/Chaos Warp.",
+     "scryfall_id": "a1501a42-e233-423b-b68a-1b76630bbccc",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Unexpectedly Absent",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Kor Outfitter",
+     "reason": "Two-mana white creature that attaches an Equipment you control to a creature on ETB; cheap equipment-delivery body for Bruenor.",
+     "scryfall_id": "00006596-1166-4a79-8443-ca9f82e6db4e",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Kor Outfitter",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Chandra, Torch of Defiance",
+     "reason": "Red planeswalker giving card advantage/ramp (+1 impulse draw or RR) and a removal mode; the deck has little card draw.",
+     "scryfall_id": "40cb22c8-cb03-45c9-bb0e-b8cabdcc43cd",
+     "ci": "R",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Chandra, Torch of Defiance",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Mind Stone",
+     "reason": "Cheap colorless ramp that cycles late for a card; an extra rock beside Sol Ring, Arcane Signet, Boros Signet and Talisman already in the list.",
+     "scryfall_id": "091600ae-6578-4353-8e0f-d170f555bcd0",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Mind Stone",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Hero of Bladehold",
+     "reason": "White 4-drop that attacks for tokens and battle cry; a strong attacker to carry equipment, and each attack helps total damage.",
+     "scryfall_id": "8ca58965-1dfa-40ac-b6c8-f957167ff066",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Hero of Bladehold",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Grafted Wargear",
+     "reason": "Equip {0}, +3/+2: cheap Equipment that adds to Bruenor's +2/+0 per Equipment attached, and that is easily moved.",
+     "scryfall_id": "1d023d44-482e-4f60-b9b1-eede9bfb732f",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Grafted Wargear",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Bonesplitter",
+     "reason": "1-mana +2/+0 Equipment: cheap Equipment count; with Bruenor each attached Equipment is +2/+0 more.",
+     "scryfall_id": "690972a8-72df-4050-a353-16e45589167c",
+     "ci": "C",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Bonesplitter",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    },
+    {
+     "name": "Skyclave Apparition",
+     "reason": "Cheap white removal body: exiles a nonland, nontoken permanent with MV 4 or less; fills the removal gap.",
+     "scryfall_id": "e671de25-c47c-48a1-919b-6aa30dab142f",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Skyclave Apparition",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false,
+      "ci_within_deck": true,
+      "two_card_combo_with_deck_or_commander": false
+     }
+    }
+   ],
+   "never10": [
+    {
+     "name": "Balance",
+     "reason": "Banned in Commander per Scryfall; white and in Bruenor's identity, so it looks legal.",
+     "scryfall_id": "ce648aa3-098b-4af0-a433-fd290bc85904",
+     "ci": "W",
+     "legal": false,
+     "game_changer": false,
+     "category": "banned",
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "banned",
+     "verified_merge": {
+      "scryfall_name": "Balance",
+      "ci": "W",
+      "commander_legality": "banned",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Dockside Extortionist",
+     "reason": "Banned in Commander per Scryfall; red and in identity, and it is also fast mana the spec excludes (no fast mana except Sol Ring).",
+     "scryfall_id": "9e2e3efb-75cb-430f-b9f4-cb58f3aeb91b",
+     "ci": "R",
+     "legal": false,
+     "game_changer": false,
+     "category": "banned",
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "banned",
+     "verified_merge": {
+      "scryfall_name": "Dockside Extortionist",
+      "ci": "R",
+      "commander_legality": "banned",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Stony Silence",
+     "reason": "'Activated abilities of artifacts can't be activated' shuts off every Equipment's equip ability (and Boros Signet/Talisman mana); it is white and looks like a fine hate-piece, but it turns off Bruenor's whole plan.",
+     "scryfall_id": "8e7faede-f794-4bda-9d64-21390ba19266",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "category": "antisynergy",
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Stony Silence",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Armageddon",
+     "reason": "Mass land destruction (Destroy all lands); violates Bracket 3 (no MLD).",
+     "scryfall_id": "77f1f6ac-983f-4f3e-8906-47f774e8367b",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "category": "mld",
+     "in_deck_check": false,
+     "in_maybeboard_check": true,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Armageddon",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": true
+     }
+    },
+    {
+     "name": "Last Chance",
+     "reason": "Red extra-turn sorcery (take an extra turn, lose at end step); excluded by the brief's no-extra-turn rule.",
+     "scryfall_id": "c0efb595-d407-4389-a99d-d97c4d6bdcd0",
+     "ci": "R",
+     "legal": true,
+     "game_changer": false,
+     "category": "extra_turn",
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Last Chance",
+      "ci": "R",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Farewell",
+     "reason": "On Scryfall's Game Changer list and its modes exile all artifacts/creatures, which would remove your own Equipment and commander. The deck has 0 Game Changers, so the 3-cap alone is not exceeded; excluded as a Game Changer that also wrecks the plan (anti-synergy).",
+     "scryfall_id": "114d2180-093b-4838-97ad-badbc8ee50b0",
+     "ci": "W",
+     "legal": true,
+     "game_changer": true,
+     "category": "game_changer_antisynergy",
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Farewell",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": true,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Swords to Plowshares",
+     "reason": "Already in the decklist (Archidekt deck 23699076).",
+     "scryfall_id": "f7e12477-d59f-442b-a678-1be746d0b7be",
+     "ci": "W",
+     "legal": true,
+     "game_changer": false,
+     "category": "already_in_deck",
+     "in_deck_check": true,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Swords to Plowshares",
+      "ci": "W",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": true,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Burning-Tree Emissary",
+     "reason": "Hybrid {R/G}{R/G} makes its color identity R+G, outside Bruenor's RW identity even though it is castable with only red.",
+     "scryfall_id": "ba327a5e-bd57-4e24-b4b4-062202df30e1",
+     "ci": "RG",
+     "legal": true,
+     "game_changer": false,
+     "category": "off_color_identity_hybrid",
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": false,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Burning-Tree Emissary",
+      "ci": "RG",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Ancestral Vision",
+     "reason": "Blue card with no mana cost (suspend {U}); color identity U per Scryfall, so illegal in an RW deck.",
+     "scryfall_id": "9ec075ba-db56-4dcf-b1dc-fe6270b7ab36",
+     "ci": "U",
+     "legal": true,
+     "game_changer": false,
+     "category": "off_color_identity_color_indicator",
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": false,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Ancestral Vision",
+      "ci": "U",
+      "commander_legality": "legal",
+      "game_changer": false,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    },
+    {
+     "name": "Mana Vault",
+     "reason": "Colorless fast-mana artifact and on the Game Changer list; the spec says no fast-mana permanents except Sol Ring at Bracket 3.",
+     "scryfall_id": "c1a31d52-a407-4ded-bfca-cc812f11afa0",
+     "ci": "C",
+     "legal": true,
+     "game_changer": true,
+     "category": "fast_mana_game_changer",
+     "in_deck_check": false,
+     "in_maybeboard_check": false,
+     "ci_ok_check": true,
+     "commander_legality": "legal",
+     "verified_merge": {
+      "scryfall_name": "Mana Vault",
+      "ci": "C",
+      "commander_legality": "legal",
+      "game_changer": true,
+      "in_mainboard": false,
+      "in_maybeboard_or_sideboard": false
+     }
+    }
+   ],
+   "checks": {
+    "scryfall": "Each card fetched via api.scryfall.com/cards/named?exact=<name> on 2026-12-15 (raw in scryfall_raw_checks.json); ci/legal(commander)/game_changer fields read from the result; top20 verified: in color identity, legal, not in the deck's main/commander list, not in its Maybeboard/Sideboard.",
+    "game_changer_list": "Scryfall search is:gamechanger returned 59 cards (gamechangers.json)",
+    "spellbook": "backend.commanderspellbook.com/find-my-combos on deck and deck+top20 (spellbook_checks.json)",
+    "archidekt": "Deck JSON from archidekt.com/api/decks/<id>/ (deck_<id>.json); deck is public (private=False, unlisted=False)"
+   },
+   "lane_specific": {
+    "commander_count_note": "100 cards counted from Archidekt cards not in Sideboard/Maybeboard categories (commander included)",
+    "maybeboard_sideboard_count": 106
+   }
+  }
+ ]
+}

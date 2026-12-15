@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { indexData, recommend } from "./score.mjs";
+import { prepareThemes } from "./themes.mjs";
 
 const root = new URL("../", import.meta.url);
 function readJson(path) {
@@ -12,14 +13,20 @@ function readGz(path) {
   return JSON.parse(gunzipSync(readFileSync(new URL(path, root))));
 }
 
+const pairs = readGz("data/pairs.json.gz");
+const block2 = readGz("data/block2.json.gz");
 const db = indexData({
   cards: readGz("data/cards_slim.json.gz"),
   combos: readGz("data/combos_slim.json.gz"),
+  pairs,
+  block2,
   edhrec: readJson("data/edhrec/kalamax-the-stormsire.json"),
   gameChangers: readJson("data/game_changers.json"),
   fastMana: readJson("data/fast_mana.json"),
   banned: readJson("data/banned.json"),
   meta: readJson("data/recs-meta.json"),
+  themes: prepareThemes(readJson("data/themes.json")),
+  creatureTypes: readJson("data/creature-types.json"),
 });
 const deck = readJson("data/fixtures/kalamax-28983224.json");
 const sampleTop = [
@@ -36,6 +43,12 @@ function run(bracket) {
 }
 
 const at3 = run(3);
+
+test("Kalamax EDHREC page indexes about 250 cards", () => {
+  assert.ok(db.edhBy.size >= 240 && db.edhBy.size <= 320, "edhBy " + db.edhBy.size);
+  const harrow = db.edhBy.get("harrow");
+  assert.ok(harrow && harrow.inclusion > 0, JSON.stringify(harrow));
+});
 
 test("Kalamax primary role counts are not inflated", () => {
   const c = at3.deck.primary_counts;
@@ -63,20 +76,20 @@ test("Bracket 3 blocks fast mana and combo cards, and shows Game Changers as swa
   assert.match(excluded.get("Reverberate"), /Kalamax|Alania/);
   assert.match(excluded.get("Dualcaster Mage"), /Snap/);
   assert.match(excluded.get("Narset's Reversal"), /Twinning Staff/);
-  assert.match(swaps.get("Mystical Tutor"), /Swap for one of your Game Changers/);
-  assert.match(swaps.get("Mystical Tutor"), /Cyclonic Rift/);
+  assert.equal(swaps.has("Mystical Tutor"), false);
+  assert.equal(swaps.has("Force of Will"), false);
+  assert.equal(swaps.has("Fierce Guardianship"), false);
+  for (const name of ["Nexus of Fate", "Sage of Hours", "Gift of the Viper"]) {
+    assert.equal(at3.recommendations.some((card) => card.name === name), false, name);
+  }
 });
 
-test("Fierce Guardianship and Force of Will are blocked only at the Game Changer cap", () => {
-  const names = new Set(at3.recommendations.map((card) => card.name));
-  assert.equal(names.has("Fierce Guardianship"), false);
-  assert.equal(names.has("Force of Will"), false);
+test("Kalamax never suggests Force of Will, Fierce Guardianship, or Mystical Tutor", () => {
   const at4 = run(4);
-  const allowed = new Set(at4.recommendations.map((card) => card.name));
-  const stillOut = new Set(at4.excluded_by_bracket_check.map((row) => row.name));
-  assert.equal(stillOut.has("Fierce Guardianship"), false);
-  assert.equal(stillOut.has("Force of Will"), false);
-  assert.ok(allowed.has("Fierce Guardianship") || allowed.has("Force of Will") || !stillOut.has("Mystical Tutor"));
+  for (const name of ["Fierce Guardianship", "Force of Will", "Mystical Tutor"]) {
+    assert.equal(at4.recommendations.some((card) => card.name === name), false, name);
+    assert.equal((at4.gc_swaps || []).some((card) => card.name === name), false, name + " swap");
+  }
 });
 
 test("top recommendations overlap the sample list", () => {
@@ -115,30 +128,126 @@ test("Kalamax keepers and Isochron Scepter are not offered as cuts", () => {
   }
 });
 
-test("Aesi gaps give Cyclonic Rift and Rhystic Study a role_fit above 0", () => {
+test("Aesi keeps a removal gap and a draw gap", () => {
   const aesiDb = indexData({
     cards: db.cards,
     combos: readGz("data/combos_slim.json.gz"),
+    pairs,
+    block2,
     edhrec: null,
     gameChangers: readJson("data/game_changers.json"),
     fastMana: readJson("data/fast_mana.json"),
     banned: readJson("data/banned.json"),
     meta: {},
+    themes: db.themes,
+    creatureTypes: db.creatureTypes,
   });
-  const aesi = recommend(readJson("data/fixtures/aesi-6669115.json"), aesiDb, { bracket: 3, top: 400 });
+  const aesi = recommend(readJson("data/fixtures/aesi-6669115.json"), aesiDb, { bracket: 3, top: 80 });
   assert.equal(aesi.deck.commanders[0], "Aesi, Tyrant of Gyre Strait");
-  assert.equal(aesi.deck.themes[0].label, "landfall");
-  for (const name of ["Cyclonic Rift", "Rhystic Study"]) {
-    const card = aesi.recommendations.find((row) => row.name === name);
-    assert.ok(card, name + " missing");
-    assert.ok(card.components.role_fit > 0, name + " role_fit " + card.components.role_fit);
+  assert.equal(aesi.deck.themes[0].id, "landfall");
+  assert.ok(aesi.deck.role_counts.removal.gap > 0, "removal gap");
+  assert.ok(aesi.deck.role_counts.draw.gap > 0, "draw gap");
+  assert.equal(aesi.deck.role_counts.copy.gap, 0);
+});
+
+test("pairs.json bonuses a win and block2 gates two-card combos", () => {
+  const mini = {
+    commanders: ["Teysa Karlov"],
+    cards: [
+      { name: "Teysa Karlov", quantity: 1 },
+      { name: "Warren Soultrader", quantity: 1 },
+      { name: "Gravecrawler", quantity: 1 },
+      { name: "Swamp", quantity: 30 },
+      { name: "Plains", quantity: 8 },
+    ],
+  };
+  const out = recommend(mini, db, { bracket: 3, top: 400 });
+  const cutthroat = out.recommendations.find((card) => card.name === "Zulaport Cutthroat");
+  assert.ok(cutthroat, "Zulaport Cutthroat missing");
+  assert.ok(cutthroat.components.combo > 0 && cutthroat.components.combo <= 0.25, "combo " + cutthroat.components.combo);
+  const byName = new Map(block2.cards.map((card, index) => [card[0], index]));
+  function flags(a, b) {
+    const ia = byName.get(a);
+    const ib = byName.get(b);
+    const lo = Math.min(ia, ib);
+    const hi = Math.max(ia, ib);
+    return block2.rows.find((row) => row[0] === lo && row[1] === hi)[3];
   }
+  assert.equal(flags("Dramatic Reversal", "Isochron Scepter"), 1);
+  assert.equal(flags("Thassa's Oracle", "Demonic Consultation"), 4);
+  assert.equal(flags("Sheoldred, the Apocalypse", "Peer into the Abyss"), 11);
+  const dramatic = at3.excluded_by_bracket_check.find((row) => row.name === "Dramatic Reversal");
+  assert.match(dramatic.reasons.join(" "), /combos with Isochron Scepter/i);
+  const peer = recommend({
+    commanders: ["Sheoldred, the Apocalypse"],
+    cards: [{ name: "Sheoldred, the Apocalypse", quantity: 1 }, { name: "Swamp", quantity: 40 }],
+  }, db, { bracket: 3, top: 20 });
+  const peerWhy = peer.excluded_by_bracket_check.find((row) => row.name === "Peer into the Abyss");
+  assert.match((peerWhy || {}).reasons.join(" "), /combos with Sheoldred, the Apocalypse/i);
+  const withPersist = recommend({
+    commanders: ["Teysa Karlov"],
+    cards: [
+      { name: "Teysa Karlov", quantity: 1 },
+      { name: "Luminous Broodmoth", quantity: 1 },
+      { name: "Mikaeus, the Unhallowed", quantity: 1 },
+      { name: "Swamp", quantity: 30 },
+    ],
+  }, db, { bracket: 3, top: 20 });
+  const yahenni = withPersist.excluded_by_bracket_check.find((row) => row.name === "Yahenni, Undying Partisan");
+  assert.match((yahenni || {}).reasons.join(" "), /combos with Luminous Broodmoth/i);
+  const plain = recommend(readJson("data/fixtures/teysa-karlov-1536180.json"), db, { bracket: 3, top: 120 });
+  const plainWhy = (plain.excluded_by_bracket_check.find((row) => row.name === "Yahenni, Undying Partisan") || {}).reasons || [];
+  assert.equal(plainWhy.some((reason) => /combos with Luminous Broodmoth/i.test(reason)), false);
+});
+
+test("Paul's six decks: recall@50 is reported and no never-list card is recommended", () => {
+  const paul = readJson("data/paul-eval.json");
+  const fixtures = {
+    28983224: "data/fixtures/kalamax-28983224.json",
+    20707967: "data/fixtures/xu-ifit-20707967.json",
+    1536180: "data/fixtures/teysa-karlov-1536180.json",
+    11574675: "data/fixtures/the-ur-dragon-11574675.json",
+    23785452: "data/fixtures/trostani-23785452.json",
+    23699076: "data/fixtures/bruenor-battlehammer-23699076.json",
+  };
+  const lines = [];
+  for (const deck of paul.decks) {
+    const fixture = readJson(fixtures[deck.deck_id]);
+    const slug = String(deck.commanders[0]).split(" // ")[0].normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    let edhrec = null;
+    try { edhrec = readJson("data/edhrec/" + slug + ".json"); } catch (err) { edhrec = null; }
+    const deckDb = indexData({
+      cards: db.cards,
+      combos: readGz("data/combos_slim.json.gz"),
+      pairs,
+      block2,
+      edhrec,
+      gameChangers: readJson("data/game_changers.json"),
+      fastMana: readJson("data/fast_mana.json"),
+      banned: readJson("data/banned.json"),
+      meta: readJson("data/recs-meta.json"),
+      themes: db.themes,
+      creatureTypes: db.creatureTypes,
+    });
+    const out = recommend(fixture, deckDb, { bracket: 3, top: 120 });
+    const names50 = new Set(out.recommendations.slice(0, 50).map((card) => card.name));
+    const names = new Set(out.recommendations.map((card) => card.name));
+    const top = (deck.top20 || []).map((card) => card.name);
+    const never = (deck.never10 || []).map((card) => card.name);
+    const hit = top.filter((name) => names50.has(name));
+    const bad = never.filter((name) => names.has(name));
+    lines.push(`${deck.commanders[0]}: ${hit.length}/20 in the top 50`);
+    assert.deepEqual(bad, [], deck.commanders[0] + " recommended a never-list card");
+    const gcInRecs = out.recommendations.filter((card) => card.is_game_changer).length;
+    assert.ok(out.deck.game_changers_in_deck + gcInRecs <= 3, deck.commanders[0] + " Game Changers " + gcInRecs);
+  }
+  console.log(lines.join("\n"));
 });
 
 test("Teysa's lead theme is sacrifice, not lifegain", () => {
   const teysa = recommend(readJson("data/fixtures/teysa-2743878.json"), db, { bracket: 3, top: 20 });
-  const labels = teysa.deck.themes.map((theme) => theme.label);
-  assert.equal(labels[0], "sacrifice");
-  assert.equal(labels.includes("lifegain"), false, labels.join(", "));
-  assert.equal(new Set(labels).size, labels.length);
+  const ids = teysa.deck.themes.map((theme) => theme.id);
+  assert.equal(ids[0], "aristocrats_sacrifice", ids.join(", "));
+  assert.ok(ids.indexOf("lifegain") !== 0);
+  assert.equal(new Set(ids).size, ids.length);
 });

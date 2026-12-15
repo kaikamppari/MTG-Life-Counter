@@ -1,4 +1,6 @@
 import { indexData, parseDeckText, recommend } from "./score.mjs";
+import { prepareThemes } from "./themes.mjs";
+import { edhrecCandidates } from "./edhrec.mjs";
 
 const $ = (id) => document.getElementById(id);
 let db = null;
@@ -6,6 +8,8 @@ let dbError = "";
 let lastDeck = null;
 let result = null;
 let bracketPick = null;
+let bracketLocked = false;
+let edhIndex = null;
 let role = "all";
 let shuffled = false;
 let order = [];
@@ -29,15 +33,19 @@ async function loadDb() {
   if (db || dbError) return;
   setStatus("Loading the card snapshot…");
   try {
-    const [cards, combos, gameChangers, fastMana, banned, meta] = await Promise.all([
+    const [cards, combos, pairs, block2, gameChangers, fastMana, banned, meta, themes, creatureTypes] = await Promise.all([
       loadGz("data/cards_slim.json.gz"),
       loadGz("data/combos_slim.json.gz"),
+      loadGz("data/pairs.json.gz"),
+      loadGz("data/block2.json.gz"),
       fetch("data/game_changers.json").then((r) => r.json()),
       fetch("data/fast_mana.json").then((r) => r.json()),
       fetch("data/banned.json").then((r) => r.json()),
       fetch("data/recs-meta.json").then((r) => r.json()),
+      fetch("data/themes.json").then((r) => r.json()),
+      fetch("data/creature-types.json").then((r) => r.json()),
     ]);
-    db = indexData({ cards, combos, edhrec: null, gameChangers, fastMana, banned, meta });
+    db = indexData({ cards, combos, pairs, block2, edhrec: null, gameChangers, fastMana, banned, meta, themes: prepareThemes(themes), creatureTypes });
     db._cards = cards;
     setStatus("");
   } catch (err) {
@@ -46,30 +54,33 @@ async function loadDb() {
   }
 }
 
+function slugsFromIndex(payload) {
+  if (Array.isArray(payload)) return payload;
+  const rows = payload && payload.commanders;
+  if (Array.isArray(rows)) return rows.map((row) => (typeof row === "string" ? row : row.slug)).filter(Boolean);
+  return [];
+}
+
 async function edhrecFor(commanders) {
-  const slug = commanders.map(slugify).sort().join("-");
-  const single = slugify(commanders[0] || "");
-  for (const name of [single, slug]) {
-    if (!name) continue;
+  if (!edhIndex) {
     try {
-      const res = await fetch("data/edhrec/" + name + ".json");
+      const res = await fetch("data/edhrec/index.json");
+      edhIndex = new Set(res.ok ? slugsFromIndex(await res.json()) : []);
+    } catch (err) {
+      edhIndex = new Set();
+    }
+  }
+  for (const slug of edhrecCandidates(commanders)) {
+    if (!edhIndex.has(slug)) continue;
+    try {
+      const res = await fetch("data/edhrec/" + slug + ".json");
       if (!res.ok) continue;
       return await res.json();
     } catch (err) {
-      /* missing file */
+      /* skip a bad file and try the next slug */
     }
   }
   return null;
-}
-
-function slugify(name) {
-  return String(name || "")
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/['’]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
 }
 
 function visibleRecs() {
@@ -212,7 +223,7 @@ function renderSummary() {
   const src = [];
   src.push("The deck was read from the text you pasted. Archidekt only lets its own site read a deck, so a link alone cannot be loaded here.");
   if (result.sources.edhrec) {
-    src.push("EDHREC numbers are a saved snapshot of this commander (" + result.sources.edhrec.total_decks + " decks, " + result.sources.edhrec.fetched_at.slice(0, 10) + "). The browser is not allowed to call EDHREC.");
+    src.push("EDHREC numbers are a saved snapshot of this commander (" + result.sources.edhrec.total_decks + " decks, " + result.sources.edhrec.fetched_at.slice(0, 10) + "). The page does not call EDHREC live, because those requests have come back forbidden.");
   } else {
     src.push("No saved EDHREC page for this commander. EDHREC blocks browser requests, so synergy numbers are left out and the other scores carry that weight. Nothing was invented in their place.");
   }
@@ -320,17 +331,16 @@ async function run() {
     commanders: parsed.commanders.map((row) => row.name),
     cards: parsed.cards,
   };
-  const bracket = bracketPick || undefined;
+  const bracket = bracketLocked ? bracketPick : undefined;
   result = recommend(lastDeck, db, { bracket, top: 120, cuts: 10, keepers });
   if (result.error) {
     setStatus(result.error, "error");
     renderSummary();
     return;
   }
-  if (!bracketPick) {
-    bracketPick = result.deck.bracket_detected;
+  if (!bracketLocked) {
     document.querySelectorAll("#recs-bracket button").forEach((btn) => {
-      btn.setAttribute("aria-pressed", String(Number(btn.dataset.bracket) === bracketPick));
+      btn.setAttribute("aria-pressed", String(Number(btn.dataset.bracket) === result.deck.bracket_detected));
     });
   }
   role = "all";
@@ -369,8 +379,10 @@ function wire() {
     else index = 0;
     showCard();
   });
+  $("recs-paste").addEventListener("input", () => { bracketLocked = false; });
   document.querySelectorAll("#recs-bracket button").forEach((btn) => {
     btn.addEventListener("click", () => {
+      bracketLocked = true;
       bracketPick = Number(btn.dataset.bracket);
       document.querySelectorAll("#recs-bracket button").forEach((other) => {
         other.setAttribute("aria-pressed", String(other === btn));

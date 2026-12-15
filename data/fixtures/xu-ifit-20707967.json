@@ -1,0 +1,536 @@
+{
+ "id": "20707967",
+ "name": "Xu-Ifit - $100 Budget",
+ "url": "https://archidekt.com/decks/20707967",
+ "commanders": [
+  "Xu-Ifit, Osteoharmonist"
+ ],
+ "cards": [
+  {
+   "name": "Xu-Ifit, Osteoharmonist",
+   "qty": 1,
+   "categories": [
+    "Commander"
+   ]
+  },
+  {
+   "name": "Crypt of Agadeem",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Golgari Thug",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Void Beckoner",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Millikin",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Ancient Stone Idol",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Armaggon, Future Shark",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Death's Shadow",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Troll of Khazad-d\u00fbm",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Vile Entomber",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "The Warring Triad",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Disciple of Bolas",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Lively Dirge",
+   "qty": 1,
+   "categories": [
+    "Sorcery"
+   ]
+  },
+  {
+   "name": "Umbral Collar Zealot",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Archenemy's Charm",
+   "qty": 1,
+   "categories": [
+    "Instant",
+    "Instant"
+   ]
+  },
+  {
+   "name": "Undying Malice",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Fake Your Own Death",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Corrupted Conviction",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Mandate of Abaddon",
+   "qty": 1,
+   "categories": [
+    "Sorcery"
+   ]
+  },
+  {
+   "name": "Tortured Existence",
+   "qty": 1,
+   "categories": [
+    "Enchantment"
+   ]
+  },
+  {
+   "name": "Oriq Loremage",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Crashing Drawbridge",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Key to the City",
+   "qty": 1,
+   "categories": [
+    "Artifact"
+   ]
+  },
+  {
+   "name": "Bog Witch",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Morbid Curiosity",
+   "qty": 1,
+   "categories": [
+    "Sorcery"
+   ]
+  },
+  {
+   "name": "Undying Evil",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Spymaster's Vault",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Accursed Duneyard",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "High Market",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Geier Reach Sanitarium",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Scavenged Brawler",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Qarsi Revenant",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Sacrifice",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Victimize",
+   "qty": 1,
+   "categories": [
+    "Sorcery"
+   ]
+  },
+  {
+   "name": "Hidden Grotto",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Altar of the Wretched // Wretched Bonemass",
+   "qty": 1,
+   "categories": [
+    "Artifact"
+   ]
+  },
+  {
+   "name": "Conduit Pylons",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Shadowheart, Dark Justiciar",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Susur Secundi, Void Altar",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Stitcher's Supplier",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Defile",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Withering Torment",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Abyssal Harvester",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Illuminor Szeras",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Rotting Regisaur",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Swamp",
+   "qty": 26,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Bitter Triumph",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Soldevi Adnate",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Grave Researcher // Reanimate",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Rise of the Dark Realms",
+   "qty": 1,
+   "categories": [
+    "Sorcery"
+   ]
+  },
+  {
+   "name": "Boggart Trawler // Boggart Bog",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Feed the Swarm",
+   "qty": 1,
+   "categories": [
+    "Sorcery"
+   ]
+  },
+  {
+   "name": "Patriar's Seal",
+   "qty": 1,
+   "categories": [
+    "Artifact"
+   ]
+  },
+  {
+   "name": "Saw in Half",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Gloomfang Mauler",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Artisan of Kozilek",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Twilight Diviner",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Rogue's Passage",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Living Death",
+   "qty": 1,
+   "categories": [
+    "Sorcery"
+   ]
+  },
+  {
+   "name": "Metamorphosis Fanatic",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Pathrazer of Ulamog",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Sol Ring",
+   "qty": 1,
+   "categories": [
+    "Artifact"
+   ]
+  },
+  {
+   "name": "Village Rites",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Deadly Dispute",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Marvin, Murderous Mimic",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Swiftfoot Boots",
+   "qty": 1,
+   "categories": [
+    "Artifact"
+   ]
+  },
+  {
+   "name": "Magewright's Stone",
+   "qty": 1,
+   "categories": [
+    "Artifact"
+   ]
+  },
+  {
+   "name": "Kozilek, the Great Distortion",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Tragic Slip",
+   "qty": 1,
+   "categories": [
+    "Instant"
+   ]
+  },
+  {
+   "name": "Chthonian Nightmare",
+   "qty": 1,
+   "categories": [
+    "Enchantment"
+   ]
+  },
+  {
+   "name": "Activated Sleeper",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Ninja Teen",
+   "qty": 1,
+   "categories": [
+    "Enchantment"
+   ]
+  },
+  {
+   "name": "Torgaar, Famine Incarnate",
+   "qty": 1,
+   "categories": [
+    "Creature"
+   ]
+  },
+  {
+   "name": "Behold the Sinister Six!",
+   "qty": 1,
+   "categories": [
+    "Sorcery"
+   ]
+  },
+  {
+   "name": "My Precious // Allure of Power",
+   "qty": 1,
+   "categories": [
+    "Artifact"
+   ]
+  }
+ ]
+}

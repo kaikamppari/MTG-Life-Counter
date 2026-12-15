@@ -1,0 +1,5506 @@
+{
+ "schema_version": "recs-theme-detection/1.0",
+ "generated_at": "2026-12-15T20:46:43.738Z",
+ "generated_by": "Jeff (part A) + merge of parts B and C",
+ "spec_note": "Source spec FROM_GRAY_20261215_DECK_RECOMMENDER_LAAR_jobs (Drive 1OKl2cuAYg-2oO81cEbNU5-3JwimMsJ0BDlxpGJ9NDQ4) defines no data shapes for theme detection, so this shape follows m1_work/RECS/schema.json.",
+ "conventions": {
+  "text_normalisation": "Replace the card's own name with \"~\" (also the part before a comma, or the first word for non-\"The\" names) in oracle text before matching. Regexes are JavaScript, flag i unless signal.case_sensitive is true. Scryfall prints U+2212 for minus, so -1/-1 regexes use [-\u2212\u2013].",
+  "signal_fields": "commander_signals[].field = oracle (default) | type_line | keywords (space-joined Scryfall keywords array).",
+  "keyword_deck_signals": "deck_signals type keyword: pattern is \"|\"-separated alternatives matched case-insensitively against whole entries of card.keywords.",
+  "deck_signal_strength": "min(1, count/threshold_est) where count = number of non-commander deck cards matching (EST).",
+  "scoring": {
+   "commander_score": "1 - prod(1 - weight) over matched commander signals",
+   "deck_score": "min(1, sum(weight*strength) / sum(weight))",
+   "penalties": "sum of penalty of matched negative_signals with type commander_regex; type note is informational (penalty 0)",
+   "full_mode": "final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires >= 0.35, strong >= 0.6; with no commander match final = 0.8*deck_score (all EST)",
+   "commander_only_mode": "final = clamp(commander_score - penalties, 0, 1); fires >= 0.5, strong >= 0.75 (EST); used for the tests in this file",
+   "tribal": "tribal.TYPE = creature type captured from the commander text; if TYPE is Dragon emit dragons instead of tribal; substitute lowercase TYPE into {TYPE} queries"
+  },
+  "queries": "Replace {CI} with id<= colour set of the commander, e.g. wubrg; verification used wubrg. Examples are in Scryfall order=edhrec. role payoff = rewards the theme, enabler = supplies it."
+ },
+ "theme_schema_reference": {
+  "id": "string, snake_case, unique (e.g. 'spellslinger')",
+  "name": "string, display name",
+  "aliases": [
+   "string, alternative names / merged sub-themes"
+  ],
+  "commander_signals": [
+   {
+    "regex": "string, JS-compatible regex source (no delimiters), tested case-insensitively against the text selected by `field`. Use {name} nowhere; Scryfall oracle text uses '~' only in API 'oracle_text' when card names are replaced? NO: API oracle_text has the full card name. Write regexes that do not depend on the name.",
+    "weight": "number 0-1, EST: contribution to commander score when matched (score = 1 - prod(1-w) over matched signals)",
+    "note": "string, why / example card text",
+    "field": "OPTIONAL, 'oracle' (default) | 'type_line' | 'keywords' (space-joined Scryfall keywords array, e.g. 'Flying Haste'; also use for commander type/keyword hints)"
+   }
+  ],
+  "deck_signals": [
+   {
+    "type": "'type_line' | 'oracle_regex' | 'keyword'",
+    "pattern": "string, JS regex source tested case-insensitively over each NON-LAND-FILTERED nonlegendary-commander deck card: type_line -> against type_line; oracle_regex -> against oracle_text; keyword -> exact Scryfall keyword (case-insensitive) in card.keywords",
+    "threshold_est": "number, EST: count (of cards in the 99) at which the signal is fully saturated; signal strength = min(1, count/threshold_est)",
+    "weight": "number 0-1, EST: contribution weight; deck score = min(1, sum(weight*strength)) after per-theme normalization (sum of weights may exceed 1)"
+   }
+  ],
+  "negative_signals": [
+   {
+    "type": "'commander_regex' | 'deck_regex' | 'type_line'",
+    "pattern": "string",
+    "penalty": "number 0-1 EST, subtracted from final score if matched (deck: if count>=1)",
+    "note": "string"
+   }
+  ],
+  "disambiguation": "string, how to separate this theme from neighbours (which theme wins/co-fires)",
+  "confidence_rule": "string, human-readable rule; machine rule is: final = clamp(0.6*commander_score + 0.4*deck_score - sum(penalties), 0, 1); fires if final >= 0.35 (EST), 'strong' if >= 0.6 (EST). If no commander text matches, final = deck_score*0.8.",
+  "queries": [
+   {
+    "role": "'payoff' | 'enabler'",
+    "q": "string, Scryfall query using real syntax; color identity written as {CI} placeholder, e.g. 'id<={CI}'. Client substitutes e.g. 'wubrg' or 'ub'. Include 'f:commander' where sensible.",
+    "verified_total_cards": "integer, total_cards from live Scryfall with {CI} replaced by 'wubrg'",
+    "examples": [
+     "3 card names exactly as returned by Scryfall for that query"
+    ],
+    "verified_at": "ISO-8601 timestamp (UTC, with Z) of the live API call",
+    "purpose": "OPTIONAL string, one-line description of what the query finds"
+   }
+  ],
+  "labels": [
+   "strings; each starts with 'EST:' or 'INFERRED:' or 'VERIFIED:' describing what is guesswork vs live-checked"
+  ]
+ },
+ "counts": {
+  "themes": 48,
+  "queries": 157,
+  "payoff": 72,
+  "enabler": 85,
+  "by_part": {
+   "A": 15,
+   "B": 12,
+   "C": 20,
+   "C+B": 1
+  }
+ },
+ "themes": [
+  {
+   "id": "spellslinger",
+   "name": "Spellslinger (instants & sorceries)",
+   "aliases": [
+    "spells matter",
+    "spell-cast triggers",
+    "magecraft",
+    "prowess"
+   ],
+   "commander_signals": [
+    {
+     "regex": "whenever you cast (an? )?(instant|sorcery|noncreature)|whenever you cast or copy an? (instant|sorcery)|magecraft",
+     "weight": 0.85,
+     "note": "direct instant/sorcery/noncreature cast trigger (EST)"
+    },
+    {
+     "regex": "instant and sorcery spells you cast|instant or sorcery spells? you (cast|control)|for each (instant|sorcery)|number of instant",
+     "weight": 0.6,
+     "note": "instant/sorcery cost reduction or scaling (EST)"
+    },
+    {
+     "regex": "your (first|second) (instant|sorcery)|\\b(instant|sorcery)( or (instant|sorcery))? spells?\\b",
+     "weight": 0.55,
+     "note": "mentions instant/sorcery spells (Kalamax-style first-instant triggers); added after test (EST)"
+    },
+    {
+     "regex": "whenever you cast (a|your (first|second)) (spell|[a-z]+ spell)",
+     "weight": 0.3,
+     "note": "generic cast trigger; weak, also fires for creature-cast commanders (EST)"
+    },
+    {
+     "regex": "\\b(prowess|magecraft)\\b",
+     "weight": 0.5,
+     "note": "keyword hint",
+     "field": "keywords"
+    },
+    {
+     "regex": "\\b(wizard|shaman)\\b",
+     "weight": 0.15,
+     "note": "INFERRED: Wizards are weakly spell-correlated",
+     "field": "type_line"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "type_line",
+     "pattern": "instant|sorcery",
+     "threshold_est": 24,
+     "weight": 0.5
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "whenever you cast (an? )?(instant|sorcery|noncreature)|magecraft|instant and sorcery spells you cast|whenever you cast or copy",
+     "threshold_est": 4,
+     "weight": 0.35
+    },
+    {
+     "type": "keyword",
+     "pattern": "Prowess|Magecraft",
+     "threshold_est": 3,
+     "weight": 0.15
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "commander_regex",
+     "pattern": "whenever you cast an? (creature|artifact|enchantment|historic|legendary) spell",
+     "penalty": 0.25,
+     "note": "cast-trigger is for a non-spell card type, so likely not spellslinger (EST)"
+    }
+   ],
+   "disambiguation": "Needs instants/sorceries as the payload. Noncreature-trigger commanders (artifact/enchantment decks) fire this weakly; prefer artifacts/enchantress as primary when the cast trigger names that type. Co-fires with copy, storm, wheels and flash; Kalamax-style (copy first instant) fires spellslinger + copy.",
+   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} (o:\"whenever you cast an instant or sorcery\" OR o:\"whenever you cast a noncreature spell\" OR o:magecraft OR o:\"whenever you cast or copy an instant or sorcery\")",
+     "verified_total_cards": 325,
+     "examples": [
+      "Storm-Kiln Artist",
+      "Archmage Emeritus",
+      "Guttersnipe"
+     ],
+     "verified_at": "2026-12-15T20:41:15.998Z",
+     "purpose": "cast-trigger payoffs"
+    },
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} t:creature (kw:prowess OR kw:magecraft)",
+     "verified_total_cards": 121,
+     "examples": [
+      "Storm-Kiln Artist",
+      "Archmage Emeritus",
+      "Pinnacle Monk // Mystic Peak"
+     ],
+     "verified_at": "2026-12-15T20:41:17.698Z",
+     "purpose": "prowess/magecraft creatures"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} o:\"instant and sorcery spells you cast cost\"",
+     "verified_total_cards": 22,
+     "examples": [
+      "Goblin Electromancer",
+      "Archmage of Runes",
+      "Stormcatch Mentor"
+     ],
+     "verified_at": "2026-12-15T20:41:17.802Z",
+     "purpose": "instant/sorcery cost reducers"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} t:instant cmc<=2 o:\"draw a card\"",
+     "verified_total_cards": 192,
+     "examples": [
+      "Arcane Denial",
+      "Opt",
+      "Growth Spiral"
+     ],
+     "verified_at": "2026-12-15T20:41:18.537Z",
+     "purpose": "cheap cantrip instants to cast"
+    }
+   ],
+   "labels": [
+    "EST: all weights and thresholds",
+    "INFERRED: Wizard/Shaman type hint, negative-signal choice",
+    "VERIFIED: query counts/examples are live Scryfall (order=edhrec, {CI}=wubrg)",
+    "FIX (after commander test, 2026-12-15): added instant/sorcery-spell mention signal because Kalamax scored only 0.30"
+   ],
+   "source_part": "A"
+  },
+  {
+   "id": "copy",
+   "name": "Copy (spells, abilities, permanents)",
+   "aliases": [
+    "clone",
+    "spell copy",
+    "twincast effects",
+    "populate-adjacent"
+   ],
+   "commander_signals": [
+    {
+     "regex": "copy (target |that |each |the |any |a )?(instant|sorcery|spell|instant or sorcery)|copy it\\b|copy of (target|that|the first) spell|whenever you (cast or )?copy",
+     "weight": 0.8,
+     "note": "spell copying (EST)"
+    },
+    {
+     "regex": "copy (target |that |each )?(activated or )?(triggered )?abilit",
+     "weight": 0.6,
+     "note": "ability copying (EST)"
+    },
+    {
+     "regex": "token that'?s a copy of|becomes? a copy of|a copy of (target|another|that|each|any|the)",
+     "weight": 0.65,
+     "note": "permanent/token copying (EST)"
+    },
+    {
+     "regex": "\\bcop(y|ies)\\b",
+     "weight": 0.25,
+     "note": "any mention of copy (EST)"
+    },
+    {
+     "regex": "\\b(replicate|casualty|conspire|cipher|populate|storm|demonstrate)\\b",
+     "weight": 0.4,
+     "note": "copy-keywords on commander",
+     "field": "keywords"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "copy (target|that|it|each)|token that'?s a copy|becomes a copy|\\bcopies of",
+     "threshold_est": 6,
+     "weight": 0.6
+    },
+    {
+     "type": "keyword",
+     "pattern": "Replicate|Casualty|Conspire|Cipher|Populate|Demonstrate",
+     "threshold_est": 2,
+     "weight": 0.25
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "whenever you (cast|copy)",
+     "threshold_est": 3,
+     "weight": 0.15
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "commander_regex",
+     "pattern": "\\bcopy of (target )?(land|artifact)\\b",
+     "penalty": 0.2,
+     "note": "Artifact/land copiers are a narrow niche, soften (INFERRED)"
+    }
+   ],
+   "disambiguation": "Spell/ability copy (copy spell, Twincast effects) vs permanent clone (copy creature/token). Emit sub-flags: spell_copy if regex 1 or 2 matched, permanent_copy if regex 3 matched; ETB-creature copy decks co-fire blink; Populate co-fires tokens; Storm is its own theme (copies via storm).",
+   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} o:\"copy target\" (o:\"instant or sorcery\" OR o:\"spell\")",
+     "verified_total_cards": 55,
+     "examples": [
+      "Return the Favor",
+      "Dualcaster Mage",
+      "Narset's Reversal"
+     ],
+     "verified_at": "2026-12-15T20:41:18.715Z",
+     "purpose": "spell copy effects"
+    },
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} (o:\"copy target activated or triggered ability\" OR o:\"copy target triggered ability\")",
+     "verified_total_cards": 14,
+     "examples": [
+      "Strionic Resonator",
+      "Lithoform Engine",
+      "Weaver of Harmony"
+     ],
+     "verified_at": "2026-12-15T20:41:19.354Z",
+     "purpose": "ability copy effects"
+    },
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} o:\"create a token that's a copy of\"",
+     "verified_total_cards": 238,
+     "examples": [
+      "Scute Swarm",
+      "Helm of the Host",
+      "Second Harvest"
+     ],
+     "verified_at": "2026-12-15T20:41:19.892Z",
+     "purpose": "permanent/token copy effects"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} t:creature cmc<=4 o:\"enters\" o:\"each opponent\"",
+     "verified_total_cards": 148,
+     "examples": [
+      "Elas il-Kor, Sadistic Pilgrim",
+      "Reckless Fireweaver",
+      "Purphoros, God of the Forge"
+     ],
+     "verified_at": "2026-12-15T20:41:20.414Z",
+     "purpose": "INFERRED: ETB-value creatures worth copying"
+    }
+   ],
+   "labels": [
+    "EST: weights/thresholds",
+    "INFERRED: enabler query is a judgement, not a canonical copy-target list",
+    "VERIFIED: counts/examples live"
+   ],
+   "source_part": "A"
+  },
+  {
+   "id": "tokens",
+   "name": "Tokens (creature tokens, go-wide)",
+   "aliases": [
+    "go wide",
+    "token makers",
+    "populate",
+    "anthem tokens"
+   ],
+   "commander_signals": [
+    {
+     "regex": "if (an effect|one or more tokens?|you would create)[^.]*tokens?|twice that many (of those )?tokens|that many plus one",
+     "weight": 0.85,
+     "note": "token doublers (EST)"
+    },
+    {
+     "regex": "whenever (one or more |another |a )?(nontoken )?(creature )?tokens?|tokens? you control (get|have)|for each (creature )?token|number of (creature )?tokens",
+     "weight": 0.7,
+     "note": "token triggers/scaling (EST)"
+    },
+    {
+     "regex": "creates? (a|an|one|two|three|four|five|x|that many|\\d+)[^.]*\\bcreature tokens?|\\bcreate[^.]*\\bcreature tokens?",
+     "weight": 0.5,
+     "note": "makes creature tokens (EST)"
+    },
+    {
+     "regex": "\\b(populate|amass|fabricate|convoke|afterlife|incubate|investigate)\\b",
+     "weight": 0.25,
+     "note": "token-ish keywords; INFERRED",
+     "field": "keywords"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "create[^.]*\\bcreature tokens?|creates? (a|an|one|two|three|four|five|x|\\d+)[^.]*\\b(soldier|spirit|goblin|elf|zombie|thopter|servo|beast|saproling|insect|squirrel|knight|rat|warrior|cat|bird|snake|wolf|human|illusion|elemental|dragon|angel|vampire)\\b[^.]*tokens?",
+     "threshold_est": 12,
+     "weight": 0.6
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "creature tokens? you control|tokens? you control|whenever [^.]*token|populate",
+     "threshold_est": 5,
+     "weight": 0.3
+    },
+    {
+     "type": "keyword",
+     "pattern": "Populate|Amass|Fabricate|Convoke|Afterlife",
+     "threshold_est": 3,
+     "weight": 0.1
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "commander_regex",
+     "pattern": "create[^.]*\\b(treasure|clue|food|blood|map|powerstone|junk|gold|shard)\\b[^.]*tokens?(?![^.]*creature)",
+     "penalty": 0.3,
+     "note": "commander only makes non-creature tokens, so route to treasure/clues_food (EST)"
+    }
+   ],
+   "disambiguation": "Creature tokens only: exclude Treasure/Clue/Food/Blood-only makers (those go to treasure, clues_food_blood). Co-fires with aristocrats (fodder), copy (populate/doublers) and +1/+1 counters; token doublers (Doubling Season-like) are the strongest primary indicator.",
+   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} (o:\"if an effect would create one or more tokens\" OR o:\"twice that many of those tokens\")",
+     "verified_total_cards": 10,
+     "examples": [
+      "Doubling Season",
+      "Anointed Procession",
+      "Parallel Lives"
+     ],
+     "verified_at": "2026-12-15T20:41:21.313Z",
+     "purpose": "token doublers"
+    },
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} (o:\"whenever one or more tokens\" OR o:\"whenever a creature token\")",
+     "verified_total_cards": 17,
+     "examples": [
+      "Caretaker's Talent",
+      "Kambal, Profiteering Mayor",
+      "Curiosity Crafter"
+     ],
+     "verified_at": "2026-12-15T20:41:22.700Z",
+     "purpose": "token-triggered payoffs"
+    },
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} o:\"creature tokens you control get\"",
+     "verified_total_cards": 11,
+     "examples": [
+      "Caretaker's Talent",
+      "Intangible Virtue",
+      "Inspiring Leader"
+     ],
+     "verified_at": "2026-12-15T20:41:22.816Z",
+     "purpose": "token anthems"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} (t:enchantment OR t:artifact OR t:creature) o:\"at the beginning of your\" o:\"creature token\"",
+     "verified_total_cards": 204,
+     "examples": [
+      "Black Market Connections",
+      "Bitterblossom",
+      "Thopter Spy Network"
+     ],
+     "verified_at": "2026-12-15T20:41:23.408Z",
+     "purpose": "repeatable creature-token makers"
+    }
+   ],
+   "labels": [
+    "EST: weights/thresholds",
+    "INFERRED: token-species list in deck regex is a sample, not exhaustive",
+    "VERIFIED: counts/examples live"
+   ],
+   "source_part": "A"
+  },
+  {
+   "id": "plus_one_counters",
+   "name": "+1/+1 Counters",
+   "aliases": [
+    "counters matter",
+    "+1/+1",
+    "evolve/bolster/adapt"
+   ],
+   "commander_signals": [
+    {
+     "regex": "(if|whenever) (one or more )?\\+1/\\+1 counters? (would be|are) (put|placed)|twice that many \\+1/\\+1 counters|additional \\+1/\\+1 counter",
+     "weight": 0.85,
+     "note": "counter doublers/triggers (EST)"
+    },
+    {
+     "regex": "\\+1/\\+1 counters?",
+     "weight": 0.55,
+     "note": "any +1/+1 counter text (EST)"
+    },
+    {
+     "regex": "\\b(evolve|bolster|adapt|outlast|modular|support|training|mentor|riot|graft|monstrosity|renown|undying|unleash|backup|ravenous|fabricate|reinforce)\\b",
+     "weight": 0.45,
+     "note": "counter keywords; INFERRED",
+     "field": "keywords"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "\\+1/\\+1 counters?",
+     "threshold_est": 12,
+     "weight": 0.6
+    },
+    {
+     "type": "keyword",
+     "pattern": "Evolve|Bolster|Adapt|Outlast|Modular|Support|Training|Mentor|Riot|Graft|Monstrosity|Renown|Undying|Unleash|Backup|Ravenous|Fabricate|Reinforce",
+     "threshold_est": 5,
+     "weight": 0.3
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "(double|twice|that many)[^.]{0,40}counters",
+     "threshold_est": 2,
+     "weight": 0.1
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "commander_regex",
+     "pattern": "^(?![\\s\\S]*\\+1/\\+1 counter)[\\s\\S]*[-\u2212\u2013]1/[-\u2212\u2013]1 counter",
+     "penalty": 0.5,
+     "note": "mentions only -1/-1 counters (EST)"
+    }
+   ],
+   "disambiguation": "Pure +1/+1 theme; proliferate decks co-fire (proliferate is its own theme). A -1/-1-only commander is penalised. Pure power-pumpers ('gets +1/+1 until end of turn') don't count: regex requires 'counter'. Hardened-Scales effects are the best primary indicator.",
+   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} (o:\"if one or more +1/+1 counters would be put\" OR o:\"twice that many +1/+1 counters\")",
+     "verified_total_cards": 19,
+     "examples": [
+      "Hardened Scales",
+      "Branching Evolution",
+      "Kami of Whispered Hopes"
+     ],
+     "verified_at": "2026-12-15T20:41:23.710Z",
+     "purpose": "counter doublers"
+    },
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} o:\"whenever one or more +1/+1 counters are put\"",
+     "verified_total_cards": 27,
+     "examples": [
+      "Evolution Witness",
+      "Simic Ascendancy",
+      "Basking Broodscale"
+     ],
+     "verified_at": "2026-12-15T20:41:24.221Z",
+     "purpose": "counter-placement triggers"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} o:\"put a +1/+1 counter on each creature you control\"",
+     "verified_total_cards": 107,
+     "examples": [
+      "Felidar Retreat",
+      "Cathars' Crusade",
+      "Elspeth, Storm Slayer"
+     ],
+     "verified_at": "2026-12-15T20:41:24.690Z",
+     "purpose": "mass counter placers"
+    }
+   ],
+   "labels": [
+    "EST: weights/thresholds",
+    "INFERRED: keyword list; Scryfall's keywords array may not carry every action (Monstrosity/Adapt) - fall back to oracle regex",
+    "VERIFIED: counts/examples live"
+   ],
+   "source_part": "A"
+  },
+  {
+   "id": "minus_one_counters",
+   "name": "-1/-1 Counters",
+   "aliases": [
+    "shrink counters",
+    "wither/persist",
+    "-1/-1"
+   ],
+   "commander_signals": [
+    {
+     "regex": "[-\u2212\u2013]1/[-\u2212\u2013]1 counters?",
+     "weight": 0.65,
+     "note": "any -1/-1 counter text (Scryfall prints U+2212 minus) (EST)"
+    },
+    {
+     "regex": "(whenever|if|each)[^.]*[-\u2212\u2013]1/[-\u2212\u2013]1 counters?",
+     "weight": 0.75,
+     "note": "triggers/replacement on -1/-1 counters (EST)"
+    },
+    {
+     "regex": "\\b(wither|persist|infect)\\b",
+     "weight": 0.4,
+     "note": "keyword hints; infect is shared with poison (EST)",
+     "field": "keywords"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "[-\u2212\u2013]1/[-\u2212\u2013]1 counters?",
+     "threshold_est": 8,
+     "weight": 0.6
+    },
+    {
+     "type": "keyword",
+     "pattern": "Wither|Persist",
+     "threshold_est": 4,
+     "weight": 0.3
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "\\bproliferate\\b",
+     "threshold_est": 2,
+     "weight": 0.1
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "commander_regex",
+     "pattern": "\\+1/\\+1 counters?",
+     "penalty": 0.2,
+     "note": "commander primarily +1/+1 (EST); both can fire (Hapatra-style decks use both)"
+    }
+   ],
+   "disambiguation": "Separate from +1/+1: Scryfall prints U+2212, so every regex uses [-\u2212\u2013]. Persist/undying are counter synergies but also sacrifice/aristocrats enablers: co-fire. Infect is poison-flavoured: fires here only at 0.4.",
+   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} o:\"whenever\" o:\"-1/-1 counter\" -o:\"+1/+1 counter\"",
+     "verified_total_cards": 39,
+     "examples": [
+      "Archfiend of Ifnir",
+      "Necroskitter",
+      "Blowfly Infestation"
+     ],
+     "verified_at": "2026-12-15T20:41:25.126Z",
+     "purpose": "-1/-1 counter triggers"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} o:\"put a -1/-1 counter on target creature\"",
+     "verified_total_cards": 36,
+     "examples": [
+      "Contagion Clasp",
+      "Blowfly Infestation",
+      "Hapatra, Vizier of Poisons"
+     ],
+     "verified_at": "2026-12-15T20:41:25.523Z",
+     "purpose": "-1/-1 counter placers"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} (kw:persist OR kw:undying)",
+     "verified_total_cards": 48,
+     "examples": [
+      "Glen Elendra Archmage",
+      "Puppeteer Clique",
+      "Gleeful Arsonist"
+     ],
+     "verified_at": "2026-12-15T20:41:26.031Z",
+     "purpose": "persist/undying engine pieces"
+    }
+   ],
+   "labels": [
+    "EST: weights/thresholds",
+    "INFERRED: wither/persist keyword hint",
+    "VERIFIED: counts/examples live"
+   ],
+   "source_part": "A"
+  },
+  {
+   "id": "proliferate",
+   "name": "Proliferate",
+   "aliases": [
+    "counter doubling",
+    "superfriends-counters",
+    "poison/infect"
+   ],
+   "commander_signals": [
+    {
+     "regex": "\\bproliferate\\b",
+     "weight": 0.9,
+     "note": "proliferate on commander (EST)"
+    },
+    {
+     "regex": "\\bproliferate\\b",
+     "weight": 0.9,
+     "note": "keyword array carries 'Proliferate' (EST)",
+     "field": "keywords"
+    },
+    {
+     "regex": "(any|each|every) (kind|type) of counter|(poison|loyalty|charge|time|oil|\\+1/\\+1) counters? (on|and)[^.]*(poison|loyalty|charge|time|oil|\\+1/\\+1) counter",
+     "weight": 0.35,
+     "note": "multi-counter-type text; INFERRED"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "\\bproliferate\\b",
+     "threshold_est": 3,
+     "weight": 0.6
+    },
+    {
+     "type": "type_line",
+     "pattern": "planeswalker",
+     "threshold_est": 5,
+     "weight": 0.15
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "(\\+1/\\+1|poison|charge|loyalty|[-\u2212\u2013]1/[-\u2212\u2013]1|oil|time) counters?",
+     "threshold_est": 15,
+     "weight": 0.25
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "Needs explicit 'proliferate' to be primary; otherwise fires only via deck signals, capped by the 0.8 no-commander-text factor. Co-fires with plus_one_counters, minus_one_counters, superfriends. Poison/infect decks: INFERRED tag proliferate_poison when deck has >=3 cards matching infect|toxic|poison counter.",
+   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} o:proliferate",
+     "verified_total_cards": 96,
+     "examples": [
+      "Karn's Bastion",
+      "Evolution Sage",
+      "Thrummingbird"
+     ],
+     "verified_at": "2026-12-15T20:41:26.566Z",
+     "purpose": "all proliferate cards"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} t:artifact o:\"enters with\" o:\"counter\"",
+     "verified_total_cards": 103,
+     "examples": [
+      "Everflowing Chalice",
+      "Walking Ballista",
+      "Wishclaw Talisman"
+     ],
+     "verified_at": "2026-12-15T20:41:27.033Z",
+     "purpose": "INFERRED: artifacts that carry counters to proliferate"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} t:planeswalker cmc<=3",
+     "verified_total_cards": 75,
+     "examples": [
+      "Narset, Parter of Veils",
+      "Tezzeret, Cruel Captain",
+      "Teferi, Time Raveler"
+     ],
+     "verified_at": "2026-12-15T20:41:27.384Z",
+     "purpose": "cheap planeswalkers (loyalty counters to proliferate)"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} (kw:infect OR kw:toxic OR o:\"poison counter\")",
+     "verified_total_cards": 134,
+     "examples": [
+      "Etali, Primal Conqueror // Etali, Primal Sickness",
+      "Blightsteel Colossus",
+      "Skrelv, Defector Mite"
+     ],
+     "verified_at": "2026-12-15T20:41:27.841Z",
+     "purpose": "poison/infect pieces for proliferate-poison"
+    }
+   ],
+   "labels": [
+    "EST: weights/thresholds",
+    "INFERRED: enabler queries are analogies, not a canonical list",
+    "VERIFIED: counts/examples live"
+   ],
+   "source_part": "A"
+  },
+  {
+   "id": "landfall",
+   "name": "Landfall",
+   "aliases": [
+    "lands entering",
+    "extra land drops",
+    "land ramp payoff"
+   ],
+   "commander_signals": [
+    {
+     "regex": "landfall|whenever a land (you control )?enters|whenever one or more lands? (you control )?enter|land you control enters",
+     "weight": 0.9,
+     "note": "landfall trigger (EST)"
+    },
+    {
+     "regex": "play an additional land|play lands from (your )?(graveyard|the top)|put (a|any number of) lands? cards? from your (hand|graveyard)|put a land card (from your hand )?onto the battlefield",
+     "weight": 0.55,
+     "note": "extra land drops (EST)"
+    },
+    {
+     "regex": "search your library for[^.]*\\bland cards?",
+     "weight": 0.3,
+     "note": "land-fetch ramp text; weak (EST)"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "landfall|land you control enters|whenever a land enters|play an additional land",
+     "threshold_est": 6,
+     "weight": 0.5
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "search your library for[^.]*land card[^.]*(onto the battlefield|put it onto)|put (a|that|those) land cards? onto the battlefield",
+     "threshold_est": 10,
+     "weight": 0.3
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "return[^.]*land[^.]*from your graveyard",
+     "threshold_est": 3,
+     "weight": 0.2
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "commander_regex",
+     "pattern": "\\blands? you control\\b[^.]*(tap|untap|are)",
+     "penalty": 0.1,
+     "note": "lands-as-resource text hints lands_matter instead (INFERRED)"
+    }
+   ],
+   "disambiguation": "Landfall = repeated land entering (needs fetch/ramp/bounce). lands_matter (part C) is lands as a board resource (Lands-count). Co-fire is common (Tatyova). Primary requires an explicit 'land enters' trigger.",
+   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} (o:landfall OR o:\"land you control enters\")",
+     "verified_total_cards": 222,
+     "examples": [
+      "Tireless Provisioner",
+      "Scute Swarm",
+      "Avenger of Zendikar"
+     ],
+     "verified_at": "2026-12-15T20:41:28.329Z",
+     "purpose": "landfall triggers"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} o:\"you may play an additional land\"",
+     "verified_total_cards": 35,
+     "examples": [
+      "Explore",
+      "Exploration",
+      "Dryad of the Ilysian Grove"
+     ],
+     "verified_at": "2026-12-15T20:41:28.690Z",
+     "purpose": "extra land drops"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} t:sorcery o:\"search your library\" o:\"land\" o:\"onto the battlefield\"",
+     "verified_total_cards": 75,
+     "examples": [
+      "Cultivate",
+      "Farseek",
+      "Rampant Growth"
+     ],
+     "verified_at": "2026-12-15T20:41:29.184Z",
+     "purpose": "land-ramp sorceries"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} is:fetchland",
+     "verified_total_cards": 10,
+     "examples": [
+      "Polluted Delta",
+      "Flooded Strand",
+      "Misty Rainforest"
+     ],
+     "verified_at": "2026-12-15T20:41:29.814Z",
+     "purpose": "fetch lands"
+    }
+   ],
+   "labels": [
+    "EST: weights/thresholds",
+    "INFERRED: negative signal",
+    "VERIFIED: counts/examples live"
+   ],
+   "source_part": "A"
+  },
+  {
+   "id": "voltron_equipment_auras",
+   "name": "Voltron / Equipment / Auras",
+   "aliases": [
+    "voltron",
+    "equipment matters",
+    "aura matters",
+    "commander damage"
+   ],
+   "commander_signals": [
+    {
+     "regex": "(equipment|auras?)( and (equipment|auras?))? (you control|spells? you cast|cards?)|for each (aura|equipment)|equipped (or enchanted )?creature|attach (target |that |each |an? )?(equipment|aura)|\\bequip\\b|\\bcost[s]? \\{?\\d\\}? less[^.]*equip",
+     "weight": 0.75,
+     "note": "equipment/aura text (EST)"
+    },
+    {
+     "regex": "\\b(double strike|hexproof|indestructible|shroud|ward|protection)\\b",
+     "weight": 0.2,
+     "note": "INFERRED: voltron-friendly keywords on commander",
+     "field": "keywords"
+    },
+    {
+     "regex": "gets? \\+x/\\+x|gets? \\+\\d+/\\+\\d+ (for each|until end of turn for each)|double (its|that creature's) power|power is doubled|equal to (its|this creature's) power",
+     "weight": 0.3,
+     "note": "self-pump scaling; INFERRED"
+    },
+    {
+     "regex": "\\b(equipment|aura)\\b",
+     "weight": 0.5,
+     "note": "commander is itself an Equipment/Aura-synergy type",
+     "field": "type_line"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "type_line",
+     "pattern": "equipment",
+     "threshold_est": 6,
+     "weight": 0.45
+    },
+    {
+     "type": "type_line",
+     "pattern": "\\baura\\b",
+     "threshold_est": 6,
+     "weight": 0.4
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "\\battach\\b|\\bequip\\b|equipped creature|enchanted creature",
+     "threshold_est": 12,
+     "weight": 0.25
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "hexproof|indestructible|protection from|shroud",
+     "threshold_est": 8,
+     "weight": 0.1
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "commander_regex",
+     "pattern": "other creatures you control|creatures you control (get|have)|each creature you control",
+     "penalty": 0.2,
+     "note": "go-wide anthem, not single-creature voltron (INFERRED)"
+    }
+   ],
+   "disambiguation": "Voltron = stacking Equipment/Auras/counters on one creature. Aura-heavy builds co-fire enchantress when the commander triggers on enchantment casts; Equipment decks that also make tokens co-fire tokens. Self-pump keywords alone only reach ~0.3, so a bare voltron commander (e.g. one with double strike) is flagged by deck signals.",
+   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} (o:\"Equipment you control\" OR o:\"Auras you control\" OR o:\"Aura and Equipment\")",
+     "verified_total_cards": 83,
+     "examples": [
+      "Puresteel Paladin",
+      "Hammer of Nazahn",
+      "Danitha Capashen, Paragon"
+     ],
+     "verified_at": "2026-12-15T20:41:30.521Z",
+     "purpose": "equipment/aura tribal payoffs"
+    },
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} o:\"whenever equipped creature deals combat damage\"",
+     "verified_total_cards": 49,
+     "examples": [
+      "Sword of Feast and Famine",
+      "Buster Sword",
+      "Sword of Hearth and Home"
+     ],
+     "verified_at": "2026-12-15T20:41:30.673Z",
+     "purpose": "combat-damage equipment payoffs"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} o:\"equip\" o:\"cost\" o:\"less\"",
+     "verified_total_cards": 36,
+     "examples": [
+      "Buster Sword",
+      "Danitha Capashen, Paragon",
+      "Excalibur, Sword of Eden"
+     ],
+     "verified_at": "2026-12-15T20:41:31.084Z",
+     "purpose": "equip cost reducers"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} t:equipment (o:\"double strike\" OR o:trample OR o:hexproof OR o:indestructible) o:\"equipped creature\"",
+     "verified_total_cards": 86,
+     "examples": [
+      "Swiftfoot Boots",
+      "Mithril Coat",
+      "Shadowspear"
+     ],
+     "verified_at": "2026-12-15T20:41:31.597Z",
+     "purpose": "evasion/protection equipment"
+    }
+   ],
+   "labels": [
+    "EST: weights/thresholds",
+    "INFERRED: keyword and self-pump hints",
+    "VERIFIED: counts/examples live"
+   ],
+   "source_part": "A"
+  },
+  {
+   "id": "aristocrats_sacrifice",
+   "name": "Aristocrats / Sacrifice",
+   "aliases": [
+    "sacrifice",
+    "death triggers",
+    "drain on death"
+   ],
+   "commander_signals": [
+    {
+     "regex": "whenever (a|another|one or more)[^.]{0,30}(creatures?|permanents?)( you control)? (dies?|die)|whenever you sacrifice|whenever (a|another) creature dies|is put into a graveyard from the battlefield|creature dying|\\bdying\\b",
+     "weight": 0.8,
+     "note": "death/sacrifice triggers (EST) Includes 'dying' so Teysa Karlov matches."
+    },
+    {
+     "regex": "sacrifice (a|another|an|one or more|two|three|x|any number of|up to)\\b",
+     "weight": 0.5,
+     "note": "sacrifice as cost/effect (EST)"
+    },
+    {
+     "regex": "\\bdies\\b|\\bsacrificed\\b",
+     "weight": 0.3,
+     "note": "any death/sacrificed mention (EST)"
+    },
+    {
+     "regex": "(each|target) opponent loses|whenever[^.]*(dies|sacrifice)[^.]*loses? \\d* ?life",
+     "weight": 0.3,
+     "note": "drain payoff; INFERRED"
+    },
+    {
+     "regex": "\\b(exploit|devour|afterlife|blitz|casualty|persist|undying)\\b",
+     "weight": 0.4,
+     "note": "sacrifice keywords",
+     "field": "keywords"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "whenever (a|another|one or more)[^.]{0,30}(dies|you sacrifice)|whenever you sacrifice|whenever a creature dies",
+     "threshold_est": 5,
+     "weight": 0.5
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "sacrifice (a|another|an)[^.:]*:",
+     "threshold_est": 4,
+     "weight": 0.3
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "\\bwhen(ever)? [^.]{0,25}\\bdies\\b",
+     "threshold_est": 8,
+     "weight": 0.25
+    },
+    {
+     "type": "keyword",
+     "pattern": "Persist|Undying|Afterlife|Exploit|Devour|Blitz",
+     "threshold_est": 4,
+     "weight": 0.15
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "commander_regex",
+     "pattern": "(creatures?|permanents?) (can't|don't|do not) die|exile (it|that creature|them) instead|if a creature would die",
+     "penalty": 0.4,
+     "note": "death-prevention/replacement commanders (EST)"
+    }
+   ],
+   "disambiguation": "Aristocrats = sac outlet + fodder + death-drain. Token makers co-fire tokens; reanimation commanders with 'sacrifice' costs may co-fire graveyard_reanimator. 'dies' alone is weak (0.3): requires an outlet or a death trigger to be primary.",
+   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} (o:\"whenever a creature you control dies\" OR o:\"whenever another creature dies\" OR o:\"whenever you sacrifice\")",
+     "verified_total_cards": 149,
+     "examples": [
+      "Syr Konrad, the Grim",
+      "Bastion of Remembrance",
+      "The Meathook Massacre"
+     ],
+     "verified_at": "2026-12-15T20:41:32.073Z",
+     "purpose": "death/sacrifice triggers"
+    },
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} o:\"dies\" o:\"each opponent loses\"",
+     "verified_total_cards": 39,
+     "examples": [
+      "Zulaport Cutthroat",
+      "Bastion of Remembrance",
+      "The Meathook Massacre"
+     ],
+     "verified_at": "2026-12-15T20:41:32.688Z",
+     "purpose": "drain-on-death payoffs"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} (o:\"Sacrifice a creature:\" OR o:\"Sacrifice another creature:\")",
+     "verified_total_cards": 237,
+     "examples": [
+      "Ashnod's Altar",
+      "Phyrexian Tower",
+      "Viscera Seer"
+     ],
+     "verified_at": "2026-12-15T20:41:32.950Z",
+     "purpose": "free sac outlets"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} t:creature o:\"when\" o:\"dies\" o:\"create\"",
+     "verified_total_cards": 254,
+     "examples": [
+      "Pitiless Plunderer",
+      "Chasm Skulker",
+      "Omnath, Locus of Rage"
+     ],
+     "verified_at": "2026-12-15T20:41:33.396Z",
+     "purpose": "fodder that leaves value"
+    }
+   ],
+   "labels": [
+    "EST: weights/thresholds",
+    "INFERRED: drain-payoff and negative signal",
+    "VERIFIED: counts/examples live",
+    "FIX (after commander test, 2026-12-15): drain signal no longer matches plain \"you gain N life\" (Tatyova/Sythis/Lathril false 0.30)"
+   ],
+   "source_part": "A"
+  },
+  {
+   "id": "artifacts",
+   "name": "Artifacts matter",
+   "aliases": [
+    "artifact synergy",
+    "affinity",
+    "improvise",
+    "metalcraft"
+   ],
+   "commander_signals": [
+    {
+     "regex": "(artifacts?|historic)\\b[^.]*(you control|you cast|enters)|for each artifact|number of artifacts|affinity for artifacts|\\bimprovise\\b|\\bmetalcraft\\b|whenever you cast an? (noncreature |historic )?artifact",
+     "weight": 0.75,
+     "note": "artifact-matter text (EST)"
+    },
+    {
+     "regex": "\\b(affinity|improvise|modular|prototype|reconfigure|living weapon|fabricate)\\b",
+     "weight": 0.4,
+     "note": "artifact keywords; INFERRED",
+     "field": "keywords"
+    },
+    {
+     "regex": "\\bartifact\\b",
+     "weight": 0.35,
+     "note": "commander is itself an artifact",
+     "field": "type_line"
+    },
+    {
+     "regex": "\\b(construct|thopter|servo|golem|myr|assembly-worker|vehicle)\\b",
+     "weight": 0.2,
+     "note": "artifact-creature types; INFERRED",
+     "field": "type_line"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "type_line",
+     "pattern": "artifact",
+     "threshold_est": 22,
+     "weight": 0.65
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "artifacts? you control|for each artifact|artifact spells?|number of artifacts|whenever an artifact|historic",
+     "threshold_est": 5,
+     "weight": 0.3
+    },
+    {
+     "type": "keyword",
+     "pattern": "Affinity|Improvise",
+     "threshold_est": 3,
+     "weight": 0.1
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "commander_regex",
+     "pattern": "(destroy|exile) (target|all|each|up to \\w+ target) (non)?artifacts?",
+     "penalty": 0.3,
+     "note": "artifact-hate text; commander may be interaction-only (EST)"
+    }
+   ],
+   "disambiguation": "Artifacts = artifact count/type payoffs. Vehicles, treasure, clues_food and energy are artifact-subtypes with their own themes; they raise the artifact deck count and co-fire. Equipment-heavy lists co-fire voltron.",
+   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} (o:\"whenever an artifact enters under your control\" OR o:\"whenever you cast an artifact spell\" OR o:\"for each artifact you control\")",
+     "verified_total_cards": 64,
+     "examples": [
+      "Urza's Saga",
+      "Storm-Kiln Artist",
+      "Sai, Master Thopterist"
+     ],
+     "verified_at": "2026-12-15T20:41:33.854Z",
+     "purpose": "artifact-count/cast payoffs"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} o:\"artifact spells you cast cost\"",
+     "verified_total_cards": 7,
+     "examples": [
+      "Foundry Inspector",
+      "Etherium Sculptor",
+      "Enthusiastic Mechanaut"
+     ],
+     "verified_at": "2026-12-15T20:41:34.232Z",
+     "purpose": "artifact cost reducers"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} o:\"artifact card from your graveyard\"",
+     "verified_total_cards": 45,
+     "examples": [
+      "Buried Ruin",
+      "Academy Ruins",
+      "Myr Retriever"
+     ],
+     "verified_at": "2026-12-15T20:41:34.755Z",
+     "purpose": "artifact recursion"
+    }
+   ],
+   "labels": [
+    "EST: weights/thresholds",
+    "INFERRED: keywords and type hints",
+    "VERIFIED: counts/examples live"
+   ],
+   "source_part": "A"
+  },
+  {
+   "id": "enchantress",
+   "name": "Enchantress",
+   "aliases": [
+    "enchantments matter",
+    "constellation",
+    "auras-as-enchantments"
+   ],
+   "commander_signals": [
+    {
+     "regex": "(whenever|each time)[^.]*\\benchantments?\\b|whenever you cast an? aura|constellation|enchantments? you control|for each enchantment|number of enchantments|enchantment (spells?|cards?)",
+     "weight": 0.8,
+     "note": "enchantment triggers/scaling (EST)"
+    },
+    {
+     "regex": "\\b(bestow|totem armor|read ahead)\\b",
+     "weight": 0.3,
+     "note": "enchantment keywords; INFERRED",
+     "field": "keywords"
+    },
+    {
+     "regex": "\\benchantment\\b",
+     "weight": 0.4,
+     "note": "commander is itself an enchantment (e.g. enchantment creature)",
+     "field": "type_line"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "type_line",
+     "pattern": "enchantment",
+     "threshold_est": 18,
+     "weight": 0.6
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "enchantment (spell|you control)|whenever an enchantment|constellation|for each enchantment",
+     "threshold_est": 4,
+     "weight": 0.3
+    },
+    {
+     "type": "keyword",
+     "pattern": "Bestow|Totem armor",
+     "threshold_est": 2,
+     "weight": 0.1
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "commander_regex",
+     "pattern": "(destroy|exile)[^.]*target (artifact or )?enchantment|disenchant",
+     "penalty": 0.3,
+     "note": "enchantment-removal text; commander may be hate-only (EST)"
+    }
+   ],
+   "disambiguation": "Enchantress = enchantment cast/enter payoffs and card-flow. Aura-voltron lists share Auras: if the commander text names only 'Aura' attached to one creature prefer voltron; if it triggers on enchantment ETB/cast prefer enchantress. Sagas (own theme) are enchantments and raise the deck count. Enchantress+lands (Tatyova-like landfall) is separate.",
+   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} (o:\"whenever you cast an enchantment spell\" OR o:constellation OR o:\"enchantment enters under your control\")",
+     "verified_total_cards": 54,
+     "examples": [
+      "Mesa Enchantress",
+      "Eidolon of Blossoms",
+      "Sythis, Harvest's Hand"
+     ],
+     "verified_at": "2026-12-15T20:41:35.220Z",
+     "purpose": "enchantress/constellation payoffs"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} t:enchantment o:\"when\" o:\"enters\" o:\"draw a card\"",
+     "verified_total_cards": 104,
+     "examples": [
+      "Garruk's Uprising",
+      "Guardian Project",
+      "Kindred Discovery"
+     ],
+     "verified_at": "2026-12-15T20:41:35.651Z",
+     "purpose": "cantripping enchantments"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} o:\"enchantment card from your graveyard\"",
+     "verified_total_cards": 39,
+     "examples": [
+      "Hall of Heliod's Generosity",
+      "Starfield of Nyx",
+      "Yuna, Hope of Spira"
+     ],
+     "verified_at": "2026-12-15T20:41:36.047Z",
+     "purpose": "enchantment recursion"
+    }
+   ],
+   "labels": [
+    "EST: weights/thresholds",
+    "INFERRED: keyword hints",
+    "VERIFIED: counts/examples live",
+    "FIX (after commander test, 2026-12-15): removed bare Aura from the whenever-clause: Wyleth (\"for each Aura and Equipment attached\") wrongly scored 0.80 enchantress"
+   ],
+   "source_part": "A"
+  },
+  {
+   "id": "graveyard_reanimator",
+   "name": "Graveyard / Reanimator",
+   "aliases": [
+    "reanimator",
+    "recursion",
+    "graveyard value",
+    "flashback/escape"
+   ],
+   "commander_signals": [
+    {
+     "regex": "(return|put)[^.]*\\bfrom (your|a|any|an opponent's|target (player|opponent)'s|each|that player's|their|its owner's|all) graveyards?[^.]*(to|onto) the battlefield|\\breanimate|\\bunearth\\b|\\bembalm\\b|\\beternalize\\b|\\bencore\\b",
+     "weight": 0.9,
+     "note": "reanimation text (EST)"
+    },
+    {
+     "regex": "\\bin (your|a|any|each|target player's|an opponent's) graveyards?\\b[\\s\\S]{0,200}\\b(return|put) (it|that card|them|those cards)\\b[^.]*(to|onto) the battlefield",
+     "weight": 0.85,
+     "note": "two-sentence reanimation (Meren-style: choose card in graveyard ... return it to the battlefield) (EST)"
+    },
+    {
+     "regex": "\\bfrom (your|a|any|each|all|target player's|an opponent's) graveyards?\\b",
+     "weight": 0.45,
+     "note": "interacts with graveyard cards (EST)"
+    },
+    {
+     "regex": "\\bgraveyards?\\b",
+     "weight": 0.3,
+     "note": "any graveyard mention (EST)"
+    },
+    {
+     "regex": "\\b(unearth|embalm|eternalize|encore|escape|flashback|disturb|dredge|scavenge|retrace|aftermath|jump-start|delve)\\b",
+     "weight": 0.45,
+     "note": "graveyard keywords",
+     "field": "keywords"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "from[^.]*graveyards?[^.]*onto the battlefield|\\breanimate|\\bunearth\\b",
+     "threshold_est": 4,
+     "weight": 0.4
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "from your graveyard to (your )?hand|from (your|a) graveyard",
+     "threshold_est": 8,
+     "weight": 0.2
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "discard (a|your|any number of) cards?|search your library[^.]*put (it|that card) into your graveyard|\\bsurveil\\b|\\bmill\\b",
+     "threshold_est": 5,
+     "weight": 0.15
+    },
+    {
+     "type": "keyword",
+     "pattern": "Flashback|Escape|Unearth|Embalm|Eternalize|Disturb|Dredge|Scavenge|Aftermath|Jump-start|Encore",
+     "threshold_est": 4,
+     "weight": 0.25
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "commander_regex",
+     "pattern": "exile (all|each|target player's)[^.]*graveyards?|graveyards? can't|cards in graveyards? (can't|lose)",
+     "penalty": 0.25,
+     "note": "graveyard hate (INFERRED: could also be a hate-commander)"
+    }
+   ],
+   "disambiguation": "Reanimator = returns from graveyard to battlefield; recursion = to hand. self_mill (enabler) and aristocrats (sac for value) co-fire. Entomb/loot enablers are in this theme's queries; mill-opponents is the separate mill theme (part B).",
+   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} o:\"return target creature card from your graveyard to the battlefield\"",
+     "verified_total_cards": 101,
+     "examples": [
+      "Dread Return",
+      "Whip of Erebos",
+      "Sheoldred, Whispering One"
+     ],
+     "verified_at": "2026-12-15T20:41:36.557Z",
+     "purpose": "reanimation spells"
+    },
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} o:\"cards in your graveyard\" (o:\"for each\" OR o:\"equal to\")",
+     "verified_total_cards": 79,
+     "examples": [
+      "Emrakul, the Promised End",
+      "Grave Researcher // Reanimate",
+      "Grist, the Hunger Tide"
+     ],
+     "verified_at": "2026-12-15T20:41:37.009Z",
+     "purpose": "graveyard-scaling payoffs"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} o:\"search your library\" o:\"put that card into your graveyard\"",
+     "verified_total_cards": 6,
+     "examples": [
+      "Entomb",
+      "Unmarked Grave",
+      "Vile Entomber"
+     ],
+     "verified_at": "2026-12-15T20:41:37.386Z",
+     "purpose": "entomb effects"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} o:\"discard a card\" o:\"draw a card\" -t:land t:creature",
+     "verified_total_cards": 232,
+     "examples": [
+      "Yawgmoth, Thran Physician",
+      "Baral, Chief of Compliance",
+      "Ghostly Pilferer"
+     ],
+     "verified_at": "2026-12-15T20:41:37.912Z",
+     "purpose": "looting creatures"
+    }
+   ],
+   "labels": [
+    "EST: weights/thresholds",
+    "INFERRED: negative signal",
+    "VERIFIED: counts/examples live",
+    "FIX (after commander test, 2026-12-15): added two-sentence reanimation signal because Meren scored only 0.30"
+   ],
+   "source_part": "A"
+  },
+  {
+   "id": "self_mill",
+   "name": "Self-Mill",
+   "aliases": [
+    "surveil",
+    "dredge",
+    "delve",
+    "graveyard filling"
+   ],
+   "commander_signals": [
+    {
+     "regex": "\\byou mill\\b|\\bmills? (yourself|x|that many|\\d+|two|three|four|five|six|seven|eight|ten) cards?|put the top[^.]*cards? of your library into your graveyard|\\bsurveil\\b|\\bdredge\\b",
+     "weight": 0.7,
+     "note": "mill/surveil text (EST)"
+    },
+    {
+     "regex": "whenever (one or more )?(creature )?cards? (is|are) put into your graveyard|cards? leaves? your graveyard|for each (creature |land |instant |sorcery )?card in your graveyard",
+     "weight": 0.6,
+     "note": "graveyard-count payoffs (EST)"
+    },
+    {
+     "regex": "\\b(surveil|mill|dredge|delve|escape)\\b",
+     "weight": 0.4,
+     "note": "keyword hints; 'Mill' is shared with opponent-mill (EST)",
+     "field": "keywords"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "\\byou mill\\b|\\bmills? (x|that many|\\d+|two|three|four|five) cards?|\\bsurveil\\b|\\bdredge\\b|\\bdelve\\b|put the top[^.]*cards? of your library into your graveyard",
+     "threshold_est": 5,
+     "weight": 0.5
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "cards? in your graveyard|from your graveyard|\\bescape\\b|\\bflashback\\b",
+     "threshold_est": 8,
+     "weight": 0.3
+    },
+    {
+     "type": "keyword",
+     "pattern": "Surveil|Dredge|Delve|Escape",
+     "threshold_est": 4,
+     "weight": 0.2
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "commander_regex",
+     "pattern": "target (player|opponent) mills|each opponent mills|opponents? mills?|target player mills",
+     "penalty": 0.5,
+     "note": "opponent-mill commander (use mill theme) (EST)"
+    }
+   ],
+   "disambiguation": "Self-mill fills YOUR graveyard (enabler); co-fires with graveyard_reanimator. Opponent-targeted mill goes to mill (part B). Deck-level regex cannot tell self from opponent targeting: INFERRED limitation, so rely on commander text for primary and cap deck-only score by the 0.8 factor.",
+   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} (kw:delve OR kw:escape OR kw:dredge)",
+     "verified_total_cards": 74,
+     "examples": [
+      "Dig Through Time",
+      "Treasure Cruise",
+      "Life from the Loam"
+     ],
+     "verified_at": "2026-12-15T20:41:38.376Z",
+     "purpose": "graveyard-count/cost payoffs"
+    },
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} o:\"whenever\" o:\"leave your graveyard\"",
+     "verified_total_cards": 36,
+     "examples": [
+      "Insidious Roots",
+      "Teval's Judgment",
+      "Teval, the Balanced Scale"
+     ],
+     "verified_at": "2026-12-15T20:41:38.755Z",
+     "purpose": "graveyard-leaving triggers"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} o:mill -o:target -o:\"each opponent\" -o:\"each player\"",
+     "verified_total_cards": 243,
+     "examples": [
+      "Takenuma, Abandoned Mire",
+      "Ripples of Undeath",
+      "Icetill Explorer"
+     ],
+     "verified_at": "2026-12-15T20:41:39.442Z",
+     "purpose": "self-targeted mill"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} o:surveil",
+     "verified_total_cards": 262,
+     "examples": [
+      "Consider",
+      "Undercity Sewers",
+      "Underground Mortuary"
+     ],
+     "verified_at": "2026-12-15T20:41:41.330Z",
+     "purpose": "surveil cards"
+    }
+   ],
+   "labels": [
+    "EST: weights/thresholds",
+    "INFERRED: deck-level self vs opponent mill cannot be separated by regex",
+    "VERIFIED: counts/examples live",
+    "FIX (after commander test, 2026-12-15): dropped \"(creature|land) cards in your graveyard\" from signal 2 (matched Meren as self-mill; that is graveyard-count, not mill)"
+   ],
+   "source_part": "A"
+  },
+  {
+   "id": "lifegain",
+   "name": "Lifegain",
+   "aliases": [
+    "life gain",
+    "soul sisters",
+    "lifelink matters"
+   ],
+   "commander_signals": [
+    {
+     "regex": "whenever you gain life|if you would gain life|life you('ve| have)? gained this turn|you gained life this turn|for each life you gained|if you gained (\\d+ or more )?life",
+     "weight": 0.9,
+     "note": "lifegain trigger (EST)"
+    },
+    {
+     "regex": "\\byou gain\\b[^.]*\\blife\\b|\\bgains? (\\d+|x|that much|twice that much|an amount of|life equal)[^.]*life",
+     "weight": 0.4,
+     "note": "gains life as effect (EST)"
+    },
+    {
+     "regex": "\\blifelink\\b",
+     "weight": 0.3,
+     "note": "lifelink keyword",
+     "field": "keywords"
+    },
+    {
+     "regex": "life total (is|of)[^.]*(or more|or greater|at least)|starting life total|(\\d+) or more life",
+     "weight": 0.4,
+     "note": "life-threshold payoffs (EST)"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "whenever you gain life|if you would gain life|life you gained|gained life this turn",
+     "threshold_est": 3,
+     "weight": 0.45
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "you gain \\d+ life|you gain (x|that much) life|gain[^.]*life|lifelink",
+     "threshold_est": 12,
+     "weight": 0.4
+    },
+    {
+     "type": "keyword",
+     "pattern": "Lifelink",
+     "threshold_est": 6,
+     "weight": 0.15
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "commander_regex",
+     "pattern": "pay (\\d+|x) life|you lose (\\d+|x|half your) life|pay life",
+     "penalty": 0.2,
+     "note": "life-as-resource/self-damage (EST)"
+    }
+   ],
+   "disambiguation": "Lifegain = gain triggers/engines. Drain commanders (each opponent loses X, you gain X) fire lifedrain AND lifegain unless the gain is incidental; weights favour 'whenever you gain life' as the primary tag. Aetherflux-style 50 life payoff is a lifegain payoff.",
+   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} o:\"whenever you gain life\"",
+     "verified_total_cards": 96,
+     "examples": [
+      "Vito, Thorn of the Dusk Rose",
+      "Sanguine Bond",
+      "Enduring Tenacity"
+     ],
+     "verified_at": "2026-12-15T20:41:41.467Z",
+     "purpose": "lifegain triggers"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} kw:lifelink t:creature cmc<=3",
+     "verified_total_cards": 193,
+     "examples": [
+      "Enduring Innocence",
+      "Danitha Capashen, Paragon",
+      "Serra Ascendant"
+     ],
+     "verified_at": "2026-12-15T20:41:41.892Z",
+     "purpose": "cheap lifelinkers"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} t:creature o:\"you gain\" o:\"life\" o:\"enters\"",
+     "verified_total_cards": 365,
+     "examples": [
+      "Gray Merchant of Asphodel",
+      "Soul Warden",
+      "Disciple of Freyalise // Garden of Freyalise"
+     ],
+     "verified_at": "2026-12-15T20:41:42.510Z",
+     "purpose": "ETB lifegain creatures"
+    }
+   ],
+   "labels": [
+    "EST: weights/thresholds",
+    "VERIFIED: counts/examples live",
+    "FIX (after commander test, 2026-12-15): removed lifelink from generic gain regex, weights 0.5->0.4 and keyword 0.4->0.3 so incidental lifelink (Atraxa) or one-off gains (Lathril) do not fire"
+   ],
+   "source_part": "A"
+  },
+  {
+   "id": "lifedrain",
+   "name": "Lifedrain",
+   "aliases": [
+    "drain",
+    "opponents lose life",
+    "blood artist effects"
+   ],
+   "commander_signals": [
+    {
+     "regex": "(each|target|every|any) (other )?(opponents?|players?) (loses?|lose)[^.]*\\blife\\b|whenever (an|each|target) (opponent|player) loses life|opponents? (loses?|lose) life|loses? (that much|x|\\d+) life",
+     "weight": 0.75,
+     "note": "opponent life loss (EST)"
+    },
+    {
+     "regex": "and you gain (that much|an amount of|\\d+|x) life|you gain (that much|an amount of) life|gain life equal to (the )?(damage|life)",
+     "weight": 0.4,
+     "note": "drain gain-half; INFERRED"
+    },
+    {
+     "regex": "whenever[^.]*(opponent|player) loses life[^.]*|each opponent loses[^.]*for each",
+     "weight": 0.35,
+     "note": "scaling drain; INFERRED"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "(each|target) opponents? loses? [^.]*life|opponents? loses? \\d+ life",
+     "threshold_est": 5,
+     "weight": 0.55
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "each opponent loses[^.]*(you gain|gain life)|you gain[^.]*opponent loses",
+     "threshold_est": 3,
+     "weight": 0.3
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "whenever[^.]*loses? life",
+     "threshold_est": 2,
+     "weight": 0.15
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "commander_regex",
+     "pattern": "^(?![\\s\\S]*(opponent|each player|target player))[\\s\\S]*you lose[^.]*life",
+     "penalty": 0.3,
+     "note": "self-loss only, no opponent drain (EST)"
+    }
+   ],
+   "disambiguation": "Drain = life LOSS by opponents (Gray Merchant, Blood Artist, Sanguine Bond), not combat damage. Lifegain+drain share Sanguine Bond/Exquisite Blood loops; those are 2-card infinites and must be filtered by the bracket check (Dave's combo check), not here.",
+   "confidence_rule": "final = clamp(0.6*commander_score + 0.4*deck_score - sum(matched penalties), 0, 1); commander_score = 1 - prod(1 - w) over matched commander signals; deck_score = min(1, sum(weight*min(1,count/threshold_est))/sum(weight)); fires at >= 0.35, strong at >= 0.6; no commander text match -> final = 0.8*deck_score (all cutoffs EST).",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} o:\"whenever you gain life\" o:\"each opponent loses\"",
+     "verified_total_cards": 10,
+     "examples": [
+      "Marauding Blight-Priest",
+      "Starscape Cleric",
+      "Dina, Soul Steeper"
+     ],
+     "verified_at": "2026-12-15T20:41:42.868Z",
+     "purpose": "gain-triggers-drain"
+    },
+    {
+     "role": "payoff",
+     "q": "f:commander id<={CI} o:\"each opponent loses\" o:\"you gain\"",
+     "verified_total_cards": 181,
+     "examples": [
+      "Zulaport Cutthroat",
+      "Gray Merchant of Asphodel",
+      "Exsanguinate"
+     ],
+     "verified_at": "2026-12-15T20:41:43.325Z",
+     "purpose": "drain spells/creatures"
+    },
+    {
+     "role": "enabler",
+     "q": "f:commander id<={CI} t:creature o:\"each opponent loses\" (o:\"enters\" OR o:\"dies\")",
+     "verified_total_cards": 81,
+     "examples": [
+      "Zulaport Cutthroat",
+      "Gray Merchant of Asphodel",
+      "Elas il-Kor, Sadistic Pilgrim"
+     ],
+     "verified_at": "2026-12-15T20:41:43.764Z",
+     "purpose": "ETB/death drain creatures"
+    }
+   ],
+   "labels": [
+    "EST: weights/thresholds",
+    "INFERRED: gain-half and scaling signals",
+    "VERIFIED: counts/examples live"
+   ],
+   "source_part": "A"
+  },
+  {
+   "id": "dragons",
+   "name": "Dragons",
+   "aliases": [
+    "dragon tribal",
+    "dragon typal"
+   ],
+   "commander_signals": [
+    {
+     "regex": "\\bdragons?\\b(?! token)",
+     "weight": 0.57,
+     "note": "commander text names Dragons (e.g. 'Dragon spells', 'Dragons you control') (weight EST)"
+    },
+    {
+     "regex": "\\bDragon\\b",
+     "weight": 0.38,
+     "note": "apply to commander TYPE LINE, not oracle: commander is a Dragon (weight EST)",
+     "field": "type_line"
+    },
+    {
+     "regex": "dragon creature token",
+     "weight": 0.38,
+     "note": "commander makes Dragon tokens (weight EST)"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "type_line",
+     "pattern": "\\bDragon\\b",
+     "threshold_est": 12,
+     "weight": 0.57
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "dragons? you control|dragon spells?",
+     "threshold_est": 3,
+     "weight": 0.38
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "dragon creature token",
+     "threshold_est": 2,
+     "weight": 0.19
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "Dragon count comes only from one-off big flyers in a non-dragon deck (fewer than ~8 Dragons) -> treat as generic flying/big-creature, not Dragons (INFERRED)"
+    }
+   ],
+   "disambiguation": "Dragons is a special case of tribal: when tribal detects Dragon as the main type, emit 'dragons' instead of generic 'tribal' and pass TYPE=dragon to tribal queries (INFERRED).",
+   "confidence_rule": "score = sum(commander weights) + sum(deck weights where count>=threshold); high >=6, medium 3-5, else ignore (EST).",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "o:/dragons? you control|dragon spells?/ f:commander id<={CI}",
+     "verified_total_cards": 65,
+     "examples": [
+      "Dragon Tempest",
+      "Lathliss, Dragon Queen",
+      "Dragon's Hoard"
+     ],
+     "verified_at": "2026-12-15T20:33:59.501Z"
+    },
+    {
+     "role": "enabler",
+     "q": "t:dragon t:creature f:commander id<={CI}",
+     "verified_total_cards": 427,
+     "examples": [
+      "Goldspan Dragon",
+      "Terror of the Peaks",
+      "Ancient Copper Dragon"
+     ],
+     "verified_at": "2026-12-15T20:34:00.458Z"
+    },
+    {
+     "role": "enabler",
+     "q": "o:\"dragon creature token\" f:commander id<={CI}",
+     "verified_total_cards": 48,
+     "examples": [
+      "Lathliss, Dragon Queen",
+      "Utvara Hellkite",
+      "Dragonmaster Outcast"
+     ],
+     "verified_at": "2026-12-15T20:34:09.923597+00:00"
+    },
+    {
+     "role": "enabler",
+     "q": "o:/dragon spells? (you cast )?costs?/ f:commander id<={CI}",
+     "verified_total_cards": 5,
+     "examples": [
+      "Dragonspeaker Shaman",
+      "Dragonlord's Servant",
+      "Sarkhan, Soul Aflame"
+     ],
+     "verified_at": "2026-12-15T20:34:11.243159+00:00"
+    }
+   ],
+   "labels": [
+    "weights EST",
+    "thresholds EST",
+    "signal choices INFERRED",
+    "queries verified live on api.scryfall.com with {CI}=wubrg",
+    "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
+    "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
+   ],
+   "source_part": "B"
+  },
+  {
+   "id": "tribal",
+   "name": "Tribal / Typal (generic)",
+   "aliases": [
+    "typal",
+    "kindred",
+    "creature type matters"
+   ],
+   "commander_signals": [
+    {
+     "regex": "\\b(other )?([A-Z][a-z]+?)s? (you control|spells?)\\b",
+     "weight": 0.76,
+     "note": "commander names a creature type it buffs/discounts; capture group 2 = TYPE (match against Scryfall creature-type catalog /catalog/creature-types) (weight EST)",
+     "case_sensitive": true,
+     "capture_as": "TYPE",
+     "validate": "scryfall_creature_types"
+    },
+    {
+     "regex": "choose a creature type",
+     "weight": 0.57,
+     "note": "commander lets you pick a type (weight EST)"
+    },
+    {
+     "regex": "creatures? (you control )?of the chosen type",
+     "weight": 0.57,
+     "note": "chosen-type payoff (weight EST)"
+    },
+    {
+     "regex": "\\bchangeling\\b|is every creature type",
+     "weight": 0.38,
+     "note": "changeling support (weight EST)"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "type_line",
+     "pattern": "(computed at runtime) most common creature subtype among non-commander creatures; fires when count>=threshold_est or >=30% of creatures",
+     "threshold_est": 12,
+     "weight": 0.76,
+     "dynamic": "top_creature_subtype"
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "choose a creature type|of the chosen type",
+     "threshold_est": 2,
+     "weight": 0.38
+    },
+    {
+     "type": "keyword",
+     "pattern": "Changeling",
+     "threshold_est": 2,
+     "weight": 0.19
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "Top subtype is Human/Soldier/Wizard etc. incidental to another plan (Humans appear in many decks): require commander signal OR >=30% of creatures sharing the type (EST)"
+    },
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "Tokens-only types (e.g. Treasure is not a creature type) must be excluded"
+    },
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "Ignore subtypes of the commander's partner-only text when < threshold"
+    }
+   ],
+   "disambiguation": "TYPE detection (INFERRED): (1) parse commander oracle for '<Type>s you control' / '<Type> spells' / 'other <Type>' and validate the word against the Scryfall creature-type catalog; (2) independently count creature subtypes across deck type lines (split on the em dash, Changelings add +1 to every type), take the top one; (3) if (1) and (2) agree -> high confidence; if only (2) and top type >=12 creatures or >=30% of creatures -> medium; commander type line alone (e.g. commander is an Elf with no type text) adds only +1. Substitute TYPE (lowercase singular) into {TYPE} queries; the {TYPE} query was verified with TYPE=elf. If TYPE=dragon, emit 'dragons' theme instead.",
+   "confidence_rule": "high if commander names the type and deck has >=12 of it; medium if deck count alone >=30% of creatures; else ignore (EST).",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "(t:artifact or t:enchantment) o:/creatures? (you control )?of the chosen type/ f:commander id<={CI}",
+     "verified_total_cards": 30,
+     "examples": [
+      "Roaming Throne",
+      "Patchwork Banner",
+      "Kindred Discovery"
+     ],
+     "verified_at": "2026-12-15T20:34:13.078701+00:00"
+    },
+    {
+     "role": "payoff",
+     "q": "o:/\\b{TYPE}s?\\b/ -t:{TYPE} f:commander id<={CI}",
+     "verified_total_cards": 44,
+     "examples": [
+      "Galadhrim Ambush",
+      "Wirewood Lodge",
+      "Freyalise, Llanowar's Fury"
+     ],
+     "verified_at": "2026-12-15T20:34:13.703300+00:00",
+     "note": "{TYPE} = detected creature type, lowercase singular; verified with TYPE=elf",
+     "purpose": "{TYPE} = detected creature type, lowercase singular; verified with TYPE=elf"
+    },
+    {
+     "role": "enabler",
+     "q": "kw:changeling f:commander id<={CI}",
+     "verified_total_cards": 62,
+     "examples": [
+      "Realmwalker",
+      "Changeling Outcast",
+      "Taurean Mauler"
+     ],
+     "verified_at": "2026-12-15T20:34:14.368767+00:00"
+    },
+    {
+     "role": "enabler",
+     "q": "o:\"choose a creature type\" f:commander id<={CI}",
+     "verified_total_cards": 91,
+     "examples": [
+      "Cavern of Souls",
+      "Roaming Throne",
+      "Herald's Horn"
+     ],
+     "verified_at": "2026-12-15T20:34:14.964176+00:00"
+    }
+   ],
+   "labels": [
+    "weights EST",
+    "thresholds EST",
+    "signal choices INFERRED",
+    "queries verified live on api.scryfall.com with {CI}=wubrg",
+    "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
+    "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
+   ],
+   "source_part": "B"
+  },
+  {
+   "id": "blink",
+   "name": "Blink / Flicker / ETB",
+   "aliases": [
+    "flicker",
+    "etb",
+    "enter the battlefield value"
+   ],
+   "commander_signals": [
+    {
+     "regex": "exile (another )?(target )?(creature|permanent|nonland permanent)s?.*(return|returns) (it|that card|those cards|them) to the battlefield",
+     "weight": 0.95,
+     "note": "commander blinks (weight EST)"
+    },
+    {
+     "regex": "(whenever|when) (another )?(creature|nontoken creature|permanent)s? (you control )?enters?",
+     "weight": 0.57,
+     "note": "commander rewards ETBs (weight EST)"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "exile .* return (it|that card|those cards|them) to the battlefield",
+     "threshold_est": 5,
+     "weight": 0.57
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "^(when|whenever) .* enters",
+     "threshold_est": 15,
+     "weight": 0.38
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "ETB creatures alone are in almost every deck: require blink effects or an ETB payoff, not only 'When ~ enters' bodies (INFERRED)"
+    },
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "Token-entering triggers ('whenever a token enters') point to tokens, not blink"
+    }
+   ],
+   "disambiguation": "vs tokens: if 'enters' payoffs reference tokens or the deck has many token makers, prefer tokens; blink needs >=5 flicker effects or a blinking commander (INFERRED).",
+   "confidence_rule": "high if commander blinks or doubles ETBs; medium if deck >=5 flicker effects; else ignore (EST).",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "otag:blink f:commander id<={CI}",
+     "verified_total_cards": 189,
+     "examples": [
+      "Ephemerate",
+      "Conjurer's Closet",
+      "Displacer Kitten"
+     ],
+     "verified_at": "2026-12-15T20:34:15.570850+00:00"
+    },
+    {
+     "role": "payoff",
+     "q": "o:/triggers? an additional time/ f:commander id<={CI}",
+     "verified_total_cards": 40,
+     "examples": [
+      "Roaming Throne",
+      "Panharmonicon",
+      "Harmonic Prodigy"
+     ],
+     "verified_at": "2026-12-15T20:34:16.192013+00:00"
+    },
+    {
+     "role": "payoff",
+     "q": "o:\"whenever another creature you control enters\" f:commander id<={CI}",
+     "verified_total_cards": 88,
+     "examples": [
+      "Terror of the Peaks",
+      "Champion of Lambholt",
+      "Elas il-Kor, Sadistic Pilgrim"
+     ],
+     "verified_at": "2026-12-15T20:34:16.781763+00:00"
+    },
+    {
+     "role": "enabler",
+     "q": "t:creature o:/when .* enters, (exile|destroy|return|draw|create|search)/ mv<=3 f:commander id<={CI}",
+     "verified_total_cards": 333,
+     "examples": [
+      "Loran of the Third Path",
+      "Baleful Strix",
+      "Boggart Trawler // Boggart Bog"
+     ],
+     "verified_at": "2026-12-15T20:34:18.984520+00:00"
+    }
+   ],
+   "labels": [
+    "weights EST",
+    "thresholds EST",
+    "signal choices INFERRED",
+    "queries verified live on api.scryfall.com with {CI}=wubrg",
+    "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
+    "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
+   ],
+   "source_part": "B"
+  },
+  {
+   "id": "mill",
+   "name": "Mill (opponents)",
+   "aliases": [
+    "opponent mill",
+    "library out",
+    "deck out"
+   ],
+   "commander_signals": [
+    {
+     "regex": "(each|target) (player|opponent)s? mills?",
+     "weight": 0.95,
+     "note": "commander mills opponents (weight EST)"
+    },
+    {
+     "regex": "opponent's (graveyard|library)",
+     "weight": 0.57,
+     "note": "commander uses opponents' yards/libraries (weight EST)"
+    },
+    {
+     "regex": "(cast|play) .* from (an|each|their) opponent's graveyard",
+     "weight": 0.57,
+     "note": "steals from opponents' yards (weight EST)"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "(each|target) (player|opponent)s? mills?",
+     "threshold_est": 6,
+     "weight": 0.57
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "opponent's graveyard",
+     "threshold_est": 3,
+     "weight": 0.38
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "Self-mill ('you mill', 'mill X cards' with no opponent target) is the graveyard theme, not this one (INFERRED)"
+    },
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "'target player mills' cards are dual-use: count them only when opponent-targeting payoffs also exist"
+    }
+   ],
+   "disambiguation": "vs graveyard/self-mill (part A/C theme): if mill text mostly targets 'you' or the commander recurs from your own graveyard, route to graveyard (INFERRED).",
+   "confidence_rule": "high if commander mills opponents; medium if deck has >=6 opponent-mill effects; else ignore (EST).",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "o:/(each|target) (player|opponent) mills/ f:commander id<={CI}",
+     "verified_total_cards": 209,
+     "examples": [
+      "Syr Konrad, the Grim",
+      "Altar of Dementia",
+      "Brain Freeze"
+     ],
+     "verified_at": "2026-12-15T20:34:19.619685+00:00"
+    },
+    {
+     "role": "payoff",
+     "q": "o:/cards? in (an|each) opponent's graveyard|opponent's graveyard/ f:commander id<={CI}",
+     "verified_total_cards": 89,
+     "examples": [
+      "Dauthi Voidwalker",
+      "Bloodchief Ascension",
+      "Valgavoth, Terror Eater"
+     ],
+     "verified_at": "2026-12-15T20:34:20.247695+00:00"
+    },
+    {
+     "role": "payoff",
+     "q": "o:/(cast|play) .* from (an|each|their) opponent's graveyard|exile .* (top|cards?) of (target|each) opponent's library/ f:commander id<={CI}",
+     "verified_total_cards": 23,
+     "examples": [
+      "Gix, Yawgmoth Praetor",
+      "Brainstealer Dragon",
+      "Decadent Dragon // Expensive Taste"
+     ],
+     "verified_at": "2026-12-15T20:34:20.968044+00:00"
+    }
+   ],
+   "labels": [
+    "weights EST",
+    "thresholds EST",
+    "signal choices INFERRED",
+    "queries verified live on api.scryfall.com with {CI}=wubrg",
+    "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
+    "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
+   ],
+   "source_part": "B"
+  },
+  {
+   "id": "wheels",
+   "name": "Wheels / Draw-matters",
+   "aliases": [
+    "wheel",
+    "draw matters",
+    "card draw punisher",
+    "draw-go"
+   ],
+   "commander_signals": [
+    {
+     "regex": "each player (discards|shuffles) (their|his or her) hand.*draws",
+     "weight": 0.95,
+     "note": "commander wheels (weight EST)"
+    },
+    {
+     "regex": "whenever (an opponent|a player) draws a card",
+     "weight": 0.95,
+     "note": "draw punisher (weight EST)"
+    },
+    {
+     "regex": "whenever you draw (a|your second) card",
+     "weight": 0.76,
+     "note": "draw payoff (weight EST)"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "each player (discards|shuffles) (their|his or her) hand",
+     "threshold_est": 3,
+     "weight": 0.57
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "whenever (an opponent|a player|you) draws? (a|your second) card",
+     "threshold_est": 3,
+     "weight": 0.57
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "each player draws",
+     "threshold_est": 3,
+     "weight": 0.19
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "Plain 'draw a card' is generic card advantage, not this theme (INFERRED)"
+    }
+   ],
+   "disambiguation": "vs group hug: group hug gives resources to opponents for politics; wheels give opponents cards to punish draws. If deck has draw punishers (Underworld Dreams-type text) it is wheels; if not, group hug (INFERRED).",
+   "confidence_rule": "high if commander wheels or punishes/rewards draws; medium if deck has >=3 wheels and >=3 draw payoffs; else ignore (EST).",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "otag:wheel f:commander id<={CI}",
+     "verified_total_cards": 140,
+     "examples": [
+      "Windfall",
+      "Valakut Awakening // Valakut Stoneforge",
+      "Wheel of Fortune"
+     ],
+     "verified_at": "2026-12-15T20:34:21.559772+00:00"
+    },
+    {
+     "role": "payoff",
+     "q": "o:\"whenever an opponent draws a card\" f:commander id<={CI}",
+     "verified_total_cards": 16,
+     "examples": [
+      "Smothering Tithe",
+      "Orcish Bowmasters",
+      "Sheoldred, the Apocalypse"
+     ],
+     "verified_at": "2026-12-15T20:34:22.158479+00:00"
+    },
+    {
+     "role": "payoff",
+     "q": "o:/whenever you draw your second card|whenever a player draws a card/ f:commander id<={CI}",
+     "verified_total_cards": 71,
+     "examples": [
+      "Homunculus Horde",
+      "Emrakul's Messenger",
+      "Spiteful Visions"
+     ],
+     "verified_at": "2026-12-15T20:34:32.632563+00:00"
+    },
+    {
+     "role": "payoff",
+     "q": "o:\"whenever you draw a card\" f:commander id<={CI}",
+     "verified_total_cards": 46,
+     "examples": [
+      "Psychosis Crawler",
+      "Sheoldred, the Apocalypse",
+      "Wizard Class"
+     ],
+     "verified_at": "2026-12-15T20:34:33.241654+00:00"
+    }
+   ],
+   "labels": [
+    "weights EST",
+    "thresholds EST",
+    "signal choices INFERRED",
+    "queries verified live on api.scryfall.com with {CI}=wubrg",
+    "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
+    "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
+   ],
+   "source_part": "B"
+  },
+  {
+   "id": "storm",
+   "name": "Storm / Spell-chaining",
+   "aliases": [
+    "storm count",
+    "spells cast this turn",
+    "ritual storm"
+   ],
+   "commander_signals": [
+    {
+     "regex": "\\bstorm\\b",
+     "weight": 0.95,
+     "note": "commander has/grants storm (weight EST)"
+    },
+    {
+     "regex": "spells? (you'?ve )?cast this turn|(second|third) spell each turn",
+     "weight": 0.76,
+     "note": "counts spells per turn (weight EST)"
+    },
+    {
+     "regex": "instant (and|or) sorcery spells you cast cost",
+     "weight": 0.57,
+     "note": "cost reducer commander (weight EST)"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "keyword",
+     "pattern": "Storm",
+     "threshold_est": 2,
+     "weight": 0.57
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "add \\{[WUBRGC]\\}\\{[WUBRGC]\\}\\{[WUBRGC]\\}",
+     "threshold_est": 3,
+     "weight": 0.38
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "spells? cast this turn",
+     "threshold_est": 3,
+     "weight": 0.38
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "(instant|sorcery|spells) .* cost \\{[1-9]\\} less",
+     "threshold_est": 3,
+     "weight": 0.19
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "High instant/sorcery count without per-turn spell counting is the 'spells' theme (part A), not storm (INFERRED)"
+    },
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "Bracket 3: storm decks drift toward fast mana and 2-card combos; downstream filter must apply Game Changer and fast-mana caps"
+    }
+   ],
+   "disambiguation": "vs spells/spellslinger: storm needs per-turn spell counting, rituals, or storm keyword; otherwise it's spells (INFERRED).",
+   "confidence_rule": "high if commander has storm text; medium if deck has >=2 storm cards plus >=3 rituals; else ignore (EST).",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "kw:storm f:commander id<={CI}",
+     "verified_total_cards": 33,
+     "examples": [
+      "Flusterstorm",
+      "Grapeshot",
+      "Brain Freeze"
+     ],
+     "verified_at": "2026-12-15T20:34:33.849445+00:00"
+    },
+    {
+     "role": "payoff",
+     "q": "o:/instants? (and|or) sorcer(y|ies) .* cast this turn|spells? cast this turn/ f:commander id<={CI}",
+     "verified_total_cards": 20,
+     "examples": [
+      "Rionya, Fire Dancer",
+      "Overmaster",
+      "Ral, Monsoon Mage // Ral, Leyline Prodigy"
+     ],
+     "verified_at": "2026-12-15T20:34:54.157701+00:00"
+    },
+    {
+     "role": "enabler",
+     "q": "otag:ritual f:commander id<={CI}",
+     "verified_total_cards": 63,
+     "examples": [
+      "Dark Ritual",
+      "Jeska's Will",
+      "Mana Drain"
+     ],
+     "verified_at": "2026-12-15T20:34:54.756840+00:00"
+    },
+    {
+     "role": "enabler",
+     "q": "o:/instant (and|or) sorcery spells you cast cost/ f:commander id<={CI}",
+     "verified_total_cards": 22,
+     "examples": [
+      "Goblin Electromancer",
+      "Archmage of Runes",
+      "Stormcatch Mentor"
+     ],
+     "verified_at": "2026-12-15T20:34:57.593836+00:00"
+    }
+   ],
+   "labels": [
+    "weights EST",
+    "thresholds EST",
+    "signal choices INFERRED",
+    "queries verified live on api.scryfall.com with {CI}=wubrg",
+    "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
+    "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
+   ],
+   "source_part": "B"
+  },
+  {
+   "id": "treasure",
+   "name": "Treasure",
+   "aliases": [
+    "treasure tokens",
+    "pirates treasure",
+    "gold tokens"
+   ],
+   "commander_signals": [
+    {
+     "regex": "create (a|an|one|two|three|x|that many) .*treasure tokens?",
+     "weight": 0.95,
+     "note": "commander makes Treasure (weight EST)"
+    },
+    {
+     "regex": "sacrifice (a|an|one or more) treasures?|treasures? you control",
+     "weight": 0.76,
+     "note": "Treasure payoff (weight EST)"
+    },
+    {
+     "regex": "whenever you sacrifice (a|an) (artifact|treasure)",
+     "weight": 0.57,
+     "note": "sac payoff (weight EST)"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "create .*treasure tokens?",
+     "threshold_est": 8,
+     "weight": 0.57
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "sacrifice (a|an|one or more) treasures?|treasures? you control|whenever you sacrifice an artifact",
+     "threshold_est": 2,
+     "weight": 0.38
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "A few incidental Treasure makers (Smothering Tithe, Dockside-type) appear in many decks as ramp: need >=8 makers or a commander signal (EST)"
+    }
+   ],
+   "disambiguation": "vs artifacts theme (part A): Treasure is a sub-theme; if the deck also has artifact-count payoffs, emit both with treasure as secondary (INFERRED).",
+   "confidence_rule": "high if commander makes or pays off Treasure; medium if deck >=8 Treasure makers; else ignore (EST).",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "o:/create .*treasure token/ f:commander id<={CI}",
+     "verified_total_cards": 342,
+     "examples": [
+      "Smothering Tithe",
+      "Black Market Connections",
+      "Deadly Dispute"
+     ],
+     "verified_at": "2026-12-15T20:35:04.103667+00:00"
+    },
+    {
+     "role": "payoff",
+     "q": "o:/sacrifice (a|an|one or more) treasures?|treasures? you control/ f:commander id<={CI}",
+     "verified_total_cards": 20,
+     "examples": [
+      "Professional Face-Breaker",
+      "Goldspan Dragon",
+      "Captain Lannery Storm"
+     ],
+     "verified_at": "2026-12-15T20:35:04.910053+00:00"
+    }
+   ],
+   "labels": [
+    "weights EST",
+    "thresholds EST",
+    "signal choices INFERRED",
+    "queries verified live on api.scryfall.com with {CI}=wubrg",
+    "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
+    "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
+   ],
+   "source_part": "B"
+  },
+  {
+   "id": "clues_food_blood",
+   "name": "Clues / Food / Blood tokens",
+   "aliases": [
+    "investigate",
+    "food tokens",
+    "blood tokens",
+    "noncreature artifact tokens"
+   ],
+   "commander_signals": [
+    {
+     "regex": "\\binvestigate\\b|create .*clue tokens?",
+     "weight": 0.76,
+     "note": "commander makes Clues (weight EST)"
+    },
+    {
+     "regex": "create .*food tokens?|sacrifice (a|an) food",
+     "weight": 0.76,
+     "note": "commander makes/uses Food (weight EST)"
+    },
+    {
+     "regex": "create .*blood tokens?",
+     "weight": 0.76,
+     "note": "commander makes Blood (weight EST)"
+    },
+    {
+     "regex": "(clue|food|blood)s? you control|whenever you sacrifice (a|an) (clue|food|blood|artifact)",
+     "weight": 0.76,
+     "note": "payoff (weight EST)"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "investigate|create .*(clue|food|blood) tokens?",
+     "threshold_est": 8,
+     "weight": 0.57
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "sacrifice (a|an|one or more) (clue|food|blood)s?|(clue|food|blood)s? you control",
+     "threshold_est": 2,
+     "weight": 0.38
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "Single Food/Clue makers used as lifegain/draw filler don't make a theme (EST <8)"
+    }
+   ],
+   "disambiguation": "Emit the sub-flavor (clue|food|blood) with the highest count in the label; vs artifacts theme as secondary (INFERRED).",
+   "confidence_rule": "high if commander references these tokens; medium if deck >=8 makers; else ignore (EST).",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "o:/create .*(clue|food|blood) tokens?/ f:commander id<={CI}",
+     "verified_total_cards": 203,
+     "examples": [
+      "Tireless Provisioner",
+      "Gilded Goose",
+      "The Shire"
+     ],
+     "verified_at": "2026-12-15T20:35:09.293399+00:00"
+    },
+    {
+     "role": "payoff",
+     "q": "o:/sacrifice (a|an|one or more) (clue|food|blood)s?|(clue|food|blood)s? you control/ f:commander id<={CI}",
+     "verified_total_cards": 73,
+     "examples": [
+      "Tireless Tracker",
+      "Gilded Goose",
+      "Nuka-Cola Vending Machine"
+     ],
+     "verified_at": "2026-12-15T20:35:10.205297+00:00"
+    }
+   ],
+   "labels": [
+    "weights EST",
+    "thresholds EST",
+    "signal choices INFERRED",
+    "queries verified live on api.scryfall.com with {CI}=wubrg",
+    "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
+    "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
+   ],
+   "source_part": "B"
+  },
+  {
+   "id": "stax",
+   "name": "Stax / Tax / Prison",
+   "aliases": [
+    "prison",
+    "hatebears",
+    "tax",
+    "lock"
+   ],
+   "commander_signals": [
+    {
+     "regex": "(players|opponents|each player|your opponents) can't (cast|search|draw|activate|untap)",
+     "weight": 0.95,
+     "note": "rule-setting commander (weight EST)"
+    },
+    {
+     "regex": "spells? (your opponents cast )?cost \\{[1-9]\\} more|costs? \\{[1-9]\\} more to (cast|activate)",
+     "weight": 0.95,
+     "note": "tax commander (weight EST)"
+    },
+    {
+     "regex": "(don't|doesn't) untap during|enter (the battlefield )?tapped",
+     "weight": 0.76,
+     "note": "untap lock / ETB tapped (weight EST)"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "can't (cast|search|draw more|activate|untap)",
+     "threshold_est": 5,
+     "weight": 0.57
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "cost \\{[1-9]\\} more",
+     "threshold_est": 4,
+     "weight": 0.38
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "(don't|doesn't) untap during|your opponents control enter (the battlefield )?tapped",
+     "threshold_est": 3,
+     "weight": 0.38
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "Single hatebears in a midrange deck: need >=5 lock pieces or a stax commander (EST)"
+    },
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "Kai's casual Bracket 3 table: flag stax recs as table-hostile in the reason line (INFERRED)"
+    }
+   ],
+   "disambiguation": "vs group hug: opposite intent; if both appear (e.g. Rule of Law + Howling Mine 'group slug'), label 'group slug' only when punishers exist (INFERRED).",
+   "confidence_rule": "high if commander taxes/locks; medium if deck >=5 stax pieces; else ignore (EST).",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "otag:hatebear f:commander id<={CI}",
+     "verified_total_cards": 65,
+     "examples": [
+      "Esper Sentinel",
+      "Grand Abolisher",
+      "Orcish Bowmasters"
+     ],
+     "verified_at": "2026-12-15T20:35:10.801569+00:00"
+    },
+    {
+     "role": "enabler",
+     "q": "o:/cost \\{[1-9]\\} more/ f:commander id<={CI}",
+     "verified_total_cards": 51,
+     "examples": [
+      "Grand Arbiter Augustin IV",
+      "Aven Interrupter",
+      "Aura of Silence"
+     ],
+     "verified_at": "2026-12-15T20:35:11.414210+00:00"
+    },
+    {
+     "role": "payoff",
+     "q": "o:/(players|opponents|each player) can't (cast|search|draw more|activate)/ f:commander id<={CI}",
+     "verified_total_cards": 60,
+     "examples": [
+      "Grand Abolisher",
+      "Silence",
+      "Kutzil, Malamet Exemplar"
+     ],
+     "verified_at": "2026-12-15T20:35:12.039573+00:00"
+    },
+    {
+     "role": "payoff",
+     "q": "o:/(lands|artifacts|creatures|permanents) your opponents control enter (the battlefield )?tapped|don't untap during (their|its controller's)/ f:commander id<={CI}",
+     "verified_total_cards": 67,
+     "examples": [
+      "Authority of the Consuls",
+      "Blind Obedience",
+      "Thalia, Heretic Cathar"
+     ],
+     "verified_at": "2026-12-15T20:35:13.285890+00:00"
+    }
+   ],
+   "labels": [
+    "weights EST",
+    "thresholds EST",
+    "signal choices INFERRED",
+    "queries verified live on api.scryfall.com with {CI}=wubrg",
+    "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
+    "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
+   ],
+   "source_part": "B"
+  },
+  {
+   "id": "group_hug",
+   "name": "Group Hug",
+   "aliases": [
+    "politics",
+    "group gifts"
+   ],
+   "commander_signals": [
+    {
+     "regex": "each player (draws|may draw|may put|gains|creates|adds)",
+     "weight": 0.95,
+     "note": "symmetric gift (weight EST)"
+    },
+    {
+     "regex": "(each|target) opponent (draws|may draw|creates|gains)",
+     "weight": 0.76,
+     "note": "gift to opponents (weight EST)"
+    },
+    {
+     "regex": "each player may put a land",
+     "weight": 0.76,
+     "note": "group ramp (weight EST)"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "each player (draws|may draw)",
+     "threshold_est": 4,
+     "weight": 0.57
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "each (other )?player may put",
+     "threshold_est": 2,
+     "weight": 0.38
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "(each|target) opponent (draws|creates|gains)",
+     "threshold_est": 2,
+     "weight": 0.38
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "Symmetric effects used by wheels/punisher decks belong to wheels (see wheels.disambiguation)"
+    },
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "Pact-style 'opponent creates' as drawback in removal is not hug (INFERRED)"
+    }
+   ],
+   "disambiguation": "vs wheels and stax: hug = symmetric resources with no punishers; with Underworld Dreams-type punishers -> wheels; with taxes -> stax/group slug (INFERRED).",
+   "confidence_rule": "high if commander gifts every player; medium if deck >=6 symmetric gift effects; else ignore (EST).",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "o:/each player draws/ f:commander id<={CI}",
+     "verified_total_cards": 43,
+     "examples": [
+      "Faerie Mastermind",
+      "Geier Reach Sanitarium",
+      "Scrawling Crawler"
+     ],
+     "verified_at": "2026-12-15T20:35:14.054495+00:00"
+    },
+    {
+     "role": "enabler",
+     "q": "o:/each (other )?player may put/ f:commander id<={CI}",
+     "verified_total_cards": 11,
+     "examples": [
+      "Agitator Ant",
+      "Orzhov Advokist",
+      "Noble Heritage"
+     ],
+     "verified_at": "2026-12-15T20:35:15.073946+00:00"
+    },
+    {
+     "role": "payoff",
+     "q": "o:/each opponent (draws|may draw|creates|gains)/ -o:\"each opponent loses\" f:commander id<={CI}",
+     "verified_total_cards": 21,
+     "examples": [
+      "Cut a Deal",
+      "Tempt with Bunnies",
+      "Struggle for Project Purity"
+     ],
+     "verified_at": "2026-12-15T20:35:16.350676+00:00"
+    }
+   ],
+   "labels": [
+    "weights EST",
+    "thresholds EST",
+    "signal choices INFERRED",
+    "queries verified live on api.scryfall.com with {CI}=wubrg",
+    "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
+    "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
+   ],
+   "source_part": "B"
+  },
+  {
+   "id": "superfriends",
+   "name": "Superfriends / Planeswalkers",
+   "aliases": [
+    "planeswalkers",
+    "walkers"
+   ],
+   "commander_signals": [
+    {
+     "regex": "planeswalkers? you control|loyalty abilit(y|ies)",
+     "weight": 0.95,
+     "note": "walker payoff commander (weight EST)"
+    },
+    {
+     "regex": "\\bproliferate\\b",
+     "weight": 0.57,
+     "note": "proliferate (weight EST)"
+    },
+    {
+     "regex": "can be your commander",
+     "weight": 0.57,
+     "note": "planeswalker commander (check type_line too) (weight EST)"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "type_line",
+     "pattern": "\\bPlaneswalker\\b",
+     "threshold_est": 8,
+     "weight": 0.76
+    },
+    {
+     "type": "keyword",
+     "pattern": "Proliferate",
+     "threshold_est": 3,
+     "weight": 0.38
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "planeswalkers? you control|loyalty abilit",
+     "threshold_est": 2,
+     "weight": 0.38
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "2-4 walkers in a midrange deck are just value cards, not superfriends (EST <8)"
+    }
+   ],
+   "disambiguation": "vs +1/+1 counters (part A): proliferate fits both; if walkers >=8 prefer superfriends, else counters (INFERRED).",
+   "confidence_rule": "high if commander references planeswalkers or is one with walker payoffs; medium if deck >=8 planeswalkers; else ignore (EST).",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "t:planeswalker mv<=4 f:commander id<={CI}",
+     "verified_total_cards": 178,
+     "examples": [
+      "Narset, Parter of Veils",
+      "Tezzeret, Cruel Captain",
+      "Jace, Wielder of Mysteries"
+     ],
+     "verified_at": "2026-12-15T20:35:16.947948+00:00"
+    },
+    {
+     "role": "payoff",
+     "q": "o:/planeswalkers? you control|loyalty abilit/ f:commander id<={CI}",
+     "verified_total_cards": 150,
+     "examples": [
+      "Mox Amber",
+      "Spark Double",
+      "Mangara, the Diplomat"
+     ],
+     "verified_at": "2026-12-15T20:35:17.616741+00:00"
+    },
+    {
+     "role": "enabler",
+     "q": "kw:proliferate f:commander id<={CI}",
+     "verified_total_cards": 96,
+     "examples": [
+      "Karn's Bastion",
+      "Evolution Sage",
+      "Thrummingbird"
+     ],
+     "verified_at": "2026-12-15T20:35:18.206908+00:00"
+    }
+   ],
+   "labels": [
+    "weights EST",
+    "thresholds EST",
+    "signal choices INFERRED",
+    "queries verified live on api.scryfall.com with {CI}=wubrg",
+    "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
+    "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
+   ],
+   "source_part": "B"
+  },
+  {
+   "id": "combat",
+   "name": "Combat / Extra combats",
+   "aliases": [
+    "extra combat",
+    "go wide attack",
+    "aggro",
+    "attack triggers"
+   ],
+   "commander_signals": [
+    {
+     "regex": "additional combat phase|untap all creatures .* combat",
+     "weight": 0.95,
+     "note": "extra-combat commander (weight EST)"
+    },
+    {
+     "regex": "whenever (~|this creature|you) attacks?|whenever one or more creatures you control (attack|deal combat damage)",
+     "weight": 0.57,
+     "note": "attack-trigger commander (weight EST)"
+    },
+    {
+     "regex": "double strike",
+     "weight": 0.38,
+     "note": "double strike (weight EST)"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "additional combat phase",
+     "threshold_est": 2,
+     "weight": 0.57
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "whenever (you attack|one or more creatures you control deal combat damage to a player)",
+     "threshold_est": 4,
+     "weight": 0.38
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "creatures you control (get|gain) \\+[0-9]\\/\\+[0-9]",
+     "threshold_est": 4,
+     "weight": 0.19
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "Attack triggers on the commander alone with no team pump suggest voltron (part A) instead (INFERRED)"
+    }
+   ],
+   "disambiguation": "vs voltron: voltron stacks equipment/auras on one creature; combat = team attacks/extra combats. vs tokens: overruns fit both; emit both when token makers >=10 (INFERRED).",
+   "confidence_rule": "high if commander grants extra combats or rewards attacking with many creatures; medium if deck >=2 extra-combat cards plus >=4 attack payoffs; else ignore (EST).",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "o:\"additional combat phase\" f:commander id<={CI}",
+     "verified_total_cards": 46,
+     "examples": [
+      "Aggravated Assault",
+      "Aurelia, the Warleader",
+      "Moraug, Fury of Akoum"
+     ],
+     "verified_at": "2026-12-15T20:35:18.801417+00:00"
+    },
+    {
+     "role": "payoff",
+     "q": "o:/whenever (you attack|one or more creatures you control deal combat damage to a player)/ f:commander id<={CI}",
+     "verified_total_cards": 203,
+     "examples": [
+      "Professional Face-Breaker",
+      "Adeline, Resplendent Cathar",
+      "Grim Hireling"
+     ],
+     "verified_at": "2026-12-15T20:35:19.578785+00:00"
+    },
+    {
+     "role": "enabler",
+     "q": "o:\"double strike\" o:\"creatures you control\" f:commander id<={CI}",
+     "verified_total_cards": 52,
+     "examples": [
+      "Akroma's Will",
+      "Odric, Lunarch Marshal",
+      "Knuckles the Echidna"
+     ],
+     "verified_at": "2026-12-15T20:35:20.213730+00:00"
+    },
+    {
+     "role": "enabler",
+     "q": "o:/creatures you control (get|gain) \\+[0-9]\\/\\+[0-9] .*(until end of turn)/ (t:instant or t:sorcery) f:commander id<={CI}",
+     "verified_total_cards": 122,
+     "examples": [
+      "Return of the Wildspeaker",
+      "Great Train Heist",
+      "Overrun"
+     ],
+     "verified_at": "2026-12-15T20:35:20.899478+00:00"
+    }
+   ],
+   "labels": [
+    "weights EST",
+    "thresholds EST",
+    "signal choices INFERRED",
+    "queries verified live on api.scryfall.com with {CI}=wubrg",
+    "regexes are JS-compatible, intended case-insensitive (flag i), ~ = card's own name",
+    "MERGE: weights rescaled w/5*0.95 from part B integer scale (EST); string negative_signals converted to informational {type:'note', penalty:0}"
+   ],
+   "source_part": "B"
+  },
+  {
+   "id": "x_spells",
+   "name": "X Spells",
+   "aliases": [
+    "x matters",
+    "x costs"
+   ],
+   "commander_signals": [
+    {
+     "regex": "\\{X\\} in (its|their) mana cost|spells? with \\{X\\}",
+     "weight": 0.9,
+     "note": "EST weight; INFERRED example: Zaxara/Rosheen style",
+     "field": "oracle"
+    },
+    {
+     "regex": "value of X|X can't be 0|X is (at least|twice)",
+     "weight": 0.4,
+     "note": "EST weight; INFERRED example: X-cost interaction",
+     "field": "oracle"
+    },
+    {
+     "regex": "add \\{C\\}.{0,40}spend this mana only to cast spells with \\{X\\}|only on X",
+     "weight": 0.6,
+     "note": "EST weight; INFERRED example: Rosheen-like mana",
+     "field": "oracle"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "\\{X\\}",
+     "threshold_est": 14,
+     "weight": 0.8
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "\\{X\\} in (its|their) mana cost",
+     "threshold_est": 2,
+     "weight": 0.4
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "Co-fires with big_mana_ramp. If deck has many X spells but commander only adds generic mana, prefer big_mana_ramp as primary and x_spells secondary (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "o:\"{X} in its mana cost\" f:commander id<={CI}",
+     "verified_total_cards": 15,
+     "examples": [
+      "Brass Infiniscope",
+      "Elementalist's Palette",
+      "Frontline Medic"
+     ],
+     "verified_at": "2026-12-15T20:31:07Z",
+     "purpose": "Cards that reward casting spells with {X} in the cost"
+    },
+    {
+     "role": "enabler",
+     "q": "m:{X} (t:instant or t:sorcery) f:commander id<={CI}",
+     "verified_total_cards": 394,
+     "examples": [
+      "Abandon Hope",
+      "Abuelo's Awakening",
+      "Aether Tide"
+     ],
+     "verified_at": "2026-12-15T20:35:51Z",
+     "purpose": "X instants and sorceries"
+    },
+    {
+     "role": "enabler",
+     "q": "m:{X} t:creature f:commander id<={CI}",
+     "verified_total_cards": 112,
+     "examples": [
+      "Aberrant",
+      "Altered Ego",
+      "Apocalypse Hydra"
+     ],
+     "verified_at": "2026-12-15T20:35:52Z",
+     "purpose": "X creatures"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
+   ],
+   "source_part": "C"
+  },
+  {
+   "id": "top_of_library",
+   "name": "Top of Library",
+   "aliases": [
+    "topdeck matters",
+    "future sight",
+    "library manipulation",
+    "scry matters"
+   ],
+   "commander_signals": [
+    {
+     "regex": "(play|cast) (lands and cast spells|cards|spells|lands) from the top of your library",
+     "weight": 0.9,
+     "note": "EST weight; INFERRED example: Future Sight/Mul Daya style",
+     "field": "oracle"
+    },
+    {
+     "regex": "look at the top card of your library (at )?any time",
+     "weight": 0.6,
+     "note": "EST weight; INFERRED example: Augur of Autumn style",
+     "field": "oracle"
+    },
+    {
+     "regex": "whenever you (scry|surveil)",
+     "weight": 0.7,
+     "note": "EST weight; INFERRED example: scry payoffs",
+     "field": "oracle"
+    },
+    {
+     "regex": "reveal the top card of your library",
+     "weight": 0.3,
+     "note": "EST weight; INFERRED example: miracle/reveal",
+     "field": "oracle"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "\\bscry \\d|\\bsurveil \\d",
+     "threshold_est": 10,
+     "weight": 0.5
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "top of your library in any order|top card of your library any time|from the top of your library",
+     "threshold_est": 6,
+     "weight": 0.6
+    },
+    {
+     "type": "keyword",
+     "pattern": "Miracle",
+     "threshold_est": 3,
+     "weight": 0.3
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "impulse_draw is exile-then-cast (red); top_of_library is playing/arranging the real top card. self_mill (Part A) wins if cards go to the graveyard (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "(o:\"cast spells from the top of your library\" or o:\"play lands from the top of your library\" or o:\"play cards from the top of your library\") f:commander id<={CI}",
+     "verified_total_cards": 18,
+     "examples": [
+      "Augur of Autumn",
+      "Bolas's Citadel",
+      "Captain Pike, Fullness of Time"
+     ],
+     "verified_at": "2026-12-15T20:31:11Z",
+     "purpose": "Play cards from the top of your library"
+    },
+    {
+     "role": "payoff",
+     "q": "o:\"look at the top card of your library any time\" f:commander id<={CI}",
+     "verified_total_cards": 53,
+     "examples": [
+      "Assemble the Players",
+      "Augur of Autumn",
+      "Bolas's Citadel"
+     ],
+     "verified_at": "2026-12-15T20:33:20Z",
+     "purpose": "Look at the top card any time"
+    },
+    {
+     "role": "enabler",
+     "q": "o:\"whenever you scry\" f:commander id<={CI}",
+     "verified_total_cards": 21,
+     "examples": [
+      "Arwen Und\u00f3miel",
+      "Celeborn the Wise",
+      "Chance-Met Elves"
+     ],
+     "verified_at": "2026-12-15T20:31:13Z",
+     "purpose": "Scry payoffs"
+    },
+    {
+     "role": "enabler",
+     "q": "o:\"top of your library in any order\" f:commander id<={CI}",
+     "verified_total_cards": 17,
+     "examples": [
+      "Ancestral Knowledge",
+      "Brainstone",
+      "Brainstorm"
+     ],
+     "verified_at": "2026-12-15T20:31:13Z",
+     "purpose": "Library-ordering enablers (Brainstorm-like)"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
+   ],
+   "source_part": "C"
+  },
+  {
+   "id": "theft",
+   "name": "Theft / Steal",
+   "aliases": [
+    "steal",
+    "threaten",
+    "act of treason",
+    "cast opponents' cards"
+   ],
+   "commander_signals": [
+    {
+     "regex": "gain control of",
+     "weight": 0.7,
+     "note": "EST weight; INFERRED example: steal/threaten",
+     "field": "oracle"
+    },
+    {
+     "regex": "you don't own|but don't own|cards? (an|each) opponent owns",
+     "weight": 0.8,
+     "note": "EST weight; INFERRED example: payoff for owning others' stuff",
+     "field": "oracle"
+    },
+    {
+     "regex": "exile.{0,60}(an opponent's|each opponent's|that player's) library.{0,120}you may (cast|play)",
+     "weight": 0.8,
+     "note": "EST weight; INFERRED example: Gonti/Hostage Taker style",
+     "field": "oracle"
+    },
+    {
+     "regex": "cast (spells|it) .{0,40}from among cards exiled with",
+     "weight": 0.4,
+     "note": "EST weight; INFERRED example: cast-from-exile theft engines",
+     "field": "oracle"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "gain control of",
+     "threshold_est": 6,
+     "weight": 0.7
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "you don't own|an opponent owns|spend mana as though it were mana of any (color|type)",
+     "threshold_est": 4,
+     "weight": 0.5
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "If theft is temporary (untap/haste/until end of turn) and deck has sac outlets, co-fire aristocrats_sacrifice (Part A) (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "o:\"gain control of target\" f:commander id<={CI}",
+     "verified_total_cards": 160,
+     "examples": [
+      "Act of Aggression",
+      "Act of Treason",
+      "Admiral Beckett Brass"
+     ],
+     "verified_at": "2026-12-15T20:35:52Z",
+     "purpose": "Permanent steal effects"
+    },
+    {
+     "role": "payoff",
+     "q": "(o:\"you don't own\" or o:\"but don't own\") f:commander id<={CI}",
+     "verified_total_cards": 20,
+     "examples": [
+      "Agent of Treachery",
+      "Arvinox, the Mind Flail",
+      "Blim, Comedic Genius"
+     ],
+     "verified_at": "2026-12-15T20:31:15Z",
+     "purpose": "Payoffs for controlling cards you don't own"
+    },
+    {
+     "role": "enabler",
+     "q": "o:\"exile the top card of\" o:\"each opponent\" o:\"you may cast\" f:commander id<={CI}",
+     "verified_total_cards": 3,
+     "examples": [
+      "Chandra, Torch of Defiance",
+      "Stolen Strategy",
+      "Uvilda, Dean of Perfection // Nassari, Dean of Expression"
+     ],
+     "verified_at": "2026-12-15T20:31:16Z",
+     "purpose": "Steal-from-library engines"
+    },
+    {
+     "role": "enabler",
+     "q": "o:\"gain control of target\" o:\"until end of turn\" o:untap f:commander id<={CI}",
+     "verified_total_cards": 73,
+     "examples": [
+      "Act of Aggression",
+      "Act of Treason",
+      "Angrath, the Flame-Chained"
+     ],
+     "verified_at": "2026-12-15T20:36:02Z",
+     "purpose": "Threaten effects"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
+   ],
+   "source_part": "C"
+  },
+  {
+   "id": "chaos_random",
+   "name": "Chaos / Coin Flip / Dice",
+   "aliases": [
+    "coin flip",
+    "dice",
+    "random",
+    "chaos"
+   ],
+   "commander_signals": [
+    {
+     "regex": "flip (a|one or more) coins?|win (a|the) (coin )?flip",
+     "weight": 0.9,
+     "note": "EST weight; INFERRED example: Okaun/Zndrsplt/Krark",
+     "field": "oracle"
+    },
+    {
+     "regex": "roll (a|one or more|two) (d\\d+|dice|die)|whenever you roll",
+     "weight": 0.9,
+     "note": "EST weight; INFERRED example: dice commanders",
+     "field": "oracle"
+    },
+    {
+     "regex": "at random|chosen at random",
+     "weight": 0.4,
+     "note": "EST weight; INFERRED example: random effects",
+     "field": "oracle"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "flip a coin|coin flip",
+     "threshold_est": 6,
+     "weight": 0.6
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "roll a d\\d+|roll (one or more|two) dice|whenever you roll",
+     "threshold_est": 6,
+     "weight": 0.6
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "at random",
+     "threshold_est": 4,
+     "weight": 0.2
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "Split into coin flip vs dice is in aliases; the recommender should prefer the sub-style matching the commander regex (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "o:\"flip a coin\" f:commander id<={CI}",
+     "verified_total_cards": 65,
+     "examples": [
+      "Aleatory",
+      "Boompile",
+      "Bottle of Suleiman"
+     ],
+     "verified_at": "2026-12-15T20:34:28Z",
+     "purpose": "Coin flip cards"
+    },
+    {
+     "role": "enabler",
+     "q": "o:\"roll a d\" f:commander id<={CI}",
+     "verified_total_cards": 60,
+     "examples": [
+      "Aberrant Mind Sorcerer",
+      "Ancient Brass Dragon",
+      "Ancient Bronze Dragon"
+     ],
+     "verified_at": "2026-12-15T20:34:29Z",
+     "purpose": "Dice cards"
+    },
+    {
+     "role": "payoff",
+     "q": "(o:\"whenever you roll\" or o:\"win a coin flip\" or o:\"win a flip\") f:commander id<={CI}",
+     "verified_total_cards": 22,
+     "examples": [
+      "Atomwheel Acrobats",
+      "Barbarian Class",
+      "Brazen Dwarf"
+     ],
+     "verified_at": "2026-12-15T20:31:20Z",
+     "purpose": "Roll/flip payoffs"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
+   ],
+   "source_part": "C"
+  },
+  {
+   "id": "flash_instant_speed",
+   "name": "Flash / Instant Speed",
+   "aliases": [
+    "flash",
+    "draw-go",
+    "opponent's turn"
+   ],
+   "commander_signals": [
+    {
+     "regex": "as though (it|they) had flash|spells? (you cast )?.{0,30}flash",
+     "weight": 0.8,
+     "note": "EST weight; INFERRED example: Yeva/Leyline of Anticipation",
+     "field": "oracle"
+    },
+    {
+     "regex": "during (an|each) opponent's turn|isn't your turn",
+     "weight": 0.7,
+     "note": "EST weight; INFERRED example: Alela, Cunning Conqueror style",
+     "field": "oracle"
+    },
+    {
+     "regex": "Flash",
+     "weight": 0.3,
+     "note": "EST weight; INFERRED example: commander itself has flash",
+     "field": "keywords"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "keyword",
+     "pattern": "Flash",
+     "threshold_est": 18,
+     "weight": 0.7
+    },
+    {
+     "type": "type_line",
+     "pattern": "Instant",
+     "threshold_est": 20,
+     "weight": 0.3
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "during (an|each) opponent's turn|as though (it|they) had flash",
+     "threshold_est": 3,
+     "weight": 0.4
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "spellslinger (Part A) wins if payoffs key on instant/sorcery casts; this theme is for flash permanents and opponent-turn payoffs (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "(o:\"as though they had flash\" or o:\"as though it had flash\") f:commander id<={CI}",
+     "verified_total_cards": 86,
+     "examples": [
+      "Alchemist's Refuge",
+      "Aluren",
+      "Arlinn, the Pack's Hope // Arlinn, the Moon's Fury"
+     ],
+     "verified_at": "2026-12-15T20:34:30Z",
+     "purpose": "Give spells flash"
+    },
+    {
+     "role": "payoff",
+     "q": "(o:\"during an opponent's turn\" or o:\"during each opponent's turn\") f:commander id<={CI}",
+     "verified_total_cards": 28,
+     "examples": [
+      "Alela, Cunning Conqueror",
+      "Arena Trickster",
+      "Blightwing Bandit"
+     ],
+     "verified_at": "2026-12-15T20:31:22Z",
+     "purpose": "Opponent's-turn payoffs"
+    },
+    {
+     "role": "enabler",
+     "q": "kw:flash t:creature f:commander id<={CI}",
+     "verified_total_cards": 422,
+     "examples": [
+      "Aang, Swift Savior // Aang and La, Ocean's Fury",
+      "Aboleth Spawn",
+      "Activated Sleeper"
+     ],
+     "verified_at": "2026-12-15T20:35:53Z",
+     "purpose": "Flash creatures"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
+   ],
+   "source_part": "C"
+  },
+  {
+   "id": "vehicles",
+   "name": "Vehicles",
+   "aliases": [
+    "crew",
+    "vehicle tribal"
+   ],
+   "commander_signals": [
+    {
+     "regex": "vehicles?|crew(s|ed)?\\b",
+     "weight": 0.9,
+     "note": "EST weight; INFERRED example: Shorikai/Depala/Greasefang",
+     "field": "oracle"
+    },
+    {
+     "regex": "becomes? crewed|crews a vehicle",
+     "weight": 0.8,
+     "note": "EST weight; INFERRED example: crew payoffs",
+     "field": "oracle"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "type_line",
+     "pattern": "Vehicle",
+     "threshold_est": 10,
+     "weight": 0.9
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "\\bcrew\\b|vehicles? you control",
+     "threshold_est": 5,
+     "weight": 0.4
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "artifacts (Part A) co-fires; vehicles is primary if commander mentions vehicle/crew (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "t:vehicle f:commander id<={CI}",
+     "verified_total_cards": 202,
+     "examples": [
+      "Adrestia",
+      "Adventurer's Airship",
+      "Aerial Surveyor"
+     ],
+     "verified_at": "2026-12-15T20:35:54Z",
+     "purpose": "Vehicles"
+    },
+    {
+     "role": "payoff",
+     "q": "(o:\"vehicles you control\" or o:\"whenever a vehicle\" or o:\"becomes crewed\" or o:\"crews a vehicle\") f:commander id<={CI}",
+     "verified_total_cards": 39,
+     "examples": [
+      "Ad\u00e9wal\u00e9, Breaker of Chains",
+      "Aeronaut Admiral",
+      "Arcee, Sharpshooter // Arcee, Acrobatic Coupe"
+     ],
+     "verified_at": "2026-12-15T20:31:27Z",
+     "purpose": "Vehicle/crew payoffs"
+    },
+    {
+     "role": "enabler",
+     "q": "o:\"crew\" -t:vehicle f:commander id<={CI}",
+     "verified_total_cards": 36,
+     "examples": [
+      "Astor, Bearer of Blades",
+      "Back on Track",
+      "Balthier and Fran"
+     ],
+     "verified_at": "2026-12-15T20:31:27Z",
+     "purpose": "Non-vehicle crew helpers"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
+   ],
+   "source_part": "C"
+  },
+  {
+   "id": "sagas",
+   "name": "Sagas",
+   "aliases": [
+    "lore counters",
+    "saga matters"
+   ],
+   "commander_signals": [
+    {
+     "regex": "sagas?|lore counters?",
+     "weight": 0.9,
+     "note": "EST weight; INFERRED example: Tom Bombadil/Satsuki",
+     "field": "oracle"
+    },
+    {
+     "regex": "chapter abilit",
+     "weight": 0.8,
+     "note": "EST weight; INFERRED example: chapter triggers",
+     "field": "oracle"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "type_line",
+     "pattern": "Saga",
+     "threshold_est": 10,
+     "weight": 0.9
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "lore counter|chapter",
+     "threshold_est": 3,
+     "weight": 0.3
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "enchantress (Part A) co-fires; sagas primary when commander names sagas/lore counters (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "t:saga f:commander id<={CI}",
+     "verified_total_cards": 237,
+     "examples": [
+      "Age of Ultron",
+      "Ajani Fells the Godsire",
+      "All Good Things..."
+     ],
+     "verified_at": "2026-12-15T20:35:54Z",
+     "purpose": "Sagas"
+    },
+    {
+     "role": "payoff",
+     "q": "o:\"lore counter\" -t:saga f:commander id<={CI}",
+     "verified_total_cards": 11,
+     "examples": [
+      "Chong and Lily, Nomads",
+      "Clash of the Eikons",
+      "Garnet, Princess of Alexandria"
+     ],
+     "verified_at": "2026-12-15T20:31:32Z",
+     "purpose": "Lore counter / saga payoffs"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
+   ],
+   "source_part": "C"
+  },
+  {
+   "id": "energy",
+   "name": "Energy",
+   "aliases": [
+    "{E}",
+    "energy counters"
+   ],
+   "commander_signals": [
+    {
+     "regex": "\\{E\\}|energy counters?",
+     "weight": 0.9,
+     "note": "EST weight; INFERRED example: commander produces or spends energy ({E})",
+     "field": "oracle"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "\\{E\\}",
+     "threshold_est": 12,
+     "weight": 0.9
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "Distinct mechanic; little overlap with other themes (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "o:\"you get {E}\" f:commander id<={CI}",
+     "verified_total_cards": 116,
+     "examples": [
+      "Aether Chaser",
+      "Aethergeode Miner",
+      "Aether Herder"
+     ],
+     "verified_at": "2026-12-15T20:35:55Z",
+     "purpose": "Energy producers"
+    },
+    {
+     "role": "payoff",
+     "q": "o:\"pay {E}\" f:commander id<={CI}",
+     "verified_total_cards": 84,
+     "examples": [
+      "Aether Chaser",
+      "Aethergeode Miner",
+      "Aether Herder"
+     ],
+     "verified_at": "2026-12-15T20:34:34Z",
+     "purpose": "Energy spenders"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
+   ],
+   "source_part": "C"
+  },
+  {
+   "id": "monarch_initiative",
+   "name": "Monarch / Initiative / Dungeons",
+   "aliases": [
+    "monarch",
+    "initiative",
+    "venture",
+    "dungeon"
+   ],
+   "commander_signals": [
+    {
+     "regex": "(become|you're|you are|is) the monarch",
+     "weight": 0.9,
+     "note": "EST weight; INFERRED example: monarch",
+     "field": "oracle"
+    },
+    {
+     "regex": "take the initiative|have the initiative",
+     "weight": 0.9,
+     "note": "EST weight; INFERRED example: initiative",
+     "field": "oracle"
+    },
+    {
+     "regex": "venture into the dungeon|complete(d)? a dungeon",
+     "weight": 0.8,
+     "note": "EST weight; INFERRED example: dungeons",
+     "field": "oracle"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "the monarch",
+     "threshold_est": 3,
+     "weight": 0.6
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "the initiative|venture into the dungeon|completed? a dungeon",
+     "threshold_est": 3,
+     "weight": 0.6
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "group_hug (other part) may co-fire for monarch handouts; combat (other part) for protecting the crown (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "o:\"become the monarch\" f:commander id<={CI}",
+     "verified_total_cards": 58,
+     "examples": [
+      "Aragorn, King of Gondor",
+      "Archivist of Gondor",
+      "Archon of Coronation"
+     ],
+     "verified_at": "2026-12-15T20:34:35Z",
+     "purpose": "Monarch makers"
+    },
+    {
+     "role": "enabler",
+     "q": "o:\"take the initiative\" f:commander id<={CI}",
+     "verified_total_cards": 23,
+     "examples": [
+      "Aarakocra Sneak",
+      "Avenging Hunter",
+      "Bloodboil Sorcerer"
+     ],
+     "verified_at": "2026-12-15T20:31:37Z",
+     "purpose": "Initiative makers"
+    },
+    {
+     "role": "enabler",
+     "q": "o:\"venture into the dungeon\" f:commander id<={CI}",
+     "verified_total_cards": 38,
+     "examples": [
+      "Acererak the Archlich",
+      "Barrowin of Clan Undurr",
+      "Bar the Gate"
+     ],
+     "verified_at": "2026-12-15T20:31:37Z",
+     "purpose": "Venture cards"
+    },
+    {
+     "role": "payoff",
+     "q": "(o:\"completed a dungeon\" or o:\"you're the monarch\" or o:\"you are the monarch\") f:commander id<={CI}",
+     "verified_total_cards": 47,
+     "examples": [
+      "Aragorn, King of Gondor",
+      "Archon of Coronation",
+      "Barrowin of Clan Undurr"
+     ],
+     "verified_at": "2026-12-15T20:34:36Z",
+     "purpose": "Monarch/dungeon payoffs"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
+   ],
+   "source_part": "C"
+  },
+  {
+   "id": "lands_matter",
+   "name": "Lands Matter (non-landfall)",
+   "aliases": [
+    "extra land drops",
+    "lands from graveyard",
+    "land sacrifice",
+    "lands deck"
+   ],
+   "commander_signals": [
+    {
+     "regex": "play (an )?additional lands?|play (two|three|any number of) (additional )?lands",
+     "weight": 0.8,
+     "note": "EST weight; INFERRED example: Azusa/Aesi",
+     "field": "oracle"
+    },
+    {
+     "regex": "play lands from your graveyard|land cards? from your graveyard",
+     "weight": 0.9,
+     "note": "EST weight; INFERRED example: Lord Windgrace/Titania",
+     "field": "oracle"
+    },
+    {
+     "regex": "sacrifice a land|lands? (is|are) put into your graveyard",
+     "weight": 0.6,
+     "note": "EST weight; INFERRED example: land-sac payoffs",
+     "field": "oracle"
+    },
+    {
+     "regex": "put (a|any number of) land cards? from your hand onto the battlefield",
+     "weight": 0.6,
+     "note": "EST weight; INFERRED example: cheat lands",
+     "field": "oracle"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "additional land|play lands from your graveyard|land cards? from your graveyard",
+     "threshold_est": 6,
+     "weight": 0.7
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "sacrifice a land",
+     "threshold_est": 4,
+     "weight": 0.4
+    },
+    {
+     "type": "type_line",
+     "pattern": "Land",
+     "threshold_est": 40,
+     "weight": 0.2
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "landfall (Part A) owns 'whenever a land enters'; this theme is the extra-drop / recursion / sacrifice half. Co-fire both if signals present (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "o:\"play an additional land\" f:commander id<={CI}",
+     "verified_total_cards": 38,
+     "examples": [
+      "Aesi, Tyrant of Gyre Strait",
+      "Azusa's Many Journeys // Likeness of the Seeker",
+      "Beanstalk Wurm // Plant Beans"
+     ],
+     "verified_at": "2026-12-15T20:31:41Z",
+     "purpose": "Extra land drops"
+    },
+    {
+     "role": "payoff",
+     "q": "(o:\"play lands from your graveyard\" or o:\"land card from your graveyard\" or o:\"land cards from your graveyard\") f:commander id<={CI}",
+     "verified_total_cards": 78,
+     "examples": [
+      "Aftermath Analyst",
+      "Altanak, the Thrice-Called",
+      "Ancient Greenwarden"
+     ],
+     "verified_at": "2026-12-15T20:34:36Z",
+     "purpose": "Lands from graveyard"
+    },
+    {
+     "role": "payoff",
+     "q": "o:\"sacrifice a land\" f:commander id<={CI}",
+     "verified_total_cards": 97,
+     "examples": [
+      "Agent of Shauku",
+      "Aggressive Mining",
+      "Akki Avalanchers"
+     ],
+     "verified_at": "2026-12-15T20:34:40Z",
+     "purpose": "Land sacrifice payoffs"
+    },
+    {
+     "role": "enabler",
+     "q": "o:\"put a land card from your hand onto the battlefield\" f:commander id<={CI}",
+     "verified_total_cards": 43,
+     "examples": [
+      "Arboreal Grazer",
+      "Archaeomancer's Map",
+      "Atarka's Command"
+     ],
+     "verified_at": "2026-12-15T20:31:44Z",
+     "purpose": "Put lands from hand"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
+   ],
+   "source_part": "C"
+  },
+  {
+   "id": "big_mana_ramp",
+   "name": "Big Mana / Ramp",
+   "aliases": [
+    "ramp",
+    "mana doubling",
+    "big stuff",
+    "eldrazi-style"
+   ],
+   "commander_signals": [
+    {
+     "regex": "(tap|tapped) for mana.{0,60}add (an additional|one additional)|twice that much",
+     "weight": 0.8,
+     "note": "EST weight; INFERRED example: mana doublers on commander",
+     "field": "oracle"
+    },
+    {
+     "regex": "add .{0,40}for each",
+     "weight": 0.5,
+     "note": "EST weight; INFERRED example: scaling mana",
+     "field": "oracle"
+    },
+    {
+     "regex": "(mana value|converted mana cost) (\\d|seven|eight) or greater",
+     "weight": 0.6,
+     "note": "EST weight; INFERRED example: big-spell payoff",
+     "field": "oracle"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "search your library for .{0,40}lands?.{0,60}onto the battlefield",
+     "threshold_est": 8,
+     "weight": 0.6
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "\\{T\\}: add",
+     "threshold_est": 14,
+     "weight": 0.4
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "additional .{0,20}mana|twice that much mana|adds? an additional",
+     "threshold_est": 2,
+     "weight": 0.3
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "Very common background signal in any green deck; recommender should only rank it primary if commander matches or deck has many cards with mana value >= 7 (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "otag:mana-doubler f:commander id<={CI}",
+     "verified_total_cards": 55,
+     "examples": [
+      "Autumn Willow, Harmony",
+      "Badgermole Cub",
+      "Barbflare Gremlin"
+     ],
+     "verified_at": "2026-12-15T20:34:40Z",
+     "purpose": "Mana doublers (otag)"
+    },
+    {
+     "role": "enabler",
+     "q": "otag:ramp t:sorcery f:commander id<={CI}",
+     "verified_total_cards": 264,
+     "examples": [
+      "Aminatou's Augury",
+      "Animist's Awakening",
+      "Apex of Power"
+     ],
+     "verified_at": "2026-12-15T20:35:56Z",
+     "purpose": "Ramp sorceries (otag)"
+    },
+    {
+     "role": "payoff",
+     "q": "t:creature mv>=8 f:commander id<={CI}",
+     "verified_total_cards": 335,
+     "examples": [
+      "Abomination, World Ravager",
+      "Absolute Virtue",
+      "Abundant Maw"
+     ],
+     "verified_at": "2026-12-15T20:35:57Z",
+     "purpose": "Big creatures to ramp into"
+    },
+    {
+     "role": "enabler",
+     "q": "o:\"search your library for\" o:\"land\" o:\"onto the battlefield\" t:sorcery f:commander id<={CI}",
+     "verified_total_cards": 74,
+     "examples": [
+      "Beanstalk Giant // Fertile Footsteps",
+      "Beneath the Sands",
+      "Boundless Realms"
+     ],
+     "verified_at": "2026-12-15T20:34:44Z",
+     "purpose": "Land-fetching ramp sorceries"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time",
+    "INFERRED: otag:mana-doubler and otag:ramp are Scryfall Tagger tags; they returned live results but tag coverage can change"
+   ],
+   "source_part": "C"
+  },
+  {
+   "id": "goad",
+   "name": "Goad / Forced Combat",
+   "aliases": [
+    "goad",
+    "forced attack",
+    "politics combat",
+    "pillowfort-politics"
+   ],
+   "commander_signals": [
+    {
+     "regex": "\\bgoad",
+     "weight": 0.9,
+     "note": "EST weight; INFERRED example: Karazikar/Kardur",
+     "field": "oracle"
+    },
+    {
+     "regex": "attacks? (one of your opponents|a player other than you)|goaded",
+     "weight": 0.7,
+     "note": "EST weight; INFERRED example: goad payoffs",
+     "field": "oracle"
+    },
+    {
+     "regex": "attacks each combat if able",
+     "weight": 0.4,
+     "note": "EST weight; INFERRED example: forced attacks",
+     "field": "oracle"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "\\bgoad",
+     "threshold_est": 6,
+     "weight": 0.8
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "attacks each combat if able|attacks a player other than you",
+     "threshold_est": 3,
+     "weight": 0.3
+    },
+    {
+     "type": "keyword",
+     "pattern": "Goad",
+     "threshold_est": 3,
+     "weight": 0.57
+    }
+   ],
+   "negative_signals": [
+    {
+     "type": "note",
+     "pattern": "",
+     "penalty": 0,
+     "note": "'attacks each combat if able' as a drawback on your own creature is not goad (INFERRED)"
+    }
+   ],
+   "disambiguation": "combat (other part) owns own-attack payoffs; goad is forcing opponents to attack each other (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "o:goad f:commander id<={CI}",
+     "verified_total_cards": 88,
+     "examples": [
+      "Acquired Mutation",
+      "Agitator Ant",
+      "Alela, Cunning Conqueror"
+     ],
+     "verified_at": "2026-12-15T20:34:45Z",
+     "purpose": "Goad enablers"
+    },
+    {
+     "role": "payoff",
+     "q": "(o:goaded or o:\"attacks one of your opponents\" or o:\"attacks a player other than you\") f:commander id<={CI}",
+     "verified_total_cards": 48,
+     "examples": [
+      "Acquired Mutation",
+      "Baeloth Barrityl, Entertainer",
+      "Balefang the Unslayable"
+     ],
+     "verified_at": "2026-12-15T20:35:02Z",
+     "purpose": "Goaded/forced-attack payoffs"
+    },
+    {
+     "role": "payoff",
+     "q": "o:/attacks? each combat if able|attack a player other than you/ f:commander id<={CI}",
+     "verified_total_cards": 101,
+     "examples": [
+      "Toski, Bearer of Secrets",
+      "Kardur, Doomscourge",
+      "Alexios, Deimos of Kosmos"
+     ],
+     "verified_at": "2026-12-15T20:35:22.127026+00:00",
+     "purpose": "forced-attack cards (B's query; INFERRED payoff)"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time",
+    "MERGE: goad deduped - kept C's commander/deck signals (0.9/0.7/0.4), added B's Goad keyword deck signal, B's forced-attack query and B's negative note; dropped B's kw:goad query (near-duplicate of C's o:goad, 86 vs 88 cards)"
+   ],
+   "source_part": "C+B"
+  },
+  {
+   "id": "cascade_discover",
+   "name": "Cascade / Discover",
+   "aliases": [
+    "cascade",
+    "discover",
+    "free spells"
+   ],
+   "commander_signals": [
+    {
+     "regex": "\\bcascade|\\bdiscover",
+     "weight": 0.9,
+     "note": "EST weight; INFERRED example: Maelstrom Wanderer/Averna/Pantlaza",
+     "field": "oracle"
+    },
+    {
+     "regex": "exile cards from the top of your library until you exile a nonland card",
+     "weight": 0.6,
+     "note": "EST weight; INFERRED example: cascade-like",
+     "field": "oracle"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "keyword",
+     "pattern": "Cascade",
+     "threshold_est": 6,
+     "weight": 0.7
+    },
+    {
+     "type": "keyword",
+     "pattern": "Discover",
+     "threshold_est": 4,
+     "weight": 0.5
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "until you exile a nonland card",
+     "threshold_est": 3,
+     "weight": 0.3
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "Distinct; co-fires with big_mana_ramp when cascade off big spells (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "kw:cascade f:commander id<={CI}",
+     "verified_total_cards": 37,
+     "examples": [
+      "Annoyed Altisaur",
+      "Apex Devastator",
+      "Ardent Plea"
+     ],
+     "verified_at": "2026-12-15T20:31:50Z",
+     "purpose": "Cascade cards"
+    },
+    {
+     "role": "enabler",
+     "q": "kw:discover f:commander id<={CI}",
+     "verified_total_cards": 33,
+     "examples": [
+      "Aloy, Savior of Meridian",
+      "Ashaya's Enduring Bond",
+      "Brass's Tunnel-Grinder // Tecutlan, the Searing Rift"
+     ],
+     "verified_at": "2026-12-15T20:35:10Z",
+     "purpose": "Discover cards"
+    },
+    {
+     "role": "payoff",
+     "q": "(o:\"has cascade\" or o:\"have cascade\" or o:\"gains cascade\" or o:\"gain cascade\") f:commander id<={CI}",
+     "verified_total_cards": 16,
+     "examples": [
+      "Abaddon the Despoiler",
+      "Bigger on the Inside",
+      "Bloodbraid Marauder"
+     ],
+     "verified_at": "2026-12-15T20:35:11Z",
+     "purpose": "Cards that grant cascade"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
+   ],
+   "source_part": "C"
+  },
+  {
+   "id": "mutate",
+   "name": "Mutate",
+   "aliases": [
+    "mutate"
+   ],
+   "commander_signals": [
+    {
+     "regex": "\\bmutat",
+     "weight": 0.95,
+     "note": "EST weight; INFERRED example: Brokkos/Nethroi/Otrimi",
+     "field": "oracle"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "keyword",
+     "pattern": "Mutate",
+     "threshold_est": 10,
+     "weight": 0.9
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "Distinct mechanic (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "kw:mutate f:commander id<={CI}",
+     "verified_total_cards": 34,
+     "examples": [
+      "Archipelagore",
+      "Auspicious Starrix",
+      "Boneyard Lurker"
+     ],
+     "verified_at": "2026-12-15T20:35:13Z",
+     "purpose": "Mutate creatures"
+    },
+    {
+     "role": "payoff",
+     "q": "o:\"whenever this creature mutates\" f:commander id<={CI}",
+     "verified_total_cards": 31,
+     "examples": [
+      "Archipelagore",
+      "Auspicious Starrix",
+      "Boneyard Lurker"
+     ],
+     "verified_at": "2026-12-15T20:31:51Z",
+     "purpose": "Mutate payoffs"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
+   ],
+   "source_part": "C"
+  },
+  {
+   "id": "legends_matter",
+   "name": "Legends Matter / Historic",
+   "aliases": [
+    "legendary matters",
+    "historic",
+    "legends"
+   ],
+   "commander_signals": [
+    {
+     "regex": "legendary (spells?|creatures?|permanents?)",
+     "weight": 0.8,
+     "note": "EST weight; INFERRED example: Jodah/Kethis/Raff",
+     "field": "oracle"
+    },
+    {
+     "regex": "\\bhistoric",
+     "weight": 0.8,
+     "note": "EST weight; INFERRED example: Jhoira/Teshar",
+     "field": "oracle"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "type_line",
+     "pattern": "Legendary",
+     "threshold_est": 25,
+     "weight": 0.6
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "legendary spell|\\bhistoric",
+     "threshold_est": 4,
+     "weight": 0.5
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "Most commander decks have some legends; deck signal threshold is high to avoid false positives (EST). artifacts co-fires via historic (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "(o:\"legendary spell\" or o:\"whenever you cast a legendary\") f:commander id<={CI}",
+     "verified_total_cards": 19,
+     "examples": [
+      "Bard Class",
+      "Delighted Halfling",
+      "Gandalf the White"
+     ],
+     "verified_at": "2026-12-15T20:35:14Z",
+     "purpose": "Legendary-spell payoffs"
+    },
+    {
+     "role": "payoff",
+     "q": "o:historic f:commander id<={CI}",
+     "verified_total_cards": 58,
+     "examples": [
+      "Abstergo Entertainment",
+      "Alistair, the Brigadier",
+      "Arbaaz Mir"
+     ],
+     "verified_at": "2026-12-15T20:35:16Z",
+     "purpose": "Historic payoffs"
+    },
+    {
+     "role": "enabler",
+     "q": "t:legendary t:creature mv<=2 f:commander id<={CI}",
+     "verified_total_cards": 541,
+     "examples": [
+      "Abigale, Eloquent First-Year",
+      "Adelbert Steiner",
+      "Adric, Mathematical Genius"
+     ],
+     "verified_at": "2026-12-15T20:35:57Z",
+     "purpose": "Cheap legendary creatures"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
+   ],
+   "source_part": "C"
+  },
+  {
+   "id": "modified",
+   "name": "Modified",
+   "aliases": [
+    "modified creatures",
+    "equipped/enchanted/countered"
+   ],
+   "commander_signals": [
+    {
+     "regex": "\\bmodified",
+     "weight": 0.95,
+     "note": "EST weight; INFERRED example: commander rewards modified creatures (equipped, enchanted by your aura, or with a counter)",
+     "field": "oracle"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "\\bmodified",
+     "threshold_est": 4,
+     "weight": 0.7
+    },
+    {
+     "type": "keyword",
+     "pattern": "Backup",
+     "threshold_est": 3,
+     "weight": 0.3
+    },
+    {
+     "type": "keyword",
+     "pattern": "Bestow",
+     "threshold_est": 3,
+     "weight": 0.3
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "Overlaps voltron, counters and enchantress (Part A); modified primary only if commander says 'modified' (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "o:modified f:commander id<={CI}",
+     "verified_total_cards": 47,
+     "examples": [
+      "Akki Battle Squad",
+      "Akki Ember-Keeper",
+      "Ambitious Assault"
+     ],
+     "verified_at": "2026-12-15T20:35:21Z",
+     "purpose": "Modified payoffs"
+    },
+    {
+     "role": "enabler",
+     "q": "kw:backup f:commander id<={CI}",
+     "verified_total_cards": 25,
+     "examples": [
+      "Archpriest of Shadows",
+      "Bola Slinger",
+      "Boon-Bringer Valkyrie"
+     ],
+     "verified_at": "2026-12-15T20:31:54Z",
+     "purpose": "Backup (counters) enablers"
+    },
+    {
+     "role": "enabler",
+     "q": "kw:bestow f:commander id<={CI}",
+     "verified_total_cards": 43,
+     "examples": [
+      "Baleful Eidolon",
+      "Boon Satyr",
+      "Cavern Lampad"
+     ],
+     "verified_at": "2026-12-15T20:35:22Z",
+     "purpose": "Bestow (auras) enablers"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
+   ],
+   "source_part": "C"
+  },
+  {
+   "id": "outlaws",
+   "name": "Outlaws / Crimes",
+   "aliases": [
+    "outlaws",
+    "crime",
+    "assassins mercenaries pirates rogues warlocks"
+   ],
+   "commander_signals": [
+    {
+     "regex": "\\boutlaws?",
+     "weight": 0.9,
+     "note": "EST weight; INFERRED example: OTJ outlaw commanders",
+     "field": "oracle"
+    },
+    {
+     "regex": "commit(ted)? a crime",
+     "weight": 0.8,
+     "note": "EST weight; INFERRED example: crime payoffs",
+     "field": "oracle"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "type_line",
+     "pattern": "Assassin|Mercenary|Pirate|Rogue|Warlock",
+     "threshold_est": 15,
+     "weight": 0.7
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "\\boutlaw|commit(ted)? a crime",
+     "threshold_est": 4,
+     "weight": 0.4
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "tribal (other part) covers single-type decks; outlaws is the 5-type batch (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "payoff",
+     "q": "o:outlaw f:commander id<={CI}",
+     "verified_total_cards": 20,
+     "examples": [
+      "At Knifepoint",
+      "Back in Town",
+      "Boneyard Desecrator"
+     ],
+     "verified_at": "2026-12-15T20:31:55Z",
+     "purpose": "Outlaw payoffs"
+    },
+    {
+     "role": "enabler",
+     "q": "(t:assassin or t:mercenary or t:pirate or t:rogue or t:warlock) t:creature f:commander id<={CI}",
+     "verified_total_cards": 1226,
+     "examples": [
+      "Aarakocra Sneak",
+      "Abyssal Harvester",
+      "Abyssal Hunter"
+     ],
+     "verified_at": "2026-12-15T20:35:58Z",
+     "purpose": "Outlaw creatures (batch types)"
+    },
+    {
+     "role": "payoff",
+     "q": "(o:\"commit a crime\" or o:\"committed a crime\") f:commander id<={CI}",
+     "verified_total_cards": 26,
+     "examples": [
+      "At Knifepoint",
+      "Bandit's Haul",
+      "Blood Hustler"
+     ],
+     "verified_at": "2026-12-15T20:35:24Z",
+     "purpose": "Crime payoffs"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
+   ],
+   "source_part": "C"
+  },
+  {
+   "id": "day_night",
+   "name": "Day / Night",
+   "aliases": [
+    "daybound",
+    "nightbound",
+    "werewolves"
+   ],
+   "commander_signals": [
+    {
+     "regex": "\\bday\\b|\\bnight\\b|daybound|nightbound",
+     "weight": 0.9,
+     "note": "EST weight; INFERRED example: Tovolar/Arlinn",
+     "field": "oracle"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "keyword",
+     "pattern": "Daybound",
+     "threshold_est": 6,
+     "weight": 0.8
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "becomes? (day|night)|it's night",
+     "threshold_est": 3,
+     "weight": 0.3
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "tribal werewolf (other part) co-fires (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "kw:daybound f:commander id<={CI}",
+     "verified_total_cards": 35,
+     "examples": [
+      "Arlinn, the Pack's Hope // Arlinn, the Moon's Fury",
+      "Avabruck Caretaker // Hollowhenge Huntmaster",
+      "Ballista Watcher // Ballista Wielder"
+     ],
+     "verified_at": "2026-12-15T20:35:27Z",
+     "purpose": "Daybound cards"
+    },
+    {
+     "role": "payoff",
+     "q": "(o:\"it becomes day\" or o:\"it becomes night\" or o:\"if it's night\") f:commander id<={CI}",
+     "verified_total_cards": 16,
+     "examples": [
+      "Brimstone Vandal",
+      "Celestus Sanctifier",
+      "Component Collector"
+     ],
+     "verified_at": "2026-12-15T20:31:57Z",
+     "purpose": "Day/night payoffs"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
+   ],
+   "source_part": "C"
+  },
+  {
+   "id": "impulse_draw",
+   "name": "Impulse Draw / Cast From Exile",
+   "aliases": [
+    "impulse draw",
+    "cast from exile",
+    "exile matters"
+   ],
+   "commander_signals": [
+    {
+     "regex": "exile the top .{0,80}you may (play|cast)",
+     "weight": 0.8,
+     "note": "EST weight; INFERRED example: Prosper/Laelia",
+     "field": "oracle"
+    },
+    {
+     "regex": "cast (a spell )?from exile|from anywhere other than your hand|play a card from exile",
+     "weight": 0.9,
+     "note": "EST weight; INFERRED example: Prosper/Rocco payoffs",
+     "field": "oracle"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "exile the top .{0,80}you may (play|cast)",
+     "threshold_est": 8,
+     "weight": 0.7
+    },
+    {
+     "type": "keyword",
+     "pattern": "Foretell",
+     "threshold_est": 4,
+     "weight": 0.3
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "from exile|other than your hand",
+     "threshold_est": 4,
+     "weight": 0.3
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "top_of_library if cards are played straight off the library; theft if exiling opponents' libraries (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "o:\"exile the top\" o:\"you may play\" o:\"until\" f:commander id<={CI}",
+     "verified_total_cards": 115,
+     "examples": [
+      "Abbot of Keral Keep",
+      "Act on Impulse",
+      "Aerial Caravan"
+     ],
+     "verified_at": "2026-12-15T20:35:59Z",
+     "purpose": "Impulse draw"
+    },
+    {
+     "role": "payoff",
+     "q": "(o:\"cast a spell from exile\" or o:\"from anywhere other than your hand\" or o:\"cast from exile\") f:commander id<={CI}",
+     "verified_total_cards": 62,
+     "examples": [
+      "Advanced Reconstruction",
+      "Alex Wilder, Runaway",
+      "Antiquities on the Loose"
+     ],
+     "verified_at": "2026-12-15T20:35:30Z",
+     "purpose": "Cast-from-exile payoffs"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
+   ],
+   "source_part": "C"
+  },
+  {
+   "id": "snow",
+   "name": "Snow",
+   "aliases": [
+    "snow matters"
+   ],
+   "commander_signals": [
+    {
+     "regex": "\\{S\\}|\\bsnow\\b",
+     "weight": 0.9,
+     "note": "EST weight; INFERRED example: Jorn/Narfi",
+     "field": "oracle"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "type_line",
+     "pattern": "Snow",
+     "threshold_est": 15,
+     "weight": 0.9
+    },
+    {
+     "type": "oracle_regex",
+     "pattern": "\\{S\\}",
+     "threshold_est": 3,
+     "weight": 0.3
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "Distinct (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "t:snow -t:land f:commander id<={CI}",
+     "verified_total_cards": 80,
+     "examples": [
+      "Abominable Treefolk",
+      "Adarkar Valkyrie",
+      "Adarkar Windform"
+     ],
+     "verified_at": "2026-12-15T20:35:31Z",
+     "purpose": "Snow nonland cards"
+    },
+    {
+     "role": "payoff",
+     "q": "o:\"{S}\" f:commander id<={CI}",
+     "verified_total_cards": 43,
+     "examples": [
+      "Adarkar Windform",
+      "Ascendant Spirit",
+      "Berg Strider"
+     ],
+     "verified_at": "2026-12-15T20:35:32Z",
+     "purpose": "{S} payoffs"
+    },
+    {
+     "role": "enabler",
+     "q": "t:snow t:land f:commander id<={CI}",
+     "verified_total_cards": 27,
+     "examples": [
+      "Alpine Meadow",
+      "Arctic Flats",
+      "Arctic Treeline"
+     ],
+     "verified_at": "2026-12-15T20:32:01Z",
+     "purpose": "Snow lands"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
+   ],
+   "source_part": "C"
+  },
+  {
+   "id": "extra_turns",
+   "name": "Extra Turns",
+   "aliases": [
+    "time walk",
+    "extra turn"
+   ],
+   "commander_signals": [
+    {
+     "regex": "(take|takes) an extra turn",
+     "weight": 0.9,
+     "note": "EST weight; INFERRED example: commander grants or rewards extra turns",
+     "field": "oracle"
+    }
+   ],
+   "deck_signals": [
+    {
+     "type": "oracle_regex",
+     "pattern": "extra turn",
+     "threshold_est": 4,
+     "weight": 0.9
+    }
+   ],
+   "negative_signals": [],
+   "disambiguation": "Often bracket-restricted (extra-turn chains are a Commander Brackets concern); recommender should apply the user's bracket filter before recommending (INFERRED).",
+   "confidence_rule": "Schema default: final = clamp(0.6*commander_score + 0.4*deck_score - penalties, 0, 1); fires at >= 0.35, strong at >= 0.6 (EST). No commander match -> final = deck_score*0.8.",
+   "queries": [
+    {
+     "role": "enabler",
+     "q": "o:\"take an extra turn\" f:commander id<={CI}",
+     "verified_total_cards": 44,
+     "examples": [
+      "Alchemist's Gambit",
+      "Alrund's Epiphany",
+      "Capture of Jingzhou"
+     ],
+     "verified_at": "2026-12-15T20:36:04Z",
+     "purpose": "Extra turn spells"
+    },
+    {
+     "role": "payoff",
+     "q": "(o:\"extra turn\" -o:\"take an extra turn\") f:commander id<={CI}",
+     "verified_total_cards": 13,
+     "examples": [
+      "Beacon of Tomorrows",
+      "Emrakul, the Promised End",
+      "Eon Frolicker"
+     ],
+     "verified_at": "2026-12-15T20:36:05Z",
+     "purpose": "Other extra-turn interactions"
+    }
+   ],
+   "labels": [
+    "EST: all commander/deck signal weights and threshold_est values",
+    "INFERRED: regexes, disambiguation and example-commander notes are judgment calls, not tested on real decklists",
+    "VERIFIED: every query's verified_total_cards and examples come from live api.scryfall.com/cards/search with {CI}=wubrg on the verified_at time"
+   ],
+   "source_part": "C"
+  }
+ ],
+ "test_results": {
+  "mode": "commander_only",
+  "cutoffs": {
+   "fire": 0.5,
+   "strong": 0.75
+  },
+  "tested_at": "2026-12-15T20:46:43.748Z",
+  "summary": {
+   "commanders": 10,
+   "fired_total": 21,
+   "expected_total": 19,
+   "expected_hit": 19,
+   "recall": 1,
+   "precision": 0.9,
+   "extras": [
+    "Edgar Markov:combat",
+    "Wyleth:combat"
+   ],
+   "pre_fix_run": {
+    "false_negatives": [
+     "Kalamax:spellslinger (0.30)",
+     "Meren:graveyard_reanimator (0.30)"
+    ],
+    "false_positives": [
+     "Atraxa:lifegain 0.70",
+     "Lathril:lifegain 0.50",
+     "Tatyova:lifegain 0.50",
+     "Sythis:lifegain 0.50",
+     "Wyleth:enchantress 0.80",
+     "Meren:self_mill 0.60"
+    ],
+    "note": "Rules were patched after this first run, so the 10 commanders were used for tuning too: precision/recall above are NOT held-out. Expected themes are my own INFERRED judgement."
+   },
+   "caveat": "Commander-only mode: no decklists were scored; deck_signals are untested against real decks."
+  },
+  "commanders": [
+   {
+    "name": "Kalamax, the Stormsire",
+    "type_line": "Legendary Creature \u2014 Elemental Dinosaur",
+    "oracle_text": "Whenever you cast your first instant spell each turn, if Kalamax is tapped, copy that spell. You may choose new targets for the copy.\nWhenever you copy an instant spell, put a +1/+1 counter on Kalamax.",
+    "keywords": [],
+    "scryfall_uri": "https://scryfall.com/card/c20/9/kalamax-the-stormsire?utm_source=api",
+    "fetched_at": "2026-12-15T20:42:17.382Z",
+    "fired": [
+     {
+      "theme": "copy",
+      "score": 0.85,
+      "matched": [
+       {
+        "text": "copy that spell",
+        "weight": 0.8
+       },
+       {
+        "text": "copy",
+        "weight": 0.25
+       }
+      ]
+     },
+     {
+      "theme": "spellslinger",
+      "score": 0.69,
+      "matched": [
+       {
+        "text": "your first instant",
+        "weight": 0.55
+       },
+       {
+        "text": "Whenever you cast your first instant spell",
+        "weight": 0.3
+       }
+      ]
+     },
+     {
+      "theme": "plus_one_counters",
+      "score": 0.55,
+      "matched": [
+       {
+        "text": "+1/+1 counter",
+        "weight": 0.55
+       }
+      ]
+     }
+    ],
+    "weak": [],
+    "suppressed": [],
+    "expected_inferred": [
+     "copy",
+     "spellslinger",
+     "plus_one_counters"
+    ],
+    "expected_hit": [
+     "copy",
+     "spellslinger",
+     "plus_one_counters"
+    ],
+    "expected_missed": [],
+    "extra_fired": [],
+    "note": "spellslinger only fired after fix (first run 0.30)."
+   },
+   {
+    "name": "Atraxa, Praetors' Voice",
+    "type_line": "Legendary Creature \u2014 Phyrexian Angel Horror",
+    "oracle_text": "Flying, vigilance, deathtouch, lifelink\nAt the beginning of your end step, proliferate. (Choose any number of permanents and/or players, then give each another counter of each kind already there.)",
+    "keywords": [
+     "Deathtouch",
+     "Flying",
+     "Lifelink",
+     "Vigilance",
+     "Proliferate"
+    ],
+    "scryfall_uri": "https://scryfall.com/card/2xm/190/atraxa-praetors-voice?utm_source=api",
+    "fetched_at": "2026-12-15T20:42:17.990Z",
+    "fired": [
+     {
+      "theme": "proliferate",
+      "score": 0.99,
+      "matched": [
+       {
+        "text": "proliferate",
+        "weight": 0.9
+       },
+       {
+        "text": "Proliferate",
+        "weight": 0.9
+       }
+      ]
+     },
+     {
+      "theme": "superfriends",
+      "score": 0.57,
+      "matched": [
+       {
+        "text": "proliferate",
+        "weight": 0.57
+       }
+      ]
+     }
+    ],
+    "weak": [
+     {
+      "theme": "lifegain",
+      "score": 0.3
+     }
+    ],
+    "suppressed": [],
+    "expected_inferred": [
+     "proliferate",
+     "superfriends"
+    ],
+    "expected_hit": [
+     "proliferate",
+     "superfriends"
+    ],
+    "expected_missed": [],
+    "extra_fired": [],
+    "note": "superfriends fires from the proliferate keyword (part B design, co-fire). Lifelink alone no longer fires lifegain (0.30 weak)."
+   },
+   {
+    "name": "Edgar Markov",
+    "type_line": "Legendary Creature \u2014 Vampire Knight",
+    "oracle_text": "Eminence \u2014 Whenever you cast another Vampire spell, if Edgar is in the command zone or on the battlefield, create a 1/1 black Vampire creature token.\nFirst strike, haste\nWhenever Edgar attacks, put a +1/+1 counter on each Vampire you control.",
+    "keywords": [
+     "First strike",
+     "Haste",
+     "Eminence"
+    ],
+    "scryfall_uri": "https://scryfall.com/card/inr/234/edgar-markov?utm_source=api",
+    "fetched_at": "2026-12-15T20:42:18.590Z",
+    "fired": [
+     {
+      "theme": "tribal",
+      "score": 0.76,
+      "detected_type": "Vampire",
+      "matched": [
+       {
+        "text": "Vampire spell",
+        "weight": 0.76
+       }
+      ]
+     },
+     {
+      "theme": "combat",
+      "score": 0.57,
+      "matched": [
+       {
+        "text": "Whenever ~ attacks",
+        "weight": 0.57
+       }
+      ]
+     },
+     {
+      "theme": "plus_one_counters",
+      "score": 0.55,
+      "matched": [
+       {
+        "text": "+1/+1 counter",
+        "weight": 0.55
+       }
+      ]
+     },
+     {
+      "theme": "tokens",
+      "score": 0.5,
+      "matched": [
+       {
+        "text": "create a 1/1 black Vampire creature token",
+        "weight": 0.5
+       }
+      ]
+     }
+    ],
+    "weak": [],
+    "suppressed": [],
+    "expected_inferred": [
+     "tribal",
+     "tokens",
+     "plus_one_counters"
+    ],
+    "expected_hit": [
+     "tribal",
+     "tokens",
+     "plus_one_counters"
+    ],
+    "expected_missed": [],
+    "extra_fired": [
+     "combat"
+    ],
+    "note": "combat fires on the generic \"Whenever ~ attacks\" trigger: arguable noise. tokens is borderline (0.50)."
+   },
+   {
+    "name": "Meren of Clan Nel Toth",
+    "type_line": "Legendary Creature \u2014 Human Shaman",
+    "oracle_text": "Whenever another creature you control dies, you get an experience counter.\nAt the beginning of your end step, choose target creature card in your graveyard. If that card's mana value is less than or equal to the number of experience counters you have, return it to the battlefield. Otherwise, put it into your hand.",
+    "keywords": [],
+    "scryfall_uri": "https://scryfall.com/card/tdc/297/meren-of-clan-nel-toth?utm_source=api",
+    "fetched_at": "2026-12-15T20:42:19.191Z",
+    "fired": [
+     {
+      "theme": "graveyard_reanimator",
+      "score": 0.9,
+      "matched": [
+       {
+        "text": "in your graveyard. If that card's mana value is le",
+        "weight": 0.85
+       },
+       {
+        "text": "graveyard",
+        "weight": 0.3
+       }
+      ]
+     },
+     {
+      "theme": "aristocrats_sacrifice",
+      "score": 0.86,
+      "matched": [
+       {
+        "text": "Whenever another creature you control dies",
+        "weight": 0.8
+       },
+       {
+        "text": "dies",
+        "weight": 0.3
+       }
+      ]
+     }
+    ],
+    "weak": [],
+    "suppressed": [],
+    "expected_inferred": [
+     "graveyard_reanimator",
+     "aristocrats_sacrifice"
+    ],
+    "expected_hit": [
+     "graveyard_reanimator",
+     "aristocrats_sacrifice"
+    ],
+    "expected_missed": [],
+    "extra_fired": [],
+    "note": "graveyard_reanimator only fired after adding the two-sentence reanimation signal (first run 0.30)."
+   },
+   {
+    "name": "Korvold, Fae-Cursed King",
+    "type_line": "Legendary Creature \u2014 Dragon Noble",
+    "oracle_text": "Flying\nWhenever Korvold enters or attacks, sacrifice another permanent.\nWhenever you sacrifice a permanent, put a +1/+1 counter on Korvold and draw a card.",
+    "keywords": [
+     "Flying"
+    ],
+    "scryfall_uri": "https://scryfall.com/card/eoc/120/korvold-fae-cursed-king?utm_source=api",
+    "fetched_at": "2026-12-15T20:42:19.802Z",
+    "fired": [
+     {
+      "theme": "aristocrats_sacrifice",
+      "score": 0.9,
+      "matched": [
+       {
+        "text": "Whenever you sacrifice",
+        "weight": 0.8
+       },
+       {
+        "text": "sacrifice another",
+        "weight": 0.5
+       }
+      ]
+     },
+     {
+      "theme": "plus_one_counters",
+      "score": 0.55,
+      "matched": [
+       {
+        "text": "+1/+1 counter",
+        "weight": 0.55
+       }
+      ]
+     }
+    ],
+    "weak": [
+     {
+      "theme": "dragons",
+      "score": 0.38
+     }
+    ],
+    "suppressed": [],
+    "expected_inferred": [
+     "aristocrats_sacrifice",
+     "plus_one_counters"
+    ],
+    "expected_hit": [
+     "aristocrats_sacrifice",
+     "plus_one_counters"
+    ],
+    "expected_missed": [],
+    "extra_fired": [],
+    "note": "dragons stays weak (0.38) because Korvold is a Dragon by type line only, correctly not tribal."
+   },
+   {
+    "name": "Lathril, Blade of the Elves",
+    "type_line": "Legendary Creature \u2014 Elf Noble",
+    "oracle_text": "Menace (This creature can't be blocked except by two or more creatures.)\nWhenever Lathril deals combat damage to a player, create that many 1/1 green Elf Warrior creature tokens.\n{T}, Tap ten untapped Elves you control: Each opponent loses 10 life and you gain 10 life.",
+    "keywords": [
+     "Menace"
+    ],
+    "scryfall_uri": "https://scryfall.com/card/fdn/242/lathril-blade-of-the-elves?utm_source=api",
+    "fetched_at": "2026-12-15T20:42:20.403Z",
+    "fired": [
+     {
+      "theme": "lifedrain",
+      "score": 0.85,
+      "matched": [
+       {
+        "text": "Each opponent loses 10 life and you gain 10 life",
+        "weight": 0.75
+       },
+       {
+        "text": "and you gain 10 life",
+        "weight": 0.4
+       }
+      ]
+     },
+     {
+      "theme": "tribal",
+      "score": 0.76,
+      "detected_type": "Elf",
+      "matched": [
+       {
+        "text": "Elves you control",
+        "weight": 0.76
+       }
+      ]
+     },
+     {
+      "theme": "tokens",
+      "score": 0.5,
+      "matched": [
+       {
+        "text": "create that many 1/1 green Elf Warrior creature to",
+        "weight": 0.5
+       }
+      ]
+     }
+    ],
+    "weak": [
+     {
+      "theme": "lifegain",
+      "score": 0.4
+     },
+     {
+      "theme": "aristocrats_sacrifice",
+      "score": 0.3
+     }
+    ],
+    "suppressed": [],
+    "expected_inferred": [
+     "tribal",
+     "tokens",
+     "lifedrain"
+    ],
+    "expected_hit": [
+     "tribal",
+     "tokens",
+     "lifedrain"
+    ],
+    "expected_missed": [],
+    "extra_fired": [],
+    "note": "lifegain weak (0.40): the 10-life drain is lifedrain."
+   },
+   {
+    "name": "Tatyova, Benthic Druid",
+    "type_line": "Legendary Creature \u2014 Merfolk Druid",
+    "oracle_text": "Landfall \u2014 Whenever a land you control enters, you gain 1 life and draw a card.",
+    "keywords": [
+     "Landfall"
+    ],
+    "scryfall_uri": "https://scryfall.com/card/fdn/247/tatyova-benthic-druid?utm_source=api",
+    "fetched_at": "2026-12-15T20:42:21.035Z",
+    "fired": [
+     {
+      "theme": "landfall",
+      "score": 0.9,
+      "matched": [
+       {
+        "text": "Landfall",
+        "weight": 0.9
+       }
+      ]
+     }
+    ],
+    "weak": [
+     {
+      "theme": "lifegain",
+      "score": 0.4
+     }
+    ],
+    "suppressed": [],
+    "expected_inferred": [
+     "landfall"
+    ],
+    "expected_hit": [
+     "landfall"
+    ],
+    "expected_missed": [],
+    "extra_fired": [],
+    "note": "lifegain weak (0.40): 1-life gain per landfall; arguably a secondary theme."
+   },
+   {
+    "name": "Sythis, Harvest's Hand",
+    "type_line": "Legendary Enchantment Creature \u2014 Nymph",
+    "oracle_text": "Whenever you cast an enchantment spell, you gain 1 life and draw a card.",
+    "keywords": [],
+    "scryfall_uri": "https://scryfall.com/card/cmm/938/sythis-harvests-hand?utm_source=api",
+    "fetched_at": "2026-12-15T20:42:21.641Z",
+    "fired": [
+     {
+      "theme": "enchantress",
+      "score": 0.88,
+      "matched": [
+       {
+        "text": "Whenever you cast an enchantment",
+        "weight": 0.8
+       },
+       {
+        "text": "Enchantment",
+        "weight": 0.4
+       }
+      ]
+     }
+    ],
+    "weak": [
+     {
+      "theme": "lifegain",
+      "score": 0.4
+     }
+    ],
+    "suppressed": [],
+    "expected_inferred": [
+     "enchantress"
+    ],
+    "expected_hit": [
+     "enchantress"
+    ],
+    "expected_missed": [],
+    "extra_fired": [],
+    "note": "lifegain weak (0.40)."
+   },
+   {
+    "name": "Wyleth, Soul of Steel",
+    "type_line": "Legendary Creature \u2014 Human Warrior",
+    "oracle_text": "Trample\nWhenever Wyleth attacks, draw a card for each Aura and Equipment attached to it.",
+    "keywords": [
+     "Trample"
+    ],
+    "scryfall_uri": "https://scryfall.com/card/cmr/362/wyleth-soul-of-steel?utm_source=api",
+    "fetched_at": "2026-12-15T20:42:22.242Z",
+    "fired": [
+     {
+      "theme": "voltron_equipment_auras",
+      "score": 0.75,
+      "matched": [
+       {
+        "text": "for each Aura",
+        "weight": 0.75
+       }
+      ]
+     },
+     {
+      "theme": "combat",
+      "score": 0.57,
+      "matched": [
+       {
+        "text": "Whenever ~ attacks",
+        "weight": 0.57
+       }
+      ]
+     }
+    ],
+    "weak": [],
+    "suppressed": [],
+    "expected_inferred": [
+     "voltron_equipment_auras"
+    ],
+    "expected_hit": [
+     "voltron_equipment_auras"
+    ],
+    "expected_missed": [],
+    "extra_fired": [
+     "combat"
+    ],
+    "note": "combat fires on generic attack trigger (noise). enchantress false positive fixed (Aura/Equipment)."
+   },
+   {
+    "name": "The Ur-Dragon",
+    "type_line": "Legendary Creature \u2014 Dragon Avatar",
+    "oracle_text": "Eminence \u2014 As long as The Ur-Dragon is in the command zone or on the battlefield, other Dragon spells you cast cost {1} less to cast.\nFlying\nWhenever one or more Dragons you control attack, draw that many cards, then you may put a permanent card from your hand onto the battlefield.",
+    "keywords": [
+     "Flying",
+     "Eminence"
+    ],
+    "scryfall_uri": "https://scryfall.com/card/cmm/361/the-ur-dragon?utm_source=api",
+    "fetched_at": "2026-12-15T20:42:22.851Z",
+    "fired": [
+     {
+      "theme": "dragons",
+      "score": 0.73,
+      "matched": [
+       {
+        "text": "Dragon",
+        "weight": 0.57
+       },
+       {
+        "text": "Dragon",
+        "weight": 0.38
+       }
+      ]
+     }
+    ],
+    "weak": [],
+    "suppressed": [],
+    "expected_inferred": [
+     "dragons"
+    ],
+    "expected_hit": [
+     "dragons"
+    ],
+    "expected_missed": [],
+    "extra_fired": [],
+    "note": "tribal(Dragon) suppressed per part B rule, dragons emitted. 0.73 is just under the 0.75 strong cutoff."
+   }
+  ]
+ },
+ "gaps": [
+  "DECK-LEVEL UNTESTED: deck_signals and every threshold_est are EST and were not run against any real decklist (no Archidekt fetch in this job). Only the commander-oracle path was tested. Needs Paul's 6 evaluation decks.",
+  "TUNING OVERLAP: the 10 test commanders were also used to patch part A (6 false positives and 2 false negatives before the patch). Need a held-out commander set; expected themes are my INFERRED judgement.",
+  "WEAK QUERIES (small result sets, intentionally narrow or low-yield): artifacts:7, graveyard_reanimator:6, dragons:5, theft:3; also part C flagged x_spells payoff (15 cards), theft top-of-library (3 cards) and the extra_turns payoff query. Consider widening or dropping.",
+  "NO otag: QUERIES SHIPPED: otag:spellslinger and otag:token-generator returned 404 (no match); otag:lifegain returned 2539 and otag:sacrifice-outlet 1457 (too broad); otag:cost-reducer (304) worked but was not used. All shipped queries use oracle text, kw:, t:, is:fetchland. Re-check otags later.",
+  "PART B SHAPE DIFFERENCES: B negative_signals were free-text notes; they are kept as informational {type:\"note\", penalty:0} and are NOT executable. Tribal needs runtime support: capture group 2 validated against Scryfall /catalog/creature-types, case-sensitive match, and top-subtype counting over the deck (extension fields case_sensitive, capture_as, validate, dynamic). Tribal queries carry a {TYPE} placeholder (verified with TYPE=elf only).",
+  "NOISY THEMES: combat (part B) fires on any generic \"Whenever ~ attacks\" trigger (Edgar, Wyleth). Lifegain/lifedrain/superfriends overlap by design (co-fire).",
+  "VERIFICATION SCOPE: all 54 part A queries verified by me live; parts B and C ran their own verification, and I re-checked a sample of 15 of those 103 live: 15/15 matched exactly. Query counts drift over time; re-verify before relying on counts.",
+  "SCRYFALL RATE LIMIT: one HTTP 429 at ~10 requests/s from the shared box IP while parallel workers also queried; I used >=450 ms gaps and a 65 s backoff. A client page should cache results and keep to <=10 req/s.",
+  "NOT COVERED: partner/background/companion commanders, double-faced commanders (back-face text), multiple commanders, and color-identity filtering (use {CI}). Card name to \"~\" normalisation of the commander is INFERRED (full name, text before comma, first word).",
+  "SPEC FORMAT: Gray's spec asked for native Google Docs; per Liason's instruction these are files in the outbox only, nothing was uploaded to Drive."
+ ],
+ "fixes": [
+  "aristocrats commander signal includes dying",
+  "blink no longer matches 'triggers an additional time'",
+  "tribal type capture is lazy so Goblins matches Goblin",
+  "deck-only themes fire only when 0.8*deck >= 0.5 (applied in the scorer)",
+  "Dragon tribal is emitted as dragons, not a second tribal theme"
+ ]
+}

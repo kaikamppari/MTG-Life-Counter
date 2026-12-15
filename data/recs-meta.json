@@ -1,11 +1,11 @@
 {
- "built": "2026-12-15T20:51:32.801Z",
+ "built": "2026-12-15T21:10:50.619Z",
  "oracle_cards": "https://data.scryfall.io/oracle-cards/oracle-cards-20261215100159.jsonl.gz",
  "oracle_tags": "https://data.scryfall.io/oracle-tags/oracle-tags-20261215100031.jsonl.gz",
  "spellbook": "https://json.commanderspellbook.com/variants.json.gz",
  "cards": 31673,
- "cards_bytes": 8302795,
- "combos": 54463,
- "combos_bytes": 7537312,
+ "cards_bytes": 9685584,
+ "combos": 55852,
+ "combos_bytes": 7707030,
  "note": "Precomputed for the static page. The browser does not call Scryfall, EDHREC, or Commander Spellbook for a normal recommendation."
 }

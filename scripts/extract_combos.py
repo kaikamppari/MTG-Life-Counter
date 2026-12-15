@@ -47,9 +47,12 @@ def main():
             legal = variant.get("legalities") or {}
             if isinstance(legal, dict) and legal.get("commander") is False:
                 continue
-            if variant.get("requires"):
-                continue
+            reqs = variant.get("requires") or []
             uses = variant.get("uses") or []
+            # A named pair plus a generic outlet (sac outlet, mana rock) still
+            # blocks at Bracket 3. Other template combos are left out.
+            if reqs and not (len(uses) == 2 and strong(produces_of(variant))):
+                continue
             if not 2 <= len(uses) <= 3:
                 continue
             names = []

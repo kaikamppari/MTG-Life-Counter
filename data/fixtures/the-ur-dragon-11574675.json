@@ -1,0 +1,710 @@
+{
+ "id": "11574675",
+ "name": "Greedy The Ur-Dragon Tribal B3",
+ "url": "https://archidekt.com/decks/11574675",
+ "commanders": [
+  "The Ur-Dragon"
+ ],
+ "cards": [
+  {
+   "name": "The Ur-Dragon",
+   "qty": 1,
+   "categories": [
+    "Commander"
+   ]
+  },
+  {
+   "name": "Eureka Moment",
+   "qty": 1,
+   "categories": [
+    "Ramp & Rocks"
+   ]
+  },
+  {
+   "name": "Talisman of Curiosity",
+   "qty": 1,
+   "categories": [
+    "Ramp & Rocks"
+   ]
+  },
+  {
+   "name": "Talisman of Impulse",
+   "qty": 1,
+   "categories": [
+    "Ramp & Rocks"
+   ]
+  },
+  {
+   "name": "Dragonlord Kolaghan",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Dovin's Veto",
+   "qty": 1,
+   "categories": [
+    "Removal & Protection"
+   ]
+  },
+  {
+   "name": "Cavern-Hoard Dragon",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Ancient Silver Dragon",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Anguished Unmaking",
+   "qty": 1,
+   "categories": [
+    "Removal & Protection"
+   ]
+  },
+  {
+   "name": "Arcane Signet",
+   "qty": 1,
+   "categories": [
+    "Ramp & Rocks"
+   ]
+  },
+  {
+   "name": "Assassin's Trophy",
+   "qty": 1,
+   "categories": [
+    "Removal & Protection"
+   ]
+  },
+  {
+   "name": "Blood Crypt",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Breeding Pool",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Bring to Light",
+   "qty": 1,
+   "categories": [
+    "Tutors"
+   ]
+  },
+  {
+   "name": "Cavern of Souls",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Clifftop Retreat",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Command Tower",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Countersquall",
+   "qty": 1,
+   "categories": [
+    "Removal & Protection"
+   ]
+  },
+  {
+   "name": "Crux of Fate",
+   "qty": 1,
+   "categories": [
+    "Removal & Protection"
+   ]
+  },
+  {
+   "name": "Dragonlord Ojutai",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Dragonskull Summit",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Beledros Witherbloom",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Ancient Copper Dragon",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Dragonspeaker Shaman",
+   "qty": 1,
+   "categories": [
+    "Cost Reducers"
+   ]
+  },
+  {
+   "name": "Dromoka, the Eternal",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Dragonlord Dromoka",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Dragonlord's Servant",
+   "qty": 1,
+   "categories": [
+    "Cost Reducers"
+   ]
+  },
+  {
+   "name": "Eladamri's Call",
+   "qty": 1,
+   "categories": [
+    "Tutors"
+   ]
+  },
+  {
+   "name": "Exotic Orchard",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Farseek",
+   "qty": 1,
+   "categories": [
+    "Ramp & Rocks"
+   ]
+  },
+  {
+   "name": "Fellwar Stone",
+   "qty": 1,
+   "categories": [
+    "Ramp & Rocks"
+   ]
+  },
+  {
+   "name": "Firkraag, Cunning Instigator",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Glacial Fortress",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Godless Shrine",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Growth Spiral",
+   "qty": 1,
+   "categories": [
+    "Ramp & Rocks"
+   ]
+  },
+  {
+   "name": "Hallowed Fountain",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Haven of the Spirit Dragon",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Hinterland Harbor",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Hull Breach",
+   "qty": 1,
+   "categories": [
+    "Removal & Protection"
+   ]
+  },
+  {
+   "name": "Hunting Wilds",
+   "qty": 1,
+   "categories": [
+    "Ramp & Rocks"
+   ]
+  },
+  {
+   "name": "Indatha Triome",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Isolated Chapel",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Jetmir's Garden",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Karplusan Forest",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Ketria Triome",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Lim-D\u00fbl's Vault",
+   "qty": 1,
+   "categories": [
+    "Tutors"
+   ]
+  },
+  {
+   "name": "Llanowar Wastes",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Misty Rainforest",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Molten Collapse",
+   "qty": 1,
+   "categories": [
+    "Removal & Protection"
+   ]
+  },
+  {
+   "name": "Nature's Lore",
+   "qty": 1,
+   "categories": [
+    "Ramp & Rocks"
+   ]
+  },
+  {
+   "name": "Niv-Mizzet Reborn",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Overgrown Tomb",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Permission Denied",
+   "qty": 1,
+   "categories": [
+    "Removal & Protection"
+   ]
+  },
+  {
+   "name": "Planar Genesis",
+   "qty": 1,
+   "categories": [
+    "Ramp & Rocks"
+   ]
+  },
+  {
+   "name": "Polluted Delta",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Ranger's Path",
+   "qty": 1,
+   "categories": [
+    "Ramp & Rocks"
+   ]
+  },
+  {
+   "name": "Rootbound Crag",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Sacred Foundry",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Skyshroud Claim",
+   "qty": 1,
+   "categories": [
+    "Ramp & Rocks"
+   ]
+  },
+  {
+   "name": "Spara's Headquarters",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Steam Vents",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Stomping Ground",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Sulfur Falls",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Sunpetal Grove",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Temple Garden",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Terminate",
+   "qty": 1,
+   "categories": [
+    "Removal & Protection"
+   ]
+  },
+  {
+   "name": "Three Visits",
+   "qty": 1,
+   "categories": [
+    "Ramp & Rocks"
+   ]
+  },
+  {
+   "name": "Two-Headed Hellkite",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Velomachus Lorehold",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Verdant Catacombs",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Vindicate",
+   "qty": 1,
+   "categories": [
+    "Removal & Protection"
+   ]
+  },
+  {
+   "name": "Watery Grave",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Windswept Heath",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Wooded Foothills",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Woodland Cemetery",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Yavimaya Coast",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Zagoth Triome",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Ziatora's Proving Ground",
+   "qty": 1,
+   "categories": [
+    "Land"
+   ]
+  },
+  {
+   "name": "Zurgo and Ojutai",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Scion of the Ur-Dragon",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Miirym, Sentinel Wyrm",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Sivitri, Dragon Master",
+   "qty": 1,
+   "categories": [
+    "Tutors"
+   ]
+  },
+  {
+   "name": "Niv-Mizzet, Supreme",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Nicol Bolas, the Ravager // Nicol Bolas, the Arisen",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Old Gnawbone",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Scion of Draco",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Ramos, Dragon Engine",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Primevals' Glorious Rebirth",
+   "qty": 1,
+   "categories": [
+    "Removal & Protection"
+   ]
+  },
+  {
+   "name": "Urza's Incubator",
+   "qty": 1,
+   "categories": [
+    "Cost Reducers"
+   ]
+  },
+  {
+   "name": "Klauth, Unrivaled Ancient",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Morophon, the Boundless",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Sarkhan, Soul Aflame",
+   "qty": 1,
+   "categories": [
+    "Cost Reducers"
+   ]
+  },
+  {
+   "name": "Temur Ascendancy",
+   "qty": 1,
+   "categories": [
+    "Card Draw & Filth"
+   ]
+  },
+  {
+   "name": "Rivaz of the Claw",
+   "qty": 1,
+   "categories": [
+    "Ramp & Rocks"
+   ]
+  },
+  {
+   "name": "Tiamat",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Up the Beanstalk",
+   "qty": 1,
+   "categories": [
+    "Card Draw & Filth"
+   ]
+  },
+  {
+   "name": "Niv-Mizzet, Guildpact",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  },
+  {
+   "name": "Annie Joins Up",
+   "qty": 1,
+   "categories": [
+    "Card Draw & Filth"
+   ]
+  },
+  {
+   "name": "Roaming Throne",
+   "qty": 1,
+   "categories": [
+    "Card Draw & Filth"
+   ]
+  },
+  {
+   "name": "Dragonborn Champion",
+   "qty": 1,
+   "categories": [
+    "Super Cool Dragons"
+   ]
+  }
+ ]
+}

@@ -4,6 +4,7 @@
  *
  * schema_version 1. Scores are judgment, not test-proven.
  */
+import { detectThemes, matchesFiredTheme } from "./themes.mjs";
 export const WEIGHTS = { edhrec: 0.40, role_fit: 0.22, theme: 0.16, combo: 0.08, popularity: 0.09, curve: 0.05 };
 const EDHREC_UNKNOWN = 0.30;
 export const ROLE_TARGETS = {
@@ -18,7 +19,8 @@ const ROLE_LABEL = {
   ramp: "ramp", draw: "card draw", removal: "removal", wipe: "board wipes", tutor: "tutors",
   protection: "protection", recursion: "recursion", counterspell: "counterspells",
   wincon: "win conditions", copy: "spell copy", land: "lands", fixing: "mana fixing",
-  utility_land: "utility lands",
+  utility_land: "utility lands", token_maker: "token makers", payoff: "payoffs",
+  voltron_wincon: "equipment and auras", storm: "storm",
 };
 const THEME_LABEL = {
   spell_copy: "spell copying", spell_cast_trigger: "cast triggers", cost_reduction: "spell cost reduction",
@@ -40,6 +42,12 @@ const TYPE_WORD = {
 const LAND_TARGET = 36;
 const BASIC = /^(snow-covered )?(plains|island|swamp|mountain|forest|wastes)$/i;
 const KALAMAX_KEEPERS = ["Test of Priorities", "Signal the Clans", "The Reaver Cleaver"];
+const KALAMAX_NEVER = [
+  "Nexus of Fate", "Sage of Hours", "Gift of the Viper", "Seedborn Muse", "Seasons Past",
+  "Force of Will", "Fierce Guardianship", "Mystical Tutor", "Mana Drain",
+  "Narset's Reversal", "Reverberate", "Twincast", "Increasing Vengeance",
+  "Fork", "Wild Ricochet", "Dramatic Reversal", "Return the Favor", "Prophet of Kruphix",
+];
 
 export function norm(s) {
   return String(s || "")
@@ -111,7 +119,48 @@ function syntheticBasic(name) {
   };
 }
 
-export function indexData({ cards, combos, edhrec, gameChangers, fastMana, banned, meta }) {
+function addCombo(map, combo) {
+  for (const name of combo.names) {
+    const key = norm(name);
+    let list = map.get(key);
+    if (!list) {
+      list = [];
+      map.set(key, list);
+    }
+    list.push(combo);
+    const face = norm(front(name));
+    if (face !== key) {
+      let other = map.get(face);
+      if (!other) {
+        other = [];
+        map.set(face, other);
+      }
+      other.push(combo);
+    }
+  }
+}
+
+function indexPairs(pairs) {
+  const map = new Map();
+  if (!pairs || !Array.isArray(pairs.combos) || !Array.isArray(pairs.cards)) return map;
+  const names = pairs.cards.map((row) => row[0]);
+  for (const row of pairs.combos) {
+    const idxs = row[1] || [];
+    const comboNames = idxs.map((index) => names[index]).filter(Boolean);
+    if (comboNames.length < 2) continue;
+    addCombo(map, {
+      names: comboNames,
+      produces: String(row[2] || "").split("; ").filter(Boolean),
+      pop: row[3] || 0,
+      id: row[0],
+      n: comboNames.length,
+      must: (row[7] || []).map((index) => names[index]).filter(Boolean),
+    });
+  }
+  return map;
+}
+
+export function indexData({ cards, combos, pairs, block2, edhrec, gameChangers, fastMana, banned, meta, themes, creatureTypes }) {
   const byName = new Map();
   for (const card of cards) {
     byName.set(norm(card.n), card);
@@ -119,28 +168,12 @@ export function indexData({ cards, combos, edhrec, gameChangers, fastMana, banne
     if (!byName.has(f)) byName.set(f, card);
   }
   const combosByName = new Map();
-  for (const row of combos) {
+  for (const row of combos || []) {
     const [names, produces, pop, id] = row;
-    const combo = { names, produces: produces || [], pop: pop || 0, id, n: names.length };
-    for (const name of names) {
-      const key = norm(name);
-      let list = combosByName.get(key);
-      if (!list) {
-        list = [];
-        combosByName.set(key, list);
-      }
-      list.push(combo);
-      const fk = norm(front(name));
-      if (fk !== key) {
-        let list2 = combosByName.get(fk);
-        if (!list2) {
-          list2 = [];
-          combosByName.set(fk, list2);
-        }
-        list2.push(combo);
-      }
-    }
+    addCombo(combosByName, { names, produces: produces || [], pop: pop || 0, id, n: names.length });
   }
+  const pairsByName = indexPairs(pairs);
+  const block = indexBlock2(block2);
   const edhBy = new Map();
   if (edhrec && edhrec.cards) {
     for (const row of edhrec.cards) {
@@ -165,7 +198,10 @@ export function indexData({ cards, combos, edhrec, gameChangers, fastMana, banne
     ban.add(norm(name));
     ban.add(norm(front(name)));
   }
-  return { cards, byName, combosByName, edhrec: edhrec || null, edhBy, gc, fast, ban, meta: meta || {} };
+  return {
+    cards, byName, combosByName, pairsByName, blockByName: block.byName, blockRows: block.rows, edhrec: edhrec || null, edhBy, gc, fast, ban, meta: meta || {},
+    themes: themes || [], creatureTypes: creatureTypes || [],
+  };
 }
 
 function lookup(db, name) {
@@ -173,6 +209,63 @@ function lookup(db, name) {
 }
 function deckHas(names, name) {
   return names.has(norm(name)) || names.has(norm(front(name)));
+}
+const BLOCK_HARD = 1 | 4 | 32;
+const BLOCK_TEMPLATE = 16;
+
+function cardBlob(card) {
+  return norm([card.n, card.t, card.ot, ...(card.kw || []), ...(card.m || [])].filter(Boolean).join(" "));
+}
+
+function meetsReqPart(card, part) {
+  const blob = cardBlob(card);
+  const phrase = norm(part);
+  if (!phrase) return false;
+  if (/persist|undying/.test(phrase)) {
+    if (/creature/.test(phrase) && !/\bcreature\b/.test(blob)) return false;
+    if (/green/.test(phrase) && !(card.ci || "").includes("G")) return false;
+    const persist = /\bpersist\b/.test(blob);
+    const undying = /\bundying\b/.test(blob);
+    if (/persist or undying|undying or persist/.test(phrase)) return persist || undying;
+    if (/persist/.test(phrase) && /undying/.test(phrase)) return persist && undying;
+    if (/persist/.test(phrase)) return persist;
+    return undying;
+  }
+  if (/extra turn/.test(phrase)) return (card.m || []).includes("extra_turn");
+  return false;
+}
+
+function deckMeetsReq(req, rows) {
+  if (!req) return true;
+  return req.split(/\s+\+\s+/).every((part) => rows.some((card) => meetsReqPart(card, part)));
+}
+
+function indexBlock2(block2) {
+  const byName = new Map();
+  const rows = [];
+  if (!block2 || !Array.isArray(block2.rows) || !Array.isArray(block2.cards)) return { byName, rows };
+  const names = block2.cards.map((card) => card[0]);
+  const push = (name, entry) => {
+    for (const key of [norm(name), norm(front(name))]) {
+      if (!key) continue;
+      let list = byName.get(key);
+      if (!list) {
+        list = [];
+        byName.set(key, list);
+      }
+      list.push(entry);
+    }
+  };
+  for (const row of block2.rows) {
+    const a = names[row[0]];
+    const b = names[row[1]];
+    if (!a || !b) continue;
+    const item = { a, b, result: row[2] || "", flags: row[3] || 0, id: row[4], req: row[5] || "" };
+    rows.push(item);
+    push(a, { other: b, result: item.result, flags: item.flags, id: item.id, req: item.req });
+    push(b, { other: a, result: item.result, flags: item.flags, id: item.id, req: item.req });
+  }
+  return { byName, rows };
 }
 function isGc(db, card) {
   return !!(card && (card.gc || db.gc.has(norm(card.n)) || db.gc.has(norm(front(card.n)))));
@@ -210,9 +303,10 @@ function bracketCaps(bracket) {
 
 export function detectBracket(summary) {
   if (!summary) return 3;
+  // Zero Game Changers is not evidence of Bracket 2. Stay at 3 unless the deck
+  // clearly steps up: fast mana, a two-card combo, more than 3 Game Changers,
+  // chained extra turns, or mass land denial.
   if (summary.fast_mana > 0 || summary.two_card_combos > 0 || summary.game_changers > 3 || summary.extra_turns > 1 || summary.mass_land_denial > 0) return 4;
-  if (summary.game_changers > 0) return 3;
-  if (summary.game_changers === 0 && summary.fast_mana === 0 && summary.two_card_combos === 0) return 2;
   return 3;
 }
 
@@ -232,14 +326,6 @@ function leadThemes(text) {
   const out = [];
   for (const [id, label, rx] of tests) if (rx.test(text || "")) out.push({ id, label });
   return out;
-}
-
-function comboCounts(combo, leadIds) {
-  if ((combo.pop || 0) < 800) return false;
-  const blob = (combo.produces || []).join(" | ").toLowerCase();
-  if (/win the game|infinite damage|infinite lifeloss|infinite mill|infinite combat|infinite turns|each opponent loses/.test(blob)) return true;
-  if (/infinite mana|landfall/.test(blob) && leadIds && leadIds.has("landfall")) return true;
-  return false;
 }
 
 function buildReason(card, scored, ctx) {
@@ -271,6 +357,7 @@ function buildReason(card, scored, ctx) {
   if (scored.combo && scored.combo.n_cards > 2) {
     parts.push(`one card away from a combo with ${scored.combo.with.join(" + ")}`);
   }
+  if (scored.themeHit) parts.push(`fits this deck's ${scored.themeHit.name} plan`);
   if (!parts.length) return "";
   const specific = parts.some((part) => !part.startsWith("In "));
   if (!specific) return "";
@@ -278,9 +365,30 @@ function buildReason(card, scored, ctx) {
   return text.charAt(0).toUpperCase() + text.slice(1) + ".";
 }
 
-function combosFor(db, card, inDeck) {
+function blockHits(db, card, partners, deckRows) {
+  const list = (db.blockByName && (db.blockByName.get(norm(card.n)) || db.blockByName.get(norm(front(card.n))))) || [];
+  const reasons = [];
+  const warnings = [];
+  const seen = new Set();
+  for (const row of list) {
+    if ((row.flags & BLOCK_HARD) === 0) continue;
+    if (!deckHas(partners, row.other)) continue;
+    const key = String(row.id) + "|" + norm(row.other);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if ((row.flags & BLOCK_TEMPLATE) && !deckMeetsReq(row.req, deckRows)) {
+      warnings.push(`Needs ${row.req} before this combos with ${row.other}.`);
+      continue;
+    }
+    reasons.push(`Combos with ${row.other}.`);
+  }
+  return { reasons: [...new Set(reasons)], warnings: [...new Set(warnings)] };
+}
+
+function combosFor(db, card, inDeck, byName) {
   const self = new Set([norm(card.n), norm(front(card.n))]);
-  const list = db.combosByName.get(norm(card.n)) || db.combosByName.get(norm(front(card.n))) || [];
+  const table = byName || db.combosByName;
+  const list = table.get(norm(card.n)) || table.get(norm(front(card.n))) || [];
   const two = [];
   const loops = [];
   const near = [];
@@ -382,16 +490,13 @@ export function recommend(deck, db, options = {}) {
     if (row.x) disagree.push(row.n);
   }
 
+  const deckRows = allRows;
   let twoInDeck = 0;
-  const pairSeen = new Set();
-  for (const row of allRows) {
-    const hits = combosFor(db, row, inDeck);
-    for (const hit of hits.two) {
-      const id = hit.combo.id;
-      if (pairSeen.has(id)) continue;
-      pairSeen.add(id);
-      twoInDeck += 1;
-    }
+  for (const row of db.blockRows || []) {
+    if ((row.flags & BLOCK_HARD) === 0) continue;
+    if (!deckHas(inDeck, row.a) || !deckHas(inDeck, row.b)) continue;
+    if ((row.flags & BLOCK_TEMPLATE) && !deckMeetsReq(row.req, deckRows)) continue;
+    twoInDeck += 1;
   }
 
   const summaryBits = {
@@ -405,11 +510,12 @@ export function recommend(deck, db, options = {}) {
   const bracket = options.bracket || detected;
   const caps = bracketCaps(bracket);
 
+  const jeff = detectThemes(commanders[0], mainRows.map((entry) => entry.row), db.themes || [], db.creatureTypes || []);
   const leads = leadThemes(oracle);
-  const leadIds = new Set(leads.map((item) => item.id));
+  const leadIds = new Set(leads.map((item) => item.id).concat(jeff.themes.map((theme) => theme.id)));
   const targets = Object.assign({ token_maker: 6, payoff: 3, voltron_wincon: 3, copy: 4, storm: 1, wipe: 2 }, ROLE_TARGETS);
   let landTarget = LAND_TARGET;
-  if (leadIds.has("landfall")) {
+  if (leadIds.has("landfall") || leadIds.has("lands_matter")) {
     landTarget = 40;
     targets.ramp = 12;
     targets.draw = 12;
@@ -417,23 +523,36 @@ export function recommend(deck, db, options = {}) {
     targets.wipe = 2;
     targets.payoff = 4;
   }
-  if (leadIds.has("tokens") || leadIds.has("death_trigger")) {
+  if (leadIds.has("tokens") || leadIds.has("aristocrats_sacrifice") || leadIds.has("death_trigger")) {
     targets.token_maker = 8;
     targets.wipe = 1;
     targets.payoff = 5;
   }
-  if (leadIds.has("auras") || leadIds.has("equipment")) {
+  if (leadIds.has("auras") || leadIds.has("equipment") || leadIds.has("voltron_equipment_auras")) {
     targets.voltron_wincon = 8;
     targets.protection = 2;
   }
-  if (leadIds.has("spell_copy")) {
+  const wantsCopy = leadIds.has("spell_copy") || leadIds.has("spellslinger") || leadIds.has("copy");
+  if (wantsCopy) {
     targets.copy = 6;
     targets.counterspell = 3;
+  } else {
+    targets.copy = 0;
+  }
+  if (!(leadIds.has("tokens") || leadIds.has("aristocrats_sacrifice") || leadIds.has("death_trigger"))) {
+    targets.token_maker = 0;
+  }
+  if (!(leadIds.has("auras") || leadIds.has("equipment") || leadIds.has("voltron_equipment_auras"))) {
+    targets.voltron_wincon = 0;
   }
   const gaps = {};
   for (const [role, target] of Object.entries(targets)) {
     if (role === "counterspell" && !deckIdentity.has("U")) continue;
     const have = primary[role] || 0;
+    if (!target) {
+      gaps[role] = { have, target: 0, gap: 0 };
+      continue;
+    }
     gaps[role] = { have, target, gap: Math.round(clamp((target - have) / target, -1, 1) * 1000) / 1000 };
   }
   const lands = primary.land || 0;
@@ -516,9 +635,10 @@ export function recommend(deck, db, options = {}) {
     if (fills.length) rf = fills[0].gap + 0.3 * fills.slice(1, 3).reduce((sum, fill) => sum + fill.gap, 0);
     rf = clamp(rf) * (0.35 + 0.65 * Math.max(ec || 0, pp));
     const ms = (row.m || []).filter((mech) => themeW[mech]);
-    let tw = 1;
-    for (const mech of ms) tw *= (1 - themeW[mech]);
-    let th = 1 - tw;
+    const themeHit = matchesFiredTheme(row, jeff.themes, jeff.tribalType);
+    let th = themeHit ? themeHit.weight : 0;
+    const voltronLead = (jeff.themes || []).some((theme) => theme.id === "voltron_equipment_auras" && theme.weight >= 0.5);
+    if (voltronLead && /Equipment|\bAura\b/.test(row.t || "")) th = Math.max(th, 1);
     if (constraints.instantOnly && /\bSorcery\b/.test(String(row.t).split(" — ")[0]) && !/\bInstant\b/.test(String(row.t).split(" — ")[0])) {
       th *= 0.35;
     }
@@ -527,7 +647,10 @@ export function recommend(deck, db, options = {}) {
     const found = combosFor(db, row, inDeck);
     let cs = 0;
     let comboInfo = null;
-    const pool = found.near.filter((hit) => comboCounts(hit.combo, leadIds));
+    // pairs.json is the bonus list: popular combos that win the game.
+    // The Bracket 3 block stays on the broader combos snapshot (found.two / found.loops).
+    const bonus = combosFor(db, row, inDeck, db.pairsByName);
+    const pool = [...bonus.near, ...bonus.two].filter((hit) => (hit.combo.must || []).every((name) => commanderKeys.has(norm(name)) || commanderKeys.has(norm(front(name)))));
     if (pool.length) {
       let best = null;
       for (const hit of pool) {
@@ -570,9 +693,21 @@ export function recommend(deck, db, options = {}) {
       trap = Math.min(trap, 0.45);
       trapNotes.push("This wipe hits your own creatures, and the deck goes wide.");
     }
+    if ((row.m || []).includes("feeds_opponent")) {
+      trap = Math.min(trap, 0.55);
+      trapNotes.push("Gives an opponent a body or a card.");
+    }
+    if ((row.m || []).includes("lose_if_unpaid") && row.pr !== "wincon" && row.pr !== "voltron_wincon") {
+      trap = Math.min(trap, 0.5);
+      trapNotes.push("You lose the game if the extra cost is not paid.");
+    }
+    if (constraints.instantOnly && (row.m || []).includes("top_tutor")) {
+      trap = Math.min(trap, 0.5);
+      trapNotes.push("Copying a top-of-library tutor does not put a second card in hand.");
+    }
     score *= trap;
     const mechanicThemes = ms.slice().sort((a, b) => (themeW[b] || 0) - (themeW[a] || 0));
-    const reason = buildReason(row, { e, fills, mechanicThemes, combo: comboInfo }, ctx);
+    const reason = buildReason(row, { e, fills, mechanicThemes, combo: comboInfo, themeHit }, ctx);
     return { score, comps, e, fills, mechanicThemes, tribal, combo: comboInfo, trap, trapNotes, reason, two: found.two, loops: found.loops };
   }
 
@@ -589,14 +724,18 @@ export function recommend(deck, db, options = {}) {
       reasons.push(`Fast mana: Bracket ${bracket} allows ${caps.fm}. Sol Ring is not on this list.`);
     }
     if ((row.m || []).includes("mld") && caps.noMld) reasons.push(`Mass land denial is outside Bracket ${bracket}.`);
+    if (kalamax && KALAMAX_NEVER.some((name) => norm(name) === norm(row.n) || norm(name) === norm(front(row.n)))) {
+      reasons.push("Not suggested for Kalamax.");
+    }
     if ((row.m || []).includes("extra_turn") && caps.oneExtra) {
-      if (extraNames.length >= 1) reasons.push("Extra-turn spell. The deck already has one, and this bracket doesn't chain extra turns.");
-      else warnings.push("Extra-turn spell. This bracket is one extra turn, not a chain.");
+      if (kalamax || extraNames.length >= 1 || constraints.copiesInstant) {
+        reasons.push("Extra-turn spell. This bracket does not chain extra turns, and a copy effect would take more than one.");
+      } else warnings.push("Extra-turn spell. This bracket is one extra turn, not a chain.");
     }
     if (caps.noTwoCard) {
-      for (const hit of scored.two) {
-        reasons.push(`Two-card combo with ${hit.present.join(" + ")} (${(hit.combo.produces && hit.combo.produces[0]) || "combo listed by Commander Spellbook"}).`);
-      }
+      const blocked = blockHits(db, row, inDeck, deckRows);
+      reasons.push(...blocked.reasons);
+      warnings.push(...blocked.warnings);
       for (const hit of scored.loops) {
         reasons.push(`Loop a tutor would finish with ${hit.present.join(" + ")} (${(hit.combo.produces && hit.combo.produces[0]) || "combo"}).`);
       }
@@ -618,41 +757,66 @@ export function recommend(deck, db, options = {}) {
     if ([...(card.ci || "")].some((ch) => !deckIdentity.has(ch))) continue;
     if (deckHas(inDeck, card.n)) continue;
     const scored = scoreCard(card);
-    if (!scored.reason && scored.trap !== 0 && !scored.two.length && !scored.loops.length) continue;
+    const onTheme = !!scored.themeHit;
+    if (!scored.reason && !onTheme && scored.trap !== 0 && !scored.two.length && !scored.loops.length) continue;
     passed.push({ card, scored });
   }
   passed.sort((a, b) => b.scored.score - a.scored.score || (a.card.k || 1e9) - (b.card.k || 1e9));
 
   const accepted = [];
   const gcSwapPool = [];
+  let gcAccepted = 0;
+  const acceptedNames = new Set();
+  const kalamaxNever = (card) => kalamax && KALAMAX_NEVER.some((name) => norm(name) === norm(card.n) || norm(name) === norm(front(card.n)));
   for (const item of passed) {
     if (accepted.length >= Math.max(top, 150) && excluded.length >= 60) break;
     const gateResult = gate(item.card, item.scored);
+    if (caps.noTwoCard && acceptedNames.size) {
+      const listed = blockHits(db, item.card, acceptedNames, deckRows);
+      gateResult.reasons.push(...listed.reasons.map((reason) => reason.replace(/\.$/, ", which this list would also add.")));
+      gateResult.warnings.push(...listed.warnings);
+    }
+    if (isGc(db, item.card) && !deckHas(inDeck, item.card.n) && gcNames.length + gcAccepted >= caps.gc && !gateResult.reasons.some((reason) => /Game Changer/.test(reason))) {
+      gateResult.reasons.push(`Game Changer (${gcCategory(db, item.card)}): the deck and this list already use ${gcNames.length + gcAccepted} of ${caps.gc}.`);
+    }
     if (gateResult.reasons.length) {
       const onlyCap = gateResult.reasons.every((reason) => /Game Changer/.test(reason));
-      if (onlyCap && gcNames.length >= caps.gc) {
-        gcSwapPool.push(item);
-      } else if (excluded.length < 80 && (item.scored.score >= 25 || gateResult.reasons.some((reason) => /Two-card combo|Fast mana|Loop a tutor/.test(reason)))) {
+      if (onlyCap && !kalamaxNever(item.card)) gcSwapPool.push(item);
+      else if (excluded.length < 80 && (item.scored.score >= 25 || gateResult.reasons.some((reason) => /Two-card combo|Fast mana|Loop a tutor|Not suggested for Kalamax|Extra-turn/.test(reason)))) {
         excluded.push({ name: item.card.n, score: Math.round(item.scored.score * 10) / 10, reasons: gateResult.reasons });
       }
       continue;
     }
-    if (accepted.length < 400) accepted.push({ ...item, warnings: gateResult.warnings });
+    if (accepted.length < 400) {
+      accepted.push({ ...item, warnings: gateResult.warnings });
+      acceptedNames.add(norm(item.card.n));
+      acceptedNames.add(norm(front(item.card.n)));
+      if (isGc(db, item.card)) gcAccepted += 1;
+    }
   }
   const excludedNames = new Set(excluded.map((row) => row.name));
   if (caps.noTwoCard) {
     for (const item of passed) {
-      if (!item.scored.two.length || excludedNames.has(item.card.n)) continue;
+      if (excludedNames.has(item.card.n)) continue;
       if (accepted.some((row) => row.card.n === item.card.n)) continue;
+      const hit = blockHits(db, item.card, inDeck, deckRows);
+      if (!hit.reasons.length) continue;
       excludedNames.add(item.card.n);
       excluded.push({
         name: item.card.n,
         score: Math.round(item.scored.score * 10) / 10,
-        reasons: item.scored.two.map((hit) => "Two-card combo with " + hit.present.join(" + ") + " (" + ((hit.combo.produces && hit.combo.produces[0]) || "Commander Spellbook") + ")."),
+        reasons: hit.reasons,
       });
     }
   }
 
+  if (gcNames.length >= caps.gc) {
+    for (const item of passed) {
+      if (!isGc(db, item.card) || deckHas(inDeck, item.card.n) || kalamaxNever(item.card)) continue;
+      const reasons = gate(item.card, item.scored).reasons;
+      if (reasons.length && reasons.every((reason) => /Game Changer/.test(reason))) gcSwapPool.push(item);
+    }
+  }
   const roleN = {};
   const chosen = [];
   const pool = accepted.slice();
@@ -745,8 +909,9 @@ export function recommend(deck, db, options = {}) {
       : `Not on the EDHREC page for ${short} (unknown, not necessarily bad)`)
       + (item.s.comps.theme < 0.1 ? "; no strong theme link" : "") + ".",
   }));
-  recs.forEach((rec, index) => {
-    if (cuts.length) rec.suggested_cut = cuts[index % cuts.length].name;
+  recs.forEach((rec) => {
+    const same = cuts.find((cut) => (cut.roles || []).includes(rec.primary_role));
+    rec.suggested_cut = (same || cuts[0] || {}).name;
   });
 
   const roleCounts = {};
@@ -775,7 +940,7 @@ export function recommend(deck, db, options = {}) {
       scryfall_flag_disagrees: disagree,
       role_counts: roleCounts,
       primary_counts: primary,
-      themes: dedupedThemes(themeW),
+      themes: jeff.themes,
       tribes: [...tribe].sort(),
       plan: planSentence(commanders[0], constraints, themeW),
     },
@@ -788,7 +953,7 @@ export function recommend(deck, db, options = {}) {
         fetched_at: db.edhrec.fetched_at,
       } : null,
       cards: "data/cards_slim.json.gz (Scryfall oracle cards + oracle tags, nightly snapshot)",
-      combos: "data/combos_slim.json.gz (Commander Spellbook bulk snapshot, 2-card combos and 3-card win loops). Live Spellbook is blocked in the browser.",
+      combos: "data/block2.json.gz is the Bracket 1–3 two-card block. data/pairs.json.gz is the combo bonus only: popular combos that win the game.",
       bracket_rules: "data/game_changers.json, fast_mana.json, banned.json (WotC Dec 14 2026)",
       roles: "data/role_rules.json with Scryfall oracle tags",
       judgment: "judgment, not test-proven",
@@ -796,8 +961,9 @@ export function recommend(deck, db, options = {}) {
     recommendations: recs,
     excluded_by_bracket_check: excluded,
     gc_swaps: gcSwapPool
+      .filter((item, index, list) => list.findIndex((other) => other.card.n === item.card.n) === index)
       .sort((a, b) => b.scored.score - a.scored.score)
-      .slice(0, 8)
+      .slice(0, 16)
       .map((item) => {
         const card = fmt(0, { ...item, warnings: [] });
         card.swap_for = gcNames.slice();

@@ -20,11 +20,16 @@ jobs:
         run: pip install ijson
       - name: Build static recommender data
         run: node scripts/build_recs_data.mjs
+      - name: Build winning combo pairs
+        run: |
+          gzip -dc "${RECS_CACHE:-/tmp/recs-src}/variants.json.gz" > /tmp/variants.json
+          python scripts/build_pairs.py --input /tmp/variants.json --out-dir data --stats /tmp/pairs_stats.json --block2
+          cat /tmp/pairs_stats.json
       - name: Commit snapshot
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/cards_slim.json.gz data/combos_slim.json.gz data/edhrec data/recs-meta.json
+          git add data/cards_slim.json.gz data/combos_slim.json.gz data/pairs.json data/pairs.json.gz data/block2.json data/block2.json.gz data/recs-meta.json
           if git diff --cached --quiet; then
             echo "No data changes"
           else

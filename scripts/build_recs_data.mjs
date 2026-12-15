@@ -8,15 +8,12 @@
  *   Scryfall oracle-cards JSONL.gz
  *   Scryfall oracle-tags JSONL.gz
  *   Commander Spellbook variants.json.gz  -> scripts/extract_combos.py
- *   json.edhrec.com for each name in data/edhrec-commanders.txt
- *
  * Writes:
  *   data/cards_slim.json.gz
  *   data/combos_slim.json.gz
- *   data/edhrec/<slug>.json
  *   data/recs-meta.json
  *
- * One EDHREC request per commander on the list. No crawl.
+ * EDHREC pages are built by tools/edhrec_slim/precompute.py, not this script.
  */
 import { createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createGunzip, gzipSync } from "node:zlib";
@@ -25,6 +22,7 @@ import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tagRoles } from "../recs/role_rules_engine.mjs";
+import { prepareThemes, cardThemeIds } from "../recs/themes.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA = join(ROOT, "data");
@@ -36,6 +34,8 @@ const TAGS_URL = process.env.RECS_TAGS_URL || "https://data.scryfall.io/oracle-t
 const SPELL_URL = process.env.RECS_SPELL_URL || "https://json.commanderspellbook.com/variants.json.gz";
 
 const rules = JSON.parse(readFileSync(join(DATA, "role_rules.json"), "utf8"));
+const themeRules = prepareThemes(JSON.parse(readFileSync(join(DATA, "themes.json"), "utf8")));
+const creatureTypes = new Set();
 const gameChangers = JSON.parse(readFileSync(join(DATA, "game_changers.json"), "utf8"));
 
 const WUBRG = "WUBRG";
@@ -53,10 +53,6 @@ function norm(s) {
 function front(s) {
   return String(s || "").split(" // ")[0].trim();
 }
-function slugify(name) {
-  return norm(name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}
-
 const gcNames = new Set();
 for (const card of gameChangers.cards) {
   gcNames.add(norm(card.name));
@@ -73,7 +69,7 @@ const MECH = [
   ["spell_cast_trigger", /whenever you cast|magecraft|whenever you cast or copy|prowess/i],
   ["cost_reduction", /spells? (you cast )?costs? \{?\d?\}? ?less|costs? \{\d\} less to cast|cost reduc/i],
   ["impulse", /exile the top[^.]{0,60}(you may (play|cast))|you may (play|cast)[^.]{0,40}(this turn|until)/i],
-  ["untap", /untap (up to )?(three|two|target|all|a|that|each)/i],
+  ["untap", /untap (?:enchanted|equipped|target|all|each|it|that|those|up to|a |an |another )/i],
   ["extra_turn", /extra turn/i],
   ["etb", /when(ever)? [^.]{0,30}enters( the battlefield)?/i],
   ["blink", /exile (target|another|up to)[^.]{0,60}(then )?return[^.]{0,40}(to the battlefield|under)/i],
@@ -100,6 +96,9 @@ const MECH = [
   ["death_trigger", /creature dying|whenever (?:a|another|one or more) creatures? (?:you control )?dies|when(?:ever)? [^.]{0,40} dies/i],
   ["auras", /enchanted creature/i],
   ["equipment", /equipped creature/i],
+  ["feeds_opponent", /that player creates|opponent creates|its controller creates|you may have (?:an opponent|target opponent) create/i],
+  ["lose_if_unpaid", /you lose the game/i],
+  ["top_tutor", /put (?:it|that card|them) on top/i],
 ];
 const TYPE_MECH = {
   is_instant: "Instant",
@@ -210,58 +209,6 @@ function loadTags(path) {
   });
 }
 
-function edhrecFromPage(page, slug) {
-  const lists = page?.container?.json_dict?.cardlists || [];
-  const by = new Map();
-  let total = 0;
-  for (const list of lists) {
-    for (const card of list.cardviews || []) {
-      const name = card.name;
-      if (!name) continue;
-      const potential = card.potential_decks || 0;
-      if (potential > total) total = potential;
-      const prev = by.get(name);
-      const row = {
-        card: name,
-        inclusion: potential ? (card.num_decks || 0) / potential : 0,
-        synergy: card.synergy || 0,
-        num_decks: card.num_decks || 0,
-        potential_decks: potential,
-        lift: card.lift == null ? null : card.lift,
-      };
-      if (!prev || row.num_decks > prev.num_decks) by.set(name, row);
-    }
-  }
-  return {
-    slug,
-    total_decks: total,
-    card_count: by.size,
-    fetched_at: new Date().toISOString(),
-    cards: [...by.values()],
-  };
-}
-
-async function fetchEdhrec() {
-  const listPath = join(DATA, "edhrec-commanders.txt");
-  const names = readFileSync(listPath, "utf8").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
-  const dir = join(DATA, "edhrec");
-  mkdirSync(dir, { recursive: true });
-  for (const name of names) {
-    const slug = slugify(name);
-    const dest = join(dir, slug + ".json");
-    const url = `https://json.edhrec.com/pages/commanders/${slug}.json`;
-    const res = await fetch(url, { headers: { "User-Agent": UA } });
-    if (!res.ok) {
-      console.warn(`EDHREC ${res.status} for ${name} (${slug}). Keeping any file already there.`);
-      continue;
-    }
-    const page = await res.json();
-    const slim = edhrecFromPage(page, slug);
-    writeFileSync(dest, JSON.stringify(slim));
-    console.log(`EDHREC ${name}: ${slim.card_count} cards, ${slim.total_decks} decks`);
-  }
-}
-
 async function buildCards(tagMap) {
   const cardsPath = join(CACHE, "oracle-cards.jsonl.gz");
   const rl = await linesOf(cardsPath);
@@ -283,6 +230,8 @@ async function buildCards(tagMap) {
     const roles = refined.r;
     const scryGc = !!card.game_changer;
     const ourGc = gcNames.has(norm(name)) || gcNames.has(norm(front(name)));
+    const subs = subtypes(tl);
+    if (/\bCreature\b/.test(tl)) for (const sub of subs) creatureTypes.add(sub);
     const row = {
       n: name,
       c: card.mana_cost || (card.card_faces && card.card_faces[0] && card.card_faces[0].mana_cost) || "",
@@ -292,14 +241,18 @@ async function buildCards(tagMap) {
       r: roles,
       pr: refined.pr,
       m: mechanics(card),
-      s: subtypes(tl),
+      s: subs,
+      th: cardThemeIds({ oracle_text: text, type_line: tl, keywords: card.keywords || [] }, themeRules),
       k: card.edhrec_rank || 0,
       gc: ourGc ? 1 : 0,
       o: card.oracle_id,
       p: card.prices && card.prices.usd ? Number(card.prices.usd) : null,
     };
     if (scryGc !== ourGc) row.x = 1;
-    if (/Legendary/.test(tl)) row.ot = text;
+    if (/Legendary/.test(tl)) {
+      row.ot = text;
+      row.kw = card.keywords || [];
+    }
     cards.push(row);
   }
   console.log(`oracle cards read ${seen}, kept ${cards.length}`);
@@ -329,7 +282,6 @@ async function main() {
   const combos = JSON.parse(readFileSync(join(CACHE, "combos_slim.json"), "utf8"));
   const rawCombos = Buffer.from(JSON.stringify(combos));
   writeFileSync(join(DATA, "combos_slim.json.gz"), gzipSync(rawCombos, { level: 9 }));
-  await fetchEdhrec();
   const meta = {
     built: new Date().toISOString(),
     oracle_cards: ORACLE_URL,
@@ -341,6 +293,7 @@ async function main() {
     combos_bytes: rawCombos.length,
     note: "Precomputed for the static page. The browser does not call Scryfall, EDHREC, or Commander Spellbook for a normal recommendation.",
   };
+  writeFileSync(join(DATA, "creature-types.json"), JSON.stringify([...creatureTypes].sort()));
   writeFileSync(join(DATA, "recs-meta.json"), JSON.stringify(meta, null, 1));
   console.log(JSON.stringify(meta, null, 1));
 }
