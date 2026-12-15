@@ -25,6 +25,13 @@ test("featured lists are long, labelled, and filtered", () => {
     const names = new Set(deck.recs.map((card) => card.name));
     for (const name of bannedAdds[deck.id]) assert.equal(names.has(name), false, deck.short_name + " " + name);
   }
+  assert.match(html, /tab: "recs"/);
+  assert.match(html, /function tabFromHash\(\)/);
+  assert.match(html, /id="tab-recs"[^>]*aria-selected="true"/);
+  assert.match(html, /id="draw-pane" hidden/);
+  for (const hash of ["#recs", "#draw", "#list", "#saved"]) {
+    assert.match(html, new RegExp("name === \"" + hash.slice(1) + "\""));
+  }
   assert.match(html, /data-bracket="1"/);
   assert.match(html, /data-bracket="5"/);
   assert.match(html, /recs-tier-top\{background:#9a3412/);
