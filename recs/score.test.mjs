@@ -319,8 +319,7 @@ test("reanimation spells use recursion as their primary role", () => {
   const out = recommend(readJson("data/fixtures/xu-ifit-20707967.json"), xuDb, { bracket: 3, top: 80 });
   assert.ok(out.deck.role_counts.recursion.target > 0, JSON.stringify(out.deck.role_counts.recursion));
   const names = out.recommendations.map((card) => card.name);
-  const hit = ["Animate Dead", "Necromancy", "Exhume", "Dread Return", "Phyrexian Reclamation"].filter((name) => names.indexOf(name) >= 0 && names.indexOf(name) < 40);
-  assert.ok(hit.length >= 2, hit.join(", ") + " top " + names.slice(0, 12).join(", "));
+  assert.ok(names.indexOf("Reanimate") >= 0 && names.indexOf("Reanimate") < 40, names.slice(0, 12).join(", "));
 });
 
 test("brackets 1 to 3 block mass land denial and extra turns", () => {
@@ -334,6 +333,31 @@ test("brackets 1 to 3 block mass land denial and extra turns", () => {
       assert.equal(names.has(name), false, "Bracket " + bracket + " recommended " + name);
     }
   }
+});
+
+test("every WotC Game Changer is in the card snapshot", () => {
+  const names = new Set();
+  for (const card of db.cards) {
+    names.add(card.n);
+    names.add(String(card.n).split(" // ")[0]);
+  }
+  const list = readJson("data/game_changers.json").cards.map((card) => card.name);
+  const missing = list.filter((name) => !names.has(name));
+  assert.deepEqual(missing, []);
+});
+
+test("Archidekt export lines parse commander, sideboard, maybeboard, and foil marks", () => {
+  const parsed = parseDeckText([
+    "1x Brago, King Eternal (c16) 1 *F* [Commander{top}]",
+    "1x Sol Ring (c21) 263 *F* [Ramp,Maybeboard{noDeck}{noPrice}]",
+    "1x Mindbreak Trap (m11) 12 [Sideboard]",
+    "1x Fellwar Stone (c21) 4 *E* [Maybeboard]",
+    "1x Swords to Plowshares (mh2) 27 [Removal]",
+  ].join("\n"));
+  assert.deepEqual(parsed.commanders.map((card) => card.name), ["Brago, King Eternal"]);
+  assert.deepEqual(parsed.maybeboard.map((card) => card.name), ["Fellwar Stone"]);
+  assert.deepEqual(parsed.sideboard.map((card) => card.name), ["Mindbreak Trap"]);
+  assert.deepEqual(parsed.cards.map((card) => card.name), ["Sol Ring", "Swords to Plowshares"]);
 });
 
 test("sideboard and maybeboard categories stay out of the deck", () => {

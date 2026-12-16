@@ -233,8 +233,6 @@ async function buildCards(tagMap) {
     const card = JSON.parse(line);
     if (SKIP_LAYOUT.has(card.layout)) continue;
     if ((card.legalities || {}).commander === "not_legal") continue;
-    const games = card.games || [];
-    if (games.length && !games.includes("paper")) continue;
     const name = card.name;
     const tl = typeLine(card);
     const text = oracleText(card);
