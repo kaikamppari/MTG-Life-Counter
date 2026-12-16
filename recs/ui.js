@@ -92,7 +92,7 @@ async function edhrecFor(commanders) {
 }
 
 function visibleRecs() {
-  if (!result) return [];
+  if (!result || !Array.isArray(result.recommendations)) return [];
   const cap = window.MTGRandom ? window.MTGRandom.getMaxPrice() : null;
   return result.recommendations.filter((card) => {
     if (role !== "all" && !(card.roles || []).includes(role) && card.primary_role !== role) return false;
@@ -429,6 +429,25 @@ function renderSide(id, title, rows, line) {
   el.appendChild(list);
 }
 
+function clearEngineResult(message, kind) {
+  result = null;
+  index = 0;
+  order = [];
+  setStatus(message, kind);
+  showCard();
+  const box = $("recs-summary");
+  if (box) {
+    box.hidden = true;
+    box.textContent = "";
+  }
+  for (const id of ["recs-swaps", "recs-excluded", "recs-cuts"]) {
+    const el = $(id);
+    if (!el) continue;
+    el.hidden = true;
+    el.innerHTML = "";
+  }
+}
+
 async function run() {
   await loadDb();
   if (!db) return;
@@ -436,11 +455,10 @@ async function run() {
   const parsed = parseDeckText(text);
   if (!parsed.commanders.length) {
     const url = ($("recs-url").value || text || "").trim();
-    if (/archidekt\.com\/decks\/\d+/.test(url)) {
-      setStatus("Archidekt does not let other websites read a deck. On the deck page, use Export and paste the text below.", "empty");
-    } else {
-      setStatus("Mark the commander with a Commander heading, or put *CMDR* on that line.", "empty");
-    }
+    const message = /archidekt\.com\/decks\/\d+/.test(url)
+      ? "Archidekt does not let other websites read a deck. On the deck page, use Export and paste the text below."
+      : "Mark the commander with a Commander heading, or put *CMDR* on that line.";
+    clearEngineResult(message, "empty");
     return;
   }
   const idMatch = ($("recs-url").value || "").match(/decks\/(\d+)/);
@@ -475,12 +493,12 @@ async function run() {
     showFeatured();
   }
   const bracket = bracketLocked ? bracketPick : undefined;
-  result = recommend(lastDeck, db, { bracket, top: 120, cuts: 5, keepers });
-  if (result.error) {
-    setStatus(result.error, "error");
-    renderSummary();
+  const scored = recommend(lastDeck, db, { bracket, top: 120, cuts: 5, keepers });
+  if (scored.error) {
+    clearEngineResult(scored.error, "error");
     return;
   }
+  result = scored;
   if (!bracketLocked) {
     document.querySelectorAll("#recs-bracket button").forEach((btn) => {
       btn.setAttribute("aria-pressed", String(Number(btn.dataset.bracket) === result.deck.bracket_detected));

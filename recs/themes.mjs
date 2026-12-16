@@ -19,7 +19,7 @@ export function prepareThemes(raw) {
       theme.commander_signals = theme.commander_signals.filter((sig) => !/additional time/.test(sig.regex));
       theme.deck_signals = theme.deck_signals.filter((sig) => !/additional time/.test(sig.pattern || ""));
       for (const sig of theme.commander_signals) {
-        if (sig.regex.startsWith("exile")) sig.regex = "exile [^.]*\\breturn (?:it|that card|those cards|them) to the battlefield";
+        if (sig.regex.startsWith("exile")) sig.regex = "exile [^.]*\\b(?:creature|permanent)s?[\\s\\S]{0,200}?\\breturns? (?:it|that card|those cards|them) to the battlefield";
       }
     }
     if (theme.id === "tribal") {
@@ -180,7 +180,7 @@ export function detectThemes(commander, deckCards, themes, creatureTypes) {
       : Math.max(0, 0.8 * deckScore - penalty);
     const cutoff = matched ? 0.45 : 0.50;
     if (final >= cutoff) {
-      fired.push({ id: theme.id, name: theme.name, weight: Math.round(final * 100) / 100 });
+      fired.push({ id: theme.id, name: theme.name, weight: Math.round(final * 100) / 100, depth: tagged / threshold });
     }
   }
   const dragon = /^dragons?$/i.test(tribalType);
@@ -195,7 +195,7 @@ export function detectThemes(commander, deckCards, themes, creatureTypes) {
   }
   const seen = new Set();
   const unique = [];
-  fired.sort((a, b) => b.weight - a.weight);
+  fired.sort((a, b) => (b.weight - a.weight) || ((b.depth || 0) - (a.depth || 0)));
   for (const theme of fired) {
     if (seen.has(theme.id)) continue;
     seen.add(theme.id);

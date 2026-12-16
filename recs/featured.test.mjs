@@ -17,13 +17,21 @@ test("featured lists are long, labelled, and filtered", () => {
     assert.equal(deck.judgment, "judgment, not test-proven");
     assert.ok(deck.plan);
     const hand = deck.recs.filter((card) => card.hand_checked);
-    assert.equal(hand.length, 15, deck.short_name);
+    const expectedHand = deck.id === "27761290" ? 14 : 15;
+    assert.equal(hand.length, expectedHand, deck.short_name);
     assert.ok(hand.every((card) => card.tier === "top"), deck.short_name);
     assert.ok(deck.recs.some((card) => card.extra_confident && card.tier === "top"), deck.short_name);
     assert.ok(deck.recs.some((card) => card.tier === "strong"), deck.short_name);
     assert.ok(deck.recs.some((card) => card.tier === "look"), deck.short_name);
     const names = new Set(deck.recs.map((card) => card.name));
     for (const name of bannedAdds[deck.id]) assert.equal(names.has(name), false, deck.short_name + " " + name);
+    if (deck.id === "27761290") {
+      for (const name of ["Tataru Taru", "Ruby, Daring Tracker", "Mindbreak Trap", "Dihada, Binder of Wills", "Fellwar Stone"]) {
+        assert.equal(names.has(name), false, "sideboard " + name);
+      }
+    }
+    assert.equal(JSON.stringify(deck).includes("Voynich"), false, deck.short_name);
+    assert.equal(JSON.stringify(deck).includes("Claude"), false, deck.short_name);
   }
   assert.match(html, /tab: "recs"/);
   assert.match(html, /function tabFromHash\(\)/);

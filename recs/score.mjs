@@ -140,7 +140,7 @@ export function parseDeckText(text) {
       /* collected below once the name is parsed */
     }
     let line = line0;
-    const isCmdr = section === "commander" || /\*CMDR\*/i.test(line);
+    let isCmdr = section === "commander" || /\*CMDR\*/i.test(line);
     line = line.replace(/\*CMDR\*/ig, " ").trim();
     const mm = line.match(/^(\d+)\s*x?\s+(.+)$/i);
     let qty = 1;
@@ -149,13 +149,26 @@ export function parseDeckText(text) {
       qty = Number(mm[1]);
       name = mm[2];
     }
+    // Archidekt's own export: "1x Sol Ring (c21) 263 *F* [Ramp,Maybeboard{noDeck}{noPrice}]".
+    // The first category decides where the card sits; "{top}" or "Commander" marks the commander.
+    let archBucket = "";
+    const brk = name.match(/\s*\[([^\]]*)\]\s*$/);
+    if (brk) {
+      const first = brk[1].split(",")[0] || "";
+      const primary = first.replace(/\{[^}]*\}/g, "").trim().toLowerCase();
+      if (primary === "sideboard") archBucket = "side";
+      else if (primary === "maybeboard" || primary === "maybe") archBucket = "maybe";
+      else if (primary === "commander" || /\{top\}/i.test(first)) isCmdr = true;
+      name = name.slice(0, brk.index).trim();
+    }
+    name = name.replace(/\s+\*[FE]\*\s*$/i, "").trim();
     const tagged = categoryTag(name);
-    let bucketName = section;
+    let bucketName = archBucket || section;
     if (tagged) {
       name = tagged.name;
       bucketName = tagged.bucket;
     }
-    name = name.replace(/\s*\([A-Za-z0-9]{2,8}\)\s*[\w*-]*\s*$/, "").split("|")[0].trim();
+    name = name.replace(/\s*\([A-Za-z0-9]{2,8}\)(?:\s+\d+)?(?:\s*[\w*-]+)?\s*$/i, "").split("|")[0].trim();
     if (!name || /^[-=]{3,}$/.test(name)) continue;
     const entry = { name, qty: qty > 0 ? qty : 1 };
     if (isCmdr && bucketName !== "side" && bucketName !== "maybe") commanders.push(entry);
@@ -861,7 +874,7 @@ export function recommend(deck, db, options = {}) {
     const ms = (row.m || []).filter((mech) => themeW[mech]);
     const themeHit = matchesFiredTheme(row, jeff.themes, jeff.tribalType);
     let th = themeHit ? themeHit.weight : 0;
-    const voltronLead = (jeff.themes || []).some((theme) => theme.id === "voltron_equipment_auras" && theme.weight >= 0.5);
+    const voltronLead = focusIds.has("voltron_equipment_auras") || focusIds.has("equipment") || focusIds.has("auras");
     if (voltronLead && /Equipment|\bAura\b/.test(row.t || "")) {
       th = Math.max(th, 1);
       if (!haveEdh && row.k && row.k <= 3500) pp = Math.max(pp, 0.62);

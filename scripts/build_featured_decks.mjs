@@ -62,15 +62,25 @@ function reviewAdds(path) {
   return adds;
 }
 
+function neutralText(value) {
+  return String(value || "")
+    .replace(/as Voynich scored it/g, "as scored")
+    .replace(/Voynich's #\d+ cut too/g, "Top cut")
+    .replace(/Voynich's #\d+ (?:add|cut)/g, "Hand-checked")
+    .replace(/Voted by [^.;]*/g, "Hand-checked")
+    .replace(/\bVoynich(?:'s)?\b/g, "the review")
+    .replace(/\bClaude\b/g, "the review");
+}
+
 function cardView(name, engineCard, extra) {
   const frontName = String(name).split(" // ")[0];
   return {
     name,
     role: extra.role || (engineCard && engineCard.primary_role) || "",
-    reason: extra.reason || (engineCard && engineCard.reason) || "Fits the deck.",
+    reason: neutralText(extra.reason || (engineCard && engineCard.reason) || "Fits the deck."),
     suggested_cut: extra.cut || (engineCard && engineCard.suggested_cut) || "",
-    cut_reason: extra.cut_reason || "",
-    price_usd: extra.price_usd != null ? extra.price_usd : (engineCard && engineCard.price_usd),
+    cut_reason: neutralText(extra.cut_reason || ""),
+    price_usd: extra.price_usd != null ? extra.price_usd : (engineCard && engineCard.price_usd != null ? engineCard.price_usd : (byName.get(norm(name)) || {}).p),
     image_url: (engineCard && engineCard.image_url) || `https://api.scryfall.com/cards/named?format=image&version=normal&exact=${encodeURIComponent(frontName)}`,
     scryfall_uri: (engineCard && engineCard.scryfall_uri) || `https://scryfall.com/search?q=${encodeURIComponent(`!"${frontName}"`)}&unique=cards`,
     hand_checked: !!extra.hand_checked,
@@ -126,7 +136,7 @@ for (const spec of specs) {
   const engine = recommend(deck, db, { bracket: spec.bracket, top: 120, cuts: 5 });
   const engineBy = new Map(engine.recommendations.map((card) => [norm(card.name), card]));
   const inDeck = new Set();
-  for (const name of deck.commanders.concat(deck.cards.map((row) => row.name))) {
+  for (const name of deck.commanders.concat(deck.cards.map((row) => row.name), deck.maybeboard, deck.sideboard)) {
     inDeck.add(norm(name));
   }
   const identity = new Set(engine.deck.color_identity || []);
@@ -195,8 +205,8 @@ for (const spec of specs) {
     commander: curated.commander,
     url: curated.url,
     bracket: spec.bracket,
-    bracket_note: curated.bracket_note || "",
-    plan: curated.plan || "",
+    bracket_note: neutralText(curated.bracket_note || ""),
+    plan: neutralText(curated.plan || ""),
     judgment: "judgment, not test-proven",
     recs,
   });
