@@ -43,12 +43,12 @@ Animar, Soul of Elements
 Tidus, Yuna's Guardian
 Ureni of the Unwritten
 Aragorn, the Uniter
-Mr. House, President and CEO
 Caesar, Legion's Emperor
-Ygra, Eater of All
+Mr. House, President and CEO
 Oloro, Ageless Ascetic
-Arcades, the Strategist
+Ygra, Eater of All
 Kinnan, Bonder Prodigy
+Arcades, the Strategist
 Wilhelt, the Rotcleaver
 Flubs, the Fool
 Breya, Etherium Shaper
@@ -88,8 +88,8 @@ Xyris, the Writhing Storm
 Ghyrson Starn, Kelermorph
 Witherbloom, the Balancer
 Eriette of the Charmed Apple
-High Perfect Morcant
 Jace, Multiverse Architect
+High Perfect Morcant
 Henzie "Toolbox" Torre
 Captain N'ghathrod
 Urtet, Remnant of Memnarch
@@ -122,8 +122,8 @@ Tovolar, Dire Overlord
 Lightning, Army of One
 Eshki, Temur's Roar
 Éowyn, Shieldmaiden
-Brago, King Eternal
 Be'lakor, the Dark Master
+Brago, King Eternal
 Lord of the Nazgûl
 Cosmic Spider-Man
 Kibo, Uktabi Prince
@@ -135,35 +135,35 @@ Doran, Besieged by Time
 Winota, Joiner of Forces
 Inalla, Archmage Ritualist
 The Scarab God
-Grand Arbiter Augustin IV
 Fire Lord Zuko
+Grand Arbiter Augustin IV
 Atreus, Impulsive Son // Kratos, Stoic Father
 Temmet, Naktamun's Will
 Captain America, First Avenger
 Eluge, the Shoreless Sea
 Satya, Aetherflux Genius
+Satoru Umezawa
 Marrow-Gnawer
 Aminatou, Veil Piercer
-Satoru Umezawa
 Marchesa, the Black Rose
 Kykar, Wind's Fury
 Prosper, Tome-Bound
+Dr. Eggman
 Sythis, Harvest's Hand
 Omnath, Locus of All
-Dr. Eggman
 Tiamat
 Zimone, Mystery Unraveler
 Rocco, Street Chef
-Najeela, the Blade-Blossom
 Doctor Doom, King of Latveria
+Najeela, the Blade-Blossom
 Golbez, Crystal Collector
 Anti-Venom, Horrifying Healer
 Azlask, the Swelling Scourge
 Shelob, Child of Ungoliant
-Storm, Force of Nature
 Celes, Rune Knight
 Yarok, the Desecrated
 Ramos, Dragon Engine
+Storm, Force of Nature
 Liesa, Shroud of Dusk
 Yurlok of Scorch Thrash
 Jon Irenicus, Shattered One
@@ -171,26 +171,26 @@ Anikthea, Hand of Erebos
 Feather, the Redeemed
 Sonic the Hedgehog
 Varina, Lich Queen
-Zedruu the Greathearted
 Tergrid, God of Fright
+Zedruu the Greathearted
 Sefris of the Hidden Ways
-Marina Vendrell
 Dina, Essence Brewer
+Marina Vendrell
 Vren, the Relentless
 Omo, Queen of Vesuva
 Tivit, Seller of Secrets
 Edward Kenway
-Zimone, Infinite Analyst
 Thranduil, the Elvenking
+Zimone, Infinite Analyst
 Trostani, Selesnya's Voice
 Yuna, Grand Summoner
-Shroofus Sproutsire
-Captain Howler, Sea Scourge
 Kraum, Ludevic's Opus // Tymna the Weaver
+Captain Howler, Sea Scourge
+Shroofus Sproutsire
 Light-Paws, Emperor's Voice
+Sheoldred, the Apocalypse
 Hylda of the Icy Crown
 Shadow the Hedgehog
-Sheoldred, the Apocalypse
 Sokka, Tenacious Tactician
 Indoraptor, the Perfect Hybrid
 Judith, Carnage Connoisseur
@@ -200,56 +200,56 @@ Hazel of the Rootbloom
 Saruman, the White Hand
 Silverquill, the Disputant
 Umbris, Fear Manifest
-Rendmaw, Creaking Nest
 Ovika, Enigma Goliath
 Prismari, the Inspiration
-Derevi, Empyrial Tactician
+Rendmaw, Creaking Nest
 Killian, Decisive Mentor
+Derevi, Empyrial Tactician
 Orvar, the All-Form
-Thalia and The Gitrog Monster
 Lorehold, the Historian
-Arahbo, Roar of the World
+Thalia and The Gitrog Monster
 Ghalta, Primal Hunger
+Arahbo, Roar of the World
 Stella Lee, Wild Card
 Infinite Guideline Station
 Veyran, Voice of Duality
 Quintorius, History Chaser
 Tinybones, Bauble Burglar
 Wolverine, Best There Is
-Alania, Divergent Storm
 Thrasios, Triton Hero // Tymna the Weaver
+Alania, Divergent Storm
 The Mindskinner
 Child of Alara
-Sliver Overlord
 Leonardo, the Balance // Michelangelo, the Heart
+Sliver Overlord
 Dihada, Binder of Wills
 Gonti, Canny Acquisitor
 Rakdos, Lord of Riots
+Katara, the Fearless
 Ziatora, the Incinerator
 Saheeli, Radiant Creator
-Katara, the Fearless
-Ketramose, the New Dawn
 Tam, the Possibility
+Ketramose, the New Dawn
 Tannuk, Steadfast Second
-Kona, Rescue Beastie
 Vraska, Soul of Stone
+Kona, Rescue Beastie
 Ob Nixilis, Captive Kingpin
 Eddie Brock
 Betor, Kin to All
-Clavileño, First of the Blessed
 Aloy, Savior of Meridian
+Clavileño, First of the Blessed
 Volo, Guide to Monsters
 Yidris, Maelstrom Wielder
 Raffine, Scheming Seer
 Vihaan, Goldwaker
-Kastral, the Windcrested
 Shiko and Narset, Unified
+Kastral, the Windcrested
 Okaun, Eye of Chaos // Zndrsplt, Eye of Wisdom
+Tannuk, Memorial Ensign
 The Gitrog Monster
 Narset, Enlightened Exile
-Tannuk, Memorial Ensign
-The Jolly Balloon Man
 Kratos, God of War
+The Jolly Balloon Man
 Rocco, Cabaretti Caterer
 Ojer Axonil, Deepest Might
 Gev, Scaled Scorch
@@ -257,17 +257,17 @@ Lord Windgrace
 Nicol Bolas, the Ravager
 Shilgengar, Sire of Famine
 Roxanne, Starfall Savant
-Jetmir, Nexus of Revels
 Omnath, Locus of Mana
 Queza, Augur of Agonies
+Jetmir, Nexus of Revels
 Bria, Riptide Rogue
 Tatyova, Benthic Druid
 Chulane, Teller of Tales
 Noctis, Prince of Lucis
 Kudo, King Among Bears
 Elsha, Threefold Master
-Norin the Wary
 Thorin, King of Durin's Folk
+Norin the Wary
 Niko, Light of Hope
 Rograkh, Son of Rohgahh // Thrasios, Triton Hero
 Tayam, Luminous Enigma
@@ -276,33 +276,33 @@ Dina, Soul Steeper
 Shalai and Hallar
 Skullbriar, the Walking Grave
 Jodah, Archmage Eternal
-Marvo, Deep Operative
 Rowan, Scion of War
+Marvo, Deep Operative
 Indominus Rex, Alpha
 Rograkh, Son of Rohgahh // Silas Renn, Seeker Adept
-Reaper King
 Cloud, Midgar Mercenary
-Hazezon, Shaper of Sand
-Phenax, God of Deception
-Bruce Banner
-Vnwxt, Verbose Host
-Tony Stark
 The Unbeatable Squirrel Girl
+Bruce Banner
+Reaper King
+Hazezon, Shaper of Sand
+Tony Stark
+Vnwxt, Verbose Host
+Phenax, God of Deception
 Toxrill, the Corrosive
 Mirko, Obsessive Theorist
 Lumra, Bellow of the Woods
-The Mycotyrant
 Gargos, Vicious Watcher
+The Mycotyrant
 Myrel, Shield of Argive
-Syr Gwyn, Hero of Ashvale
 Athreos, God of Passage
+Syr Gwyn, Hero of Ashvale
 Raggadragga, Goreguts Boss
-Dogmeat, Ever Loyal
 Minsc & Boo, Timeless Heroes
+Dogmeat, Ever Loyal
 Coram, the Undertaker
-Obeka, Brute Chronologist
-Omnath, Locus of Rage
 Raph & Mikey, Troublemakers
+Omnath, Locus of Rage
+Obeka, Brute Chronologist
 Szarel, Genesis Shepherd
 Arna Kennerüd, Skycaptain
 Codie, Vociferous Codex
@@ -312,14 +312,689 @@ Elas il-Kor, Sadistic Pilgrim
 Alexios, Deimos of Kosmos
 Finneas, Ace Archer
 Goro-Goro and Satoru
-Kalamax, the Stormsire
 Adrix and Nev, Twincasters
+Kalamax, the Stormsire
 Slimefoot and Squee
 The Infamous Cruelclaw
 Squall, SeeD Mercenary
 Kess, Dissident Mage
 Ozai, the Phoenix King
+Whtz, the Bibliophile
 Strefan, Maurer Progenitor
 Ardenn, Intrepid Archaeologist // Rograkh, Son of Rohgahh
-Whtz, the Bibliophile
 Ultima, Origin of Oblivion
+Brimaz, Blight of Oreskos
+Tifa, Martial Artist
+Smaug the Impenetrable
+Ghave, Guru of Spores
+Braids, Arisen Nightmare
+Sen Triplets
+Saskia the Unyielding
+Kellan, the Kid
+Clement, the Worrywort
+Lathiel, the Bounteous Dawn
+Grist, the Hunger Tide
+Maelstrom Wanderer
+Haldan, Avid Arcanist // Pako, Arcane Retriever
+Bristly Bill, Spine Sower
+Tuvasa the Sunlit
+Iron Man, Titan of Innovation
+Hei Bai, Forest Guardian
+The Great Goblin
+Marwyn, the Nurturer
+Gisa and Geralf
+Imotekh the Stormlord
+Elesh Norn, Mother of Machines
+Rootha, Mastering the Moment
+Breena, the Demagogue
+Kwia Vigorbloom
+Gluntch, the Bestower
+Ghoulcaller Gisa
+Shirei, Shizo's Caretaker
+Myrkul, Lord of Bones
+Clive, Ifrit's Dominant
+Xavier Sal, Infested Captain
+Beorn the Fierce
+Yennett, Cryptic Sovereign
+Mishra, Eminent One
+Morska, Undersea Sleuth
+Lynde, Cheerful Tormentor
+Ayara, First of Locthwain
+Extus, Oriq Overlord
+Admiral Brass, Unsinkable
+Ingris Stingerquill
+Ardbert, Warrior of Darkness
+Nethroi, Apex of Death
+Brigid, Clachan's Heart
+The Master of Keys
+Sméagol, Helpful Guide
+Talion, the Kindly Lord
+Sigarda, Font of Blessings
+Bilbo, Birthday Celebrant
+Kardur, Doomscourge
+Sidisi, Brood Tyrant
+Zurgo, Thunder's Decree
+Thantis, the Warweaver
+Zoraline, Cosmos Caller
+Commodore Guff
+Kiora, Sovereign of the Deep
+Ayula, Queen Among Bears
+Pramikon, Sky Rampart
+Koma, Cosmos Serpent
+Winter, Misanthropic Guide
+Jasmine Boreal of the Seven
+Jenova, Ancient Calamity
+Ral, Monsoon Mage
+Wayta, Trainer Prodigy
+Azusa, Lost but Seeking
+Bruvac the Grandiloquent
+Ellivere of the Wild Court
+Yuma, Proud Protector
+Kadena, Slinking Sorcerer
+The Gitrog, Ravenous Ride
+Jaws, Relentless Predator
+Grolnok, the Omnivore
+Ezuri, Claw of Progress
+The Ur-Sphinx
+Marisi, Breaker of the Coil
+Yawgmoth, Thran Physician
+The Beamtown Bullies
+Homer, the Hermit
+Mabel, Heir to Cragflame
+Denzilore Fatehold
+Laughing Jasper Flint
+Ruric Thar, the Unbowed
+Aerid Konstrari
+Jhoira, Weatherlight Captain
+Millicent, Restless Revenant
+Yusri, Fortune's Flame
+Kwain, Itinerant Meddler
+Slinza, the Spiked Stampede
+Peter Parker
+Eshki Dragonclaw
+Duskana, the Rage Mother
+Anowon, the Ruin Thief
+Maarika, Brutal Gladiator
+Ognis, the Dragon's Lash
+Captain America, Team Leader
+Aang, at the Crossroads
+Evereth, Viceroy of Plunder
+Karumonix, the Rat King
+The Lord of Pain
+Kambal, Profiteering Mayor
+Elenda, the Dusk Rose
+Sin, Spira's Punishment
+The Emperor of Palamecia
+Hinata, Dawn-Crowned
+Talrand, Sky Summoner
+Felothar, Dawn of the Abzan
+Prossh, Skyraider of Kher
+Aminatou, the Fateshifter
+Magar of the Magic Strings
+Niv-Mizzet, Ghost Counsel
+Ixhel, Scion of Atraxa
+Brudiclad, Telchor Engineer
+Juri, Master of the Revue
+Chishiro, the Shattered Blade
+Karador, Ghost Chieftain
+Nick Fury, Agent of S.H.I.E.L.D.
+The Reaper, King No More
+Emry, Lurker of the Loch
+Don Andres, the Renegade
+The Locust God
+Astarion, the Decadent
+The Mimeoplasm
+Niv-Mizzet, Visionary
+Zimone and Dina
+Zethi, Arcane Blademaster
+Marchesa, Dealer of Death
+Ivy, Gleeful Spellthief
+Narci, Fable Singer
+Abaddon the Despoiler
+Teval, Arbiter of Virtue
+Karametra, God of Harvests
+Aragorn, King of Gondor
+Ashling, Rekindled
+Nahiri, Forged in Fury
+Greasefang, Okiba Boss
+Riku of Many Paths
+Dr. Madison Li
+Sorin of House Markov
+Loot, the Pathfinder
+Imodane, the Pyrohammer
+Winter, Cynical Opportunist
+Uugguu, the Omniplasm
+Mr. Foxglove
+Mister Negative
+Zur, Eternal Schemer
+Slimefoot, the Stowaway
+Heliod, the Radiant Dawn
+Lathliss, Dragon Queen
+Karn, Legacy Reforged
+Tasigur, the Golden Fang
+Selvala, Heart of the Wilds
+Minn, Wily Illusionist
+Syr Konrad, the Grim
+Amalia Benavides Aguirre
+Maha, Its Feathers Night
+Nelly Borca, Impulsive Accuser
+Splinter, Radical Rat
+Kelsien, the Plague
+Delney, Streetwise Lookout
+Bre of Clan Stoutarm
+Ratadrabik of Urborg
+Blim, Comedic Genius
+Jorn, God of Winter
+Rivaz of the Claw
+Elminster
+The Destined Warrior
+Narset, Enlightened Master
+Eirdu, Carrier of Dawn
+Baral, Chief of Compliance
+Anhelo, the Painter
+Arixmethes, Slumbering Isle
+Imoti, Celebrant of Bounty
+Anzrag, the Quake-Mole
+Arthur, Marigold Knight
+Aeve, Progenitor Ooze
+Hapatra, Vizier of Poisons
+Magnus the Red
+Nine-Fingers Keene
+Ultron, Artificial Malevolence
+Toph, Hardheaded Teacher
+Quandrix, the Proof
+Gwen Stacy
+General Ferrous Rokiric
+Gisa, the Hellraiser
+Saruman of Many Colors
+Karlov of the Ghost Council
+Felix Five-Boots
+Kenessos, Priest of Thassa
+Runo Stromkirk
+Dack Fayden, Helping Hand
+Radagast of Rhosgobel
+Hamza, Guardian of Arashin
+Atarka, World Render
+Camellia, the Seedmiser
+Davros, Dalek Creator
+Averna, the Chaos Bloom
+Scion of the Ur-Dragon
+Tasha, the Witch Queen
+Miles Morales
+Codie, Ravenous Codex
+Uril, the Miststalker
+Sami, Wildcat Captain
+Jinnie Fay, Jetmir's Second
+Rat King, Verminister
+Emmara, Soul of the Accord
+Anim Pakal, Thousandth Moon
+Gonti, Night Minister
+Jarad, Golgari Lich Lord
+Yuna, Hope of Spira
+Gandalf, Party Guest
+Anje Falkenrath
+Mizzix of the Izmagnus
+Progenitus
+Rhys the Redeemed
+Aurelia, the Warleader
+Massacre Girl, Known Killer
+Olivia, Opulent Outlaw
+Vincent Valentine
+Zurgo Helmsmasher
+Owen Grady, Raptor Trainer // Blue, Loyal Raptor
+Sophia, Dogged Detective
+T'Challa, the Black Panther
+Ekthi, Contaminator Priest
+Krark, the Thumbless // Sakashima of a Thousand Faces
+Goreclaw, Terror of Qal Sisma
+Liliana, Heretical Healer
+Xantcha, Sleeper Agent
+Raphael, Fiendish Savior
+The Serpent Society
+Garth One-Eye
+Baba Lysaga, Night Witch
+Toph, Earthbending Master
+The Tenth Doctor // Rose Tyler
+Altaïr Ibn-La'Ahad
+Tatsunari, Toad Rider
+Grenzo, Dungeon Warden
+Loot, Exuberant Explorer
+Karona, False God
+Kros, Defense Contractor
+Darien, King of Kjeldor
+Syr Vondam, Sunstar Exemplar
+Jan Jansen, Chaos Crafter
+Alesha, Who Smiles at Death
+Galea, Kindler of Hope
+Tamiyo, Inquisitive Student
+Muerra, Trash Tactician
+Asmoranomardicadaistinaculdacar
+Taii Wakeen, Perfect Shot
+Sai, Master Thopterist
+Optimus Prime, Hero
+Minthara, Merciless Soul
+Megatron, Tyrant
+Zask, Skittering Swarmlord
+Solphim, Mayhem Dominus
+Ian Malcolm, Chaotician
+Noctis, Heir Apparent
+Aphelia, Viper Whisperer
+Faldorn, Dread Wolf Herald
+Lady Octopus, Inspired Inventor
+Black Waltz No. 3
+Kyler, Sigardian Emissary
+Riku of Two Reflections
+The Astonishing Ant-Man
+Heliod, Sun-Crowned
+Grub, Storied Matriarch
+Baru, Wurmspeaker
+King of the Oathbreakers
+Namor the Sub-Mariner
+Gwenom, Remorseless
+Kumena, Tyrant of Orazca
+Ghired, Mirror of the Wilds
+G'raha Tia, Scion Reborn
+Samut, the Driving Force
+Edea, Possessed Sorceress
+Bard, King of Dale
+Xu-Ifit, Osteoharmonist
+Kediss, Emberclaw Familiar // Malcolm, Keen-Eyed Navigator
+Crystal, Inhuman Princess
+Neera, Wild Mage
+Smaug the Magnificent
+Savra, Queen of the Golgari
+Nissa, Leyline Tamer
+Black Panther, Wakandan King
+Herigast, Erupting Nullkite
+Vishgraz, the Doomhive
+Kozilek, the Great Distortion
+The Council of Four
+Muddle, the Ever-Changing
+Liberty Prime, Recharged
+Ruby, Daring Tracker
+Lonis, Cryptozoologist
+Avacyn, Angel of Horror
+Slicer, Hired Muscle
+Rakdos, the Muscle
+Odric, Lunarch Marshal
+Silvar, Devourer of the Free // Trynn, Champion of Freedom
+The Borg Queen
+Jared Carthalion
+Vito, Thorn of the Dusk Rose
+Cayth, Famed Mechanist
+Galadriel of Lothlórien
+Sokrates, Athenian Teacher
+Tinybones, Trinket Thief
+Sergeant John Benton
+Braids, Conjurer Adept
+Otharri, Suns' Glory
+Mogis, God of Slaughter
+Purphoros, God of the Forge
+Rafiq of the Many
+Selvala, Explorer Returned
+Elsha of the Infinite
+Sauron, Lord of the Rings
+Emet-Selch, Unsundered
+Zacama, Primal Calamity
+Osgir, the Reconstructor
+Cazur, Ruthless Stalker // Ukkima, Stalking Shadow
+Ashling, Flame Dancer
+Leonardo da Vinci
+Galazeth Prismari
+Gavi, Nest Warden
+Plagon, Lord of the Beach
+Zenos yae Galvus
+Jhoira of the Ghitu
+Agatha of the Vile Cauldron
+Admiral Beckett Brass
+Imskir Iron-Eater
+Thrasios, Triton Hero // Yoshimaru, Ever Faithful
+Azami, Lady of Scrolls
+Heroes in a Half Shell
+Grimgrin, Corpse-Born
+Rukarumel, Biologist
+Alesha, Who Laughs at Fate
+Kruphix, God of Horizons
+Yargle and Multani
+Eriette, the Beguiler
+Will, Scion of Peace
+The Master, Multiplied
+Bumi, Unleashed
+The Cabbage Merchant
+Sliver Hivelord
+Frodo, Sauron's Bane
+Smaug, Wicked Worm
+Beledros Witherbloom
+Estrid, the Masked
+Zevlor, Elturel Exile
+Vazi, Keen Negotiator
+Gornog, the Red Reaper
+Belbe, Corrupted Observer
+Halana and Alena, Partners
+Vorinclex, Monstrous Raider
+Doran, the Siege Tower
+Carmen, Cruel Skymarcher
+Dionus, Elvish Archdruid
+Kresh the Bloodbraided
+Tetzin, Gnome Champion
+Kathril, Aspect Warper
+Niv-Mizzet Reborn
+Eris, Roar of the Storm
+River Song
+Falco Spara, Pactweaver
+Ellie, Brick Master // Joel, Resolute Survivor
+Thrasios, Triton Hero // Vial Smasher the Fierce
+Iroh, Tea Master
+Knuckles the Echidna
+Zilortha, Strength Incarnate
+Archelos, Lagoon Mystic
+Ardyn, the Usurper
+Oviya, Automech Artisan
+Teysa, Orzhov Scion
+Firesong and Sunspeaker
+Kutzil, Malamet Exemplar
+Avacyn, Angel of Hope
+Torbran, Thane of Red Fell
+Carth the Lion
+Abdel Adrian, Gorion's Ward // Candlekeep Sage
+Illuna, Apex of Wishes
+Primo, the Unbounded
+Bruenor Battlehammer
+Merry, Warden of Isengard // Pippin, Warden of Isengard
+Kolodin, Triumph Caster
+Evelyn, the Covetous
+Sovereign Okinec Ahau
+Urza, Lord Protector
+Sab-Sunen, Luxa Embodied
+Vaevictis Asmadi, the Dire
+Garnet, Princess of Alexandria
+Phelia, Exuberant Shepherd
+Rashmi and Ragavan
+Massimo, the Magician
+The Watcher in the Water
+Malik, Grim Manipulator
+Mm'menon, the Right Hand
+Kami of the Crescent Moon
+Chiss-Goria, Forge Tyrant
+Elesh Norn
+Mayael the Anima
+Rev, Tithe Extractor
+Thanos, the Mad Titan
+Bonny Pall, Clearcutter
+Kasla, the Broken Halo
+Jin-Gitaxias
+The Capitoline Triad
+Urabrask
+Myra the Magnificent
+Sephiroth, Fallen Hero
+Araumi of the Dead Tide
+The Master, Transcendent
+Mog, Moogle Warrior
+Super Shredder
+Cormela, Glamour Thief
+Neheb, the Eternal
+Loot, the Key to Everything
+Shiko, Paragon of the Way
+Niv-Mizzet, Guildpact
+Brallin, Skyshark Rider // Shabraz, the Skyshark
+Volrath, the Shapestealer
+Sokka and Suki
+Breeches, Brazen Plunderer // Malcolm, Keen-Eyed Navigator
+Yenna, Redtooth Regent
+Bjorna, Nightfall Alchemist // Wernog, Rider's Chaplain
+Graaz, Unstoppable Juggernaut
+Zimone, Paradox Sculptor
+Brion Stoutarm
+Jolene, the Plunder Queen
+Yarus, Roar of the Old Gods
+Otrimi, the Ever-Playful
+Aerith Gainsborough
+Nathan Drake, Treasure Hunter
+Kykar, Zephyr Awakener
+Hidetsugu and Kairi
+Mazirek, Kraul Death Priest
+The Howling Abomination
+Kamiz, Obscura Oculus
+Cadira, Caller of the Small
+Esix, Fractal Bloom
+Muad'Dib, Prophet Foretold
+Gix, Yawgmoth Praetor
+Commander Mustard
+Omnath, Locus of the Roil
+General Tazri
+Adeline, Resplendent Cathar
+Zurzoth, Chaos Rider
+Sephiroth, Planet's Heir
+Nikya of the Old Ways
+Balan, Wandering Knight
+Gyruda, Doom of Depths
+Chief of the Wilds
+The Ancient One
+Octavia, Living Thesis
+Lavinia, Azorius Renegade
+Orah, Skyclave Hierophant
+Chandra, Fire of Kaladesh
+Liesa, Forgotten Archangel
+Phelddagrif
+Omnath, Locus of the Void
+Vadrik, Astral Archmage
+Ashcoat of the Shadow Swarm
+Katara, Waterbending Master
+Marath, Will of the Wild
+Meria, Scholar of Antiquity
+Roon of the Hidden Realm
+Obuun, Mul Daya Ancestor
+Beluna Grandsquall
+Bruna, Light of Alabaster
+Gogo, Master of Mimicry
+Errant and Giada
+Firkraag, Cunning Instigator
+Lord Xander, the Collector
+Thurid, Mare of Destiny
+Zidane, Tantalus Thief
+Joshua, Phoenix's Dominant
+Burakos, Party Leader // Folk Hero
+Ghired, Conclave Exile
+Samwise Gamgee
+Tyvar the Bellicose
+Amy Rose
+Chainer, Nightmare Adept
+Abigale, Eloquent First-Year
+Arcum Dagsson
+Princess Irulan Corrino
+Ranar the Ever-Watchful
+Gyome, Master Chef
+Zabaz, the Glimmerwasp
+Electro, Assaulting Battery
+Damia, Sage of Stone
+Ashaya, Soul of the Wild
+Wildsear, Scouring Maw
+Xira, the Golden Sting
+Phage the Untouchable
+Edric, Spymaster of Trest
+Arahbo, the First Fang
+Six
+Círdan the Shipwright
+Sarulf, Realm Eater
+Tameshi, Reality Architect
+Valgavoth, Terror Eater
+Skithiryx, the Blight Dragon
+The Celestial Toymaker
+Wort, the Raidmother
+Gilgamesh, Master-at-Arms
+Alena, Kessig Trapper // Gilanra, Caller of Wirewood
+Cloud, Planet's Champion
+Shadrix Silverquill
+Koma, World-Eater
+The Muckslinger Gang
+Ghen, Arcanum Weaver
+Rionya, Fire Dancer
+Elda, Conjurer of Spectacle
+Mimeoplasm, Revered One
+Daretti, Scrap Savant
+Aziza, Mage Tower Captain
+Baeloth Barrityl, Entertainer // Noble Heritage
+Molecule Man
+Ruxa, Patient Professor
+Aerith, Last Ancient
+Aragorn, Hornburg Hero
+Jared Carthalion, True Heir
+Three Dog, Galaxy News DJ
+Mathas, Fiend Seeker
+Zul Ashur, Lich Lord
+Killian, Ink Duelist
+Obyra, Dreaming Duelist
+Gandalf of the Secret Fire
+Jeleva, Nephalia's Scourge
+Tana, the Bloodsower // Tymna the Weaver
+Etrata, Deadly Fugitive
+Ashnod the Uncaring
+The Most Dangerous Gamer
+Old Stickfingers
+Alaundo the Seer
+Gimbal, Gremlin Prodigy
+Trelasarra, Moon Dancer
+Balmor, Battlemage Captain
+Dargo, the Shipwrecker // Tymna the Weaver
+Yedora, Grave Gardener
+Calix, Guided by Fate
+Licia, Sanguine Tribune
+Aegar, the Freezing Flame
+Me, the Immortal
+Jenson Carthalion, Druid Exile
+Bright-Palm, Soul Awakener
+Sharuum the Hegemon
+Cecil, Dark Knight
+Tsagan, Raider Warlord
+Horde of Notions
+The Swarmlord
+The Pride of Hull Clade
+Lyse Hext
+Iroas, God of Victory
+Charix, the Raging Isle
+Lazav, Dimir Mastermind
+Malcolm, Keen-Eyed Navigator // Vial Smasher the Fierce
+Dawnsire, Sunstar Dreadnought
+Pir, Imaginative Rascal // Toothy, Imaginary Friend
+Legolas, Master Archer
+Ganax, Astral Hunter // Acolyte of Bahamut
+Dark Leo & Shredder
+Lara Croft, Tomb Raider
+Tetsuo, Imperial Champion
+Sydri, Galvanic Genius
+Treebeard, Gracious Host
+Alisaie Leveilleur // Alphinaud Leveilleur
+Elenda and Azor
+Ragavan, Nimble Pilferer
+Red Death, Shipwrecker
+Merieke Ri Berit
+Thrun, Breaker of Silence
+Borborygmos Enraged
+Preston, the Vanisher
+Thromok the Insatiable
+Mishra, Claimed by Gix
+Narset, Jeskai Waymaster
+Miles "Tails" Prower
+Elenda, Saint of Dusk
+Grist, Voracious Larva
+Vrondiss, Rage of Ancients
+Captain Sisay
+Blor the Impervious
+Sigurd, Jarl of Ravensthorpe
+Olivia Voldaren
+Gisela, Blade of Goldnight
+Horobi, Death's Wail
+Xolatoyac, the Smiling Flood
+Mondrak, Glory Dominus
+Gandalf the White
+Teysa, Opulent Oligarch
+Wort, Boggart Auntie
+Gale, Waterdeep Prodigy // Scion of Halaster
+Cynette, Jelly Drover
+Baron Helmut Zemo
+Pia Nalaar, Consul of Revival
+Svella, Ice Shaper
+Freyalise, Llanowar's Fury
+Tazri, Beacon of Unity
+Aatchik, Emerald Radian
+Balthier and Fran
+Tegwyll, Duke of Splendor
+Rona, Herald of Invasion
+Ares, God of War
+Neerdiv, Devious Diver
+The Ghoul, Gunslinger
+Olivia, Crimson Bride
+Lilah, Undefeated Slickshot
+Polukranos Reborn
+Kaust, Eyes of the Glade
+Oskar, Rubbish Reclaimer
+Zo-Zu the Punisher
+Ruhan of the Fomori
+Dion, Bahamut's Dominant
+King T'Challa
+Lurrus of the Dream-Den
+Dyadrine, Synthesis Amalgam
+Glissa, the Traitor
+Baeloth Barrityl, Entertainer // Raised by Giants
+Hogaak, Arisen Necropolis
+Zirda, the Dawnwaker
+Ellie and Alan, Paleontologists
+Ureni, the Song Unending
+Wyll, Blade of Frontiers // Sword Coast Sailor
+Greymond, Avacyn's Stalwart
+Isu the Abominable
+Xanathar, Guild Kingpin
+Y'shtola Rhul
+Commander Spock
+Ezuri, Renegade Leader
+Jhoira, Ageless Innovator
+Squall, Gunblade Duelist
+Katilda, Dawnhart Prime
+Neriv, Crackling Vanguard
+Titania, Protector of Argoth
+Redshift, Rocketeer Chief
+Grismold, the Dreadsower
+Delina, Wild Mage
+Ajani, Nacatl Pariah
+Kosei, Penitent Warlord
+Agent Frank Horrigan
+Nalia de'Arnise
+The Notary Hobbits
+Inquisitor Greyfax
+Ashnod, Flesh Mechanist
+Garland, Royal Kidnapper
+Vannifar, Evolved Enigma
+God-Eternal Oketra
+General Kreat, the Boltbringer
+Lucy MacLean, Positively Armed
+Raiyuu, Storm's Edge
+Thalisse, Reverent Medium
+Valduk, Keeper of the Flame
+Dragonhawk, Fate's Tempest
+The Archimandrite
+Kirri, Talented Sprout
+Gor Muldrak, Amphinologist
+Maralen of the Mornsong
+Liberator, Urza's Battlethopter
+Aurelia, the Law Above
+Olag and Miau, New Friends
+Absolute Virtue
+Wyleth, Soul of Steel
+Muxus, Goblin Grandee
+Rielle, the Everwise
+Kyodai, Soul of Kamigawa
+Fblthp, Lost on the Range
+Loki, the Deceiver
+Kotori, Pilot Prodigy
+The Madcap Jester
+Alandra, Sky Dreamer
+The Scorpion God
+Yorion, Sky Nomad
+Jyoti, Moag Ancient
+Kroxa, Titan of Death's Hunger
+Mass of Mysteries
+Jean-Luc Picard, Luminary
+Spider-Man 2099
+Omarthis, Ghostfire Initiate
+Eladamri, Korvecdal
+Locutus of Borg
